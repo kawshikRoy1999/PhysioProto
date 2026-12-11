@@ -1,0 +1,57 @@
+{
+  "name": "physioqinesis-founder-command-centre",
+  "version": "1.0.0",
+  "scripts": {
+    "dev": "ng serve --port 4200",
+    "ng": "ng",
+    "start": "ng serve --port 4200",
+    "build": "ng build",
+    "watch": "ng build --watch --configuration development",
+    "test": "npm run test:data",
+    "test:data": "esbuild tests/acceptance.test.ts --bundle --platform=node --log-level=warning --outfile=.tmp/acceptance.cjs && node .tmp/acceptance.cjs",
+    "serve:dist": "node scripts/serve-dist.mjs"
+  },
+  "prettier": {
+    "overrides": [
+      {
+        "files": "*.html",
+        "options": {
+          "parser": "angular"
+        }
+      }
+    ]
+  },
+  "private": true,
+  "dependencies": {
+    "@angular/common": "^20.1.0",
+    "@angular/compiler": "^20.1.0",
+    "@angular/core": "^20.1.0",
+    "@angular/forms": "^20.1.0",
+    "@angular/platform-browser": "^20.1.0",
+    "@angular/router": "^20.1.0",
+    "@fluentui/svg-icons": "^1.1.348",
+    "@fluentui/tokens": "^1.0.0-alpha.25",
+    "@0ui/web-components": "^3.2.6",
+    "@fontsource-variable/inter": "^5.3.1",
+    "@tailwindcss/postcss": "^4.3.5",
+    "chart.js": "^4.6.3",
+    "postcss": "^8.5.34",
+    "rxjs": "~7.8.0",
+    "tailwindcss": "^4.3.5",
+    "tslib": "^2.3.0",
+    "zone.js": "~0.15.0"
+  },
+  "devDependencies": {
+    "@angular/build": "^20.1.4",
+    "@angular/cli": "^20.1.4",
+    "@angular/compiler-cli": "^20.1.0",
+    "@types/jasmine": "~5.1.0",
+    "jasmine-core": "~5.8.0",
+    "karma": "~6.4.0",
+    "karma-chrome-launcher": "~3.2.0",
+    "karma-coverage": "~2.2.0",
+    "karma-jasmine": "~5.1.0",
+    "karma-jasmine-html-reporter": "~2.1.0",
+    "typescript": "~5.8.2"
+  }
+}

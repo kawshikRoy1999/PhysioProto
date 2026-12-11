@@ -1,0 +1,38 @@
+import { Routes } from '@angular/router';
+import { ShellComponent, ScreenData } from './layout/shell.component';
+
+const d = (x: ScreenData) => x;
+
+export const routes: Routes = [
+  {
+    path: '',
+    component: ShellComponent,
+    children: [
+      { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
+      { path: 'dashboard', title: 'Executive Dashboard · PhysioQinesis', data: d({ title: 'Executive Dashboard', screen: 'S01' }),
+        loadComponent: () => import('./features/dashboard/dashboard.page').then(m => m.DashboardPage) },
+      { path: 'departments', title: 'Department Overview · PhysioQinesis', data: d({ title: 'Department Overview', screen: 'S02' }),
+        loadComponent: () => import('./features/departments/department-overview.page').then(m => m.DepartmentOverviewPage) },
+      { path: 'departments/:id', title: 'Department Detail · PhysioQinesis', data: d({ title: 'Department Detail', screen: 'S03' }),
+        loadComponent: () => import('./features/departments/department-detail.page').then(m => m.DepartmentDetailPage) },
+      { path: 'journey', title: 'Client Journey · PhysioQinesis', data: d({ title: 'Client Journey', screen: 'S04' }),
+        loadComponent: () => import('./features/journey/journey.page').then(m => m.JourneyPage) },
+      { path: 'clients/:id', title: 'Client 360° · PhysioQinesis',
+        data: d({ title: 'Unified Client 360°', screen: 'S05', filters: 'profile', filterNote: 'This profile always shows the client’s full history. Your filters are kept for when you go back.' }),
+        loadComponent: () => import('./features/clients/client-360.page').then(m => m.Client360Page) },
+      { path: 'utilisation', title: 'Staff & Resources · PhysioQinesis', data: d({ title: 'Staff & Resources', screen: 'S06' }),
+        loadComponent: () => import('./features/utilisation/utilisation.page').then(m => m.UtilisationPage) },
+      { path: 'reports', pathMatch: 'full', redirectTo: 'reports/revenue' },
+      { path: 'reports/:type', title: 'Reports · PhysioQinesis', data: d({ title: 'Reports & Analytics', screen: 'S07' }),
+        loadComponent: () => import('./features/reports/reports.page').then(m => m.ReportsPage) },
+      { path: 'integrations', title: 'Connected Systems · PhysioQinesis',
+        data: d({ title: 'Connected Systems', screen: 'S08', filters: 'none', filterNote: 'Snapshot of 30 Nov 2026. Filters do not apply to this screen.' }),
+        loadComponent: () => import('./features/integrations/integrations.page').then(m => m.IntegrationsPage) },
+      { path: 'actions', title: 'Action Centre · PhysioQinesis',
+        data: d({ title: 'Action Centre', screen: 'S09', filters: 'no-period', filterNote: 'Actions from all dates are shown, so the period does not apply. Location and department still filter the list.' }),
+        loadComponent: () => import('./features/actions/action-centre.page').then(m => m.ActionCentrePage) },
+      { path: '**', title: 'Page not found · PhysioQinesis', data: d({ title: 'Page not found', screen: '404' }),
+        loadComponent: () => import('./features/not-found/not-found.page').then(m => m.NotFoundPage) },
+    ],
+  },
+];
