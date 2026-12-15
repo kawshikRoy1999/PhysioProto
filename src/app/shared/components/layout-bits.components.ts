@@ -1,5 +1,5 @@
 import { Location } from '@angular/common';
-import { ChangeDetectionStrategy, Component, ElementRef, HostListener, computed, inject, input, output, signal, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, HostListener, afterRenderEffect, computed, inject, input, output, signal, CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { Params, Router, RouterLink } from '@angular/router';
 import { UiService } from '../../core/state/ui.service';
 import { IconComponent } from './icon.component';
@@ -162,6 +162,15 @@ export class TabsComponent {
   readonly label = input('Sections');
   readonly activeChange = output<string>();
   readonly ids = computed(() => this.tabs().map(t => t.id));
+  private host = inject(ElementRef<HTMLElement>);
+
+  constructor() {
+    // On a phone the tabs scroll sideways: bring the selected one into view without moving the page.
+    afterRenderEffect(() => {
+      const list = this.host.nativeElement.querySelector('fluent-tablist') as HTMLElement | null, tab = list?.querySelector(`#tab-${this.active()}`) as HTMLElement | null;
+      if (list && tab && list.scrollWidth > list.clientWidth) list.scrollLeft += tab.getBoundingClientRect().left - list.getBoundingClientRect().left - 16;
+    });
+  }
 
   /** Fluent tablist handles arrow keys and selection; we mirror its active id back to the page (URL-driven). */
   onChange(e: Event) {

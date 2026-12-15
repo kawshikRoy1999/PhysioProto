@@ -1,5 +1,5 @@
 /** Report catalogue for the S07 shared report shell. */
-export type ReportType = 'revenue' | 'profitability' | 'outstanding' | 'referrals' | 'staff' | 'appointments' | 'assessments';
+export type ReportType = 'revenue' | 'mix' | 'profitability' | 'outstanding' | 'referrals' | 'staff' | 'appointments' | 'assessments';
 export type ReportCategory = 'Financial' | 'Patient' | 'People' | 'Operations' | 'Clinical & performance';
 
 export interface ReportDef {
@@ -13,10 +13,12 @@ export interface ReportDef {
 export const REPORTS: ReportDef[] = [
   { type: 'revenue', category: 'Financial', label: 'Revenue', menuLabel: 'Revenue', icon: 'wallet',
     description: 'How much each department or location billed, compared with its target.' },
+  { type: 'mix', category: 'Financial', label: 'Revenue detail', menuLabel: 'Revenue detail', icon: 'activity',
+    description: 'What the billed revenue is made of: services, employees, types of test and equipment.' },
   { type: 'profitability', category: 'Financial', label: 'Profit & costs', menuLabel: 'Profit & costs', icon: 'trending',
-    description: 'Revenue minus allocated costs for each department or location (illustrative figures).' },
+    description: 'Revenue minus direct and shared costs for each department or location (illustrative figures).' },
   { type: 'outstanding', category: 'Financial', label: 'Unpaid invoices', menuLabel: 'Unpaid invoices', icon: 'clock',
-    description: 'Invoices from this period and how much is still to be paid.' },
+    description: 'Invoices from this period when payment is due, and how much is still to be paid.' },
   { type: 'referrals', category: 'Patient', label: 'Referrals', menuLabel: 'Referrals', icon: 'route',
     description: 'Patients referred between departments, and whether they started the new service.' },
   { type: 'staff', category: 'People', label: 'Staff workload', menuLabel: 'Staff workload', icon: 'users',

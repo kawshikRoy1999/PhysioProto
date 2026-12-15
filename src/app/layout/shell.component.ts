@@ -11,6 +11,7 @@ import { IconComponent } from '../shared/components/icon.component';
 import { FilterBarComponent } from '../shared/components/filter-bar.component';
 import { ActionDialogComponent, ConfirmDialogComponent } from '../shared/components/action-dialog.component';
 import { TooltipHostComponent } from '../shared/components/tooltip.component';
+import { LensDrawerComponent } from '../features/lens/lens-drawer.component';
 
 export type { ScreenData } from '../core/state/ui.service';
 
@@ -21,7 +22,7 @@ interface NavGroup { label: string; items: NavItem[]; }
 @Component({
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   selector: 'pq-shell',
-  imports: [RouterOutlet, RouterLink, IconComponent, FilterBarComponent, ActionDialogComponent, ConfirmDialogComponent, TooltipHostComponent],
+  imports: [RouterOutlet, RouterLink, IconComponent, FilterBarComponent, ActionDialogComponent, ConfirmDialogComponent, TooltipHostComponent, LensDrawerComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <a href="#main" (click)="skip($event)" class="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[100] focus:rounded-lg focus:bg-white focus:px-3 focus:py-2 focus:shadow">Skip to content</a>
@@ -32,8 +33,8 @@ interface NavGroup { label: string; items: NavItem[]; }
       <aside [class]="'side-nav fixed inset-y-0 left-0 z-50 flex flex-col transition-[width,transform] duration-200 lg:translate-x-0 ' + (rail() ? 'w-[64px] ' : 'w-[232px] ') + (ui.mobileNavOpen() ? 'translate-x-0 shadow-[0_16px_40px_rgb(11_11_12/0.35)]' : '-translate-x-full max-lg:invisible')"
         aria-label="Primary">
         <div [class]="'flex h-[56px] shrink-0 items-center gap-2.5 ' + (rail() ? 'justify-center px-2' : 'px-4')">
-          <a routerLink="/dashboard" [queryParams]="filters.params()" class="side-focus flex min-w-0 items-center gap-3 rounded-md" aria-label="PhysioQinesis — Founder Command Centre home"
-            [attr.data-tip]="rail() ? 'PhysioQinesis · Founder Command Centre' : null" data-tip-placement="right">
+          <a routerLink="/dashboard" [queryParams]="filters.params()" class="side-focus flex min-w-0 items-center gap-3 rounded-md" aria-label="PhysioQinesis — Connected Business Intelligence, home"
+            [attr.data-tip]="rail() ? 'PhysioQinesis · Connected Business Intelligence' : null" data-tip-placement="right">
             <span class="relative grid size-8 shrink-0 place-items-center" aria-hidden="true">
               <span class="absolute left-0 top-1 h-7 w-3 rounded-[5px] bg-[#f26522]"></span>
               <span class="absolute left-[12px] top-0 h-8 w-3 rounded-[5px] bg-white/90"></span>
@@ -41,7 +42,7 @@ interface NavGroup { label: string; items: NavItem[]; }
             </span>
             @if (!rail()) {<span class="min-w-0 leading-tight">
               <span class="block font-[family-name:var(--font-heading)] text-[16px] font-bold tracking-tight text-white">Physio<span class="text-white">Qinesis</span></span>
-              <span class="block truncate text-[11px] text-white/60">Founder Command Centre</span>
+              <span class="block text-[10.5px] leading-[13px] text-white/60">Connected Business Intelligence</span>
             </span>}
           </a>
           <button type="button" class="side-focus ml-auto grid size-9 shrink-0 place-items-center rounded-md text-white/70 hover:bg-white/10 hover:text-white lg:hidden" (click)="ui.mobileNavOpen.set(false)" aria-label="Close navigation">
@@ -109,9 +110,12 @@ interface NavGroup { label: string; items: NavItem[]; }
           </button>
           <span class="sr-only">{{ ui.screen().title }}</span>
           <pq-filter-bar class="min-w-0 flex-1" />
-          <span class="hidden 2xl:inline-flex items-center gap-1.5 whitespace-nowrap text-[12.5px] text-muted" data-tip="Fixed demo snapshot — not live data">
+          <span class="hidden min-[1760px]:inline-flex items-center gap-1.5 whitespace-nowrap text-[12.5px] text-muted" data-tip="Fixed demo snapshot — not live data">
             <pq-icon name="clock" [size]="14" /> Data as of {{ snapshot }}
           </span>
+          <button type="button" class="lens-btn" (click)="ui.openLens()" aria-haspopup="dialog" aria-label="Open Business Lens" data-tip="Ask a question about this screen">
+            <pq-icon name="lens" [size]="18" /> <span class="hidden lg:inline">Business Lens</span>
+          </button>
           <div class="relative shrink-0">
             <button type="button" class="group flex items-center gap-2 rounded-full py-0.5 pl-0.5 pr-2 hover:bg-canvas" [class.bg-canvas]="menuOpen()" (click)="menuOpen.set(!menuOpen())"
               [attr.aria-expanded]="menuOpen()" aria-haspopup="menu" aria-controls="founder-menu" aria-label="Founder menu">
@@ -153,6 +157,7 @@ interface NavGroup { label: string; items: NavItem[]; }
         <span class="inline-flex items-center gap-1.5 font-semibold text-amber-ink">
           <pq-icon name="info" [size]="13" /> Illustrative demo · synthetic data · integrations simulated
         </span>
+        <span class="text-ink">Understand your business. Act with confidence. Grow with clarity.</span>
         <span>No real patient, staff, payment or clinical records. Figures are illustrative and not medical, financial or clinical advice.</span>
       </footer>
     </div>
@@ -160,6 +165,7 @@ interface NavGroup { label: string; items: NavItem[]; }
     <pq-action-dialog />
     <pq-confirm-dialog />
     <pq-tooltip-host />
+    <pq-lens-drawer />
   `,
 })
 export class ShellComponent {
@@ -173,29 +179,40 @@ export class ShellComponent {
   readonly openActions = computed(() => this.store.counts().open + this.store.counts().inProgress);
 
   readonly nav: NavGroup[] = [
-    { label: '', items: [
-      { label: 'Overview', icon: 'nav-overview', link: '/dashboard', match: ['/dashboard'] },
+    { label: 'Monitor', items: [
+      { label: 'Command Centre', icon: 'nav-overview', link: '/dashboard', match: ['/dashboard'] },
+      { label: 'Daily Brief', icon: 'nav-brief', link: '/brief', match: ['/brief'] },
     ] },
-    { label: 'Analyse', items: [
+    { label: 'Investigate', items: [
       { label: 'Departments', icon: 'nav-departments', link: '/departments', match: ['/departments'] },
       { label: 'Patient Journey', icon: 'nav-journey', link: '/journey', match: ['/journey', '/patients'], children: [
         this.tabChild('Referrals', '/journey', null, 'referrals'),
         this.tabChild('New leads', '/journey', 'leads'),
         this.tabChild('Active patients', '/journey', 'active'),
         this.tabChild('Programmes', '/journey', 'programmes'),
+        this.tabChild('Lifecycle and retention', '/journey', 'lifecycle'),
       ] },
       { label: 'Staff & Resources', icon: 'nav-staff', link: '/utilisation', match: ['/utilisation'], children: [
         this.tabChild('Staff', '/utilisation', null, 'staff'),
         this.tabChild('Rooms', '/utilisation', 'rooms'),
         this.tabChild('Equipment', '/utilisation', 'equipment'),
+        this.tabChild('Scorecards', '/utilisation', 'scorecards'),
+        this.tabChild('Week by hour', '/utilisation', 'heatmap'),
       ] },
       { label: 'Reports', icon: 'nav-reports', link: '/reports', match: ['/reports'], children: REPORTS.map(r => ({
         label: r.menuLabel, link: ['/reports', r.type], query: {}, active: () => this.filters.path() === '/reports/' + r.type,
       })) },
     ] },
-    { label: 'Manage', items: [
+    { label: 'Act', items: [
+      { label: 'Opportunities', icon: 'nav-opportunities', link: '/opportunities', match: ['/opportunities'] },
       { label: 'Action Centre', icon: 'nav-actions', link: '/actions', match: ['/actions'] },
+    ] },
+    { label: 'Plan', items: [
+      { label: 'Growth Planning', icon: 'nav-planning', link: '/planning', match: ['/planning'] },
+    ] },
+    { label: 'Connect', items: [
       { label: 'Connected Systems', icon: 'nav-systems', link: '/integrations', match: ['/integrations'] },
+      { label: 'Future previews', icon: 'nav-experiences', link: '/experiences', match: ['/experiences'] },
     ] },
   ];
 
@@ -260,7 +277,7 @@ export class ShellComponent {
   async resetDemo() {
     const ok = await this.ui.ask({
       title: 'Reset demo?',
-      message: 'This removes all locally created actions and status changes, restores the original sample recovery action, clears filters and returns to the dashboard.',
+      message: 'This removes all locally created actions and status changes, restores the sample actions, clears filters and returns to the dashboard.',
       confirmLabel: 'Reset demo', danger: true,
     });
     if (!ok) return;

@@ -1,47 +1,44 @@
-# PhysioQinesis · Founder Command Centre — clickable prototype
+# PhysioQinesis · Connected Business Intelligence (prototype V2)
 
-A frontend-only business-intelligence prototype for the founder of PhysioQinesis / PhysioQinesis Performance Lab.
-It follows one investigation-to-action journey: **see what happened → explore why it may have happened → assign responsibility → check the evidence in reports.**
+A clickable, frontend-only prototype for the founder of PhysioQinesis. **Understand your business. Act with confidence. Grow with clarity.**
 
-> **Illustrative demo · synthetic data · integrations simulated.** There is no backend, no authentication, no real API calls and no patient data. All figures come from `src/app/core/data/mock-data.json`.
+It supports four activities: **Monitor** (Command Centre, Daily Brief), **Investigate** (departments, patients, people, reports, Business Lens), **Act** (opportunities, Action Centre) and **Plan** (Growth Planning).
+
+> **Illustrative demo · synthetic data · integrations simulated.** There is no backend, sign-in, AI model or real connection. Every person and figure is invented.
+
+| Document | Content |
+|---|---|
+| [docs/SCREENS.md](docs/SCREENS.md) | Screens, routes and parameters |
+| [docs/METRICS.md](docs/METRICS.md) | Definition of every business metric |
+| [docs/DEMO-SCRIPT.md](docs/DEMO-SCRIPT.md) | Demonstration script, 10 to 12 minutes |
+| [docs/TEST-RESULTS.md](docs/TEST-RESULTS.md) | What was tested, with results |
+| [docs/LIMITATIONS.md](docs/LIMITATIONS.md) | Known limits and simulated capabilities |
+| [presentation-assets/](presentation-assets/) | Screenshots of the working prototype |
 
 ---
 
 ## Quick start
 
-Requirements: Node.js 20.19+ / 22.12+ / 24 (Angular 20 support matrix). It was built and tested on Node 26.12.1. The Angular CLI prints an "unsupported Node" notice on that version, but it works.
+Requirements: Node.js 20.19+ / 22.12+ / 24. The browser tests use the Microsoft Edge that is already installed (`PW_CHANNEL=chrome` uses Chrome).
 
 ```powershell
 npm install
-npm run dev          # http://localhost:4200  (alias: npm start)
+npm run dev          # http://localhost:4200
 npm run build        # production build → dist/founder-command-centre/browser
-npm run serve:dist   # serve the production build at http://localhost:8080 (zero-dependency Node server)
-npm test             # data-level acceptance checks (96 assertions against the dataset oracles)
+npm run serve:dist   # serve that build at http://localhost:8080
+npm test             # calculations and data checks
+npm run test:e2e     # browser tests; needs a build first
+npm run screens      # renew presentation-assets; needs a build first
+npm run data         # rebuild mock-data-v2.json from mock-data.json
 ```
 
 ### Static deployment
 
-`npm run build`, then upload the **contents** of `dist/founder-command-centre/browser/` to any static host (Netlify, S3, GitHub Pages, IIS, nginx…).
-The app uses **hash routing** (`/#/dashboard`) and `<base href="./">`, so it needs no SPA-fallback rules and works from a sub-folder.
-Browsers block ES modules over `file://`, so serve the folder over HTTP (for example with `npm run serve:dist`) rather than double-clicking `index.html`.
+The build is a set of static files with hash routing (`/#/dashboard`), so it works on Vercel or any static host without rewrite rules.
 
----
+### Data
 
-## Screens (exactly nine) and routes
-
-| ID | Screen | Route | Highlights |
-|---|---|---|---|
-| S01 | Executive Dashboard | `#/dashboard` | 6 KPI tiles, revenue by department (actual vs target), needs-attention alerts, financial trend, lead and referral funnels, utilisation, location table |
-| S02 | Department Overview | `#/departments` | Ranked comparison (sort by achievement / revenue / utilisation), actual-vs-target chart, department × location matrix |
-| S03 | Department Detail | `#/departments/:id` | KPI strip, referral-opportunity CTA, revenue/target/costs, sites, staff capacity, appointment outcomes, "Create management action" |
-| S04 | Patient Journey | `#/journey?tab=referrals\|leads\|active\|programmes` | Clickable funnel stages, origin → destination flow, reason filter, searchable and paginated tables |
-| S05 | Patient 360° | `#/patients/:id` | All-history profile, timeline with source badges, visits, assessments comparison, finance, referrals & actions, "Assign follow-up" |
-| S06 | Staff & Resources | `#/utilisation?tab=staff\|rooms\|equipment` | Staff, room and equipment utilisation; detail drawers with appointments and invoices |
-| S07 | Reports | `#/reports/:type` | 7 working reports sharing one simple layout (header → view options → summary cards → chart → table): Revenue, Profit & costs, Unpaid invoices, Referrals, Staff workload, Appointments, Assessments |
-| S08 | Connected Systems | `#/integrations` | 7 simulated sources ("Not connected — simulated"), VO2 Master delayed sample, ownership and validation questions |
-| S09 | Action Centre | `#/actions` | Local workflow Open → In progress → Completed, history, saved in localStorage |
-
-Unknown routes show a not-found page with a link back to the dashboard. Unknown departments, patients, report types and invalid filter values recover safely.
+`mock-data.json` is the original dataset and is never changed. `scripts/extend-data.mjs` checks its totals, then builds `mock-data-v2.json`: services, invoice lines, cost split, packages, hourly roster, marketing spend, device results, practitioner reviews, consents and sample data issues. Both are linked by the same IDs. Screens calculate everything from these records, and **Connected Systems → Do the numbers match?** compares eight figures calculated in two ways.
 
 ### Shared state
 
@@ -66,12 +63,12 @@ src/app/
 │               filter-bar (global period / location / department toolbar shown under every page title)
 │   ├── pipes/      inr, lakh, pct, pp, hours, pqDate, deptName, locName, staffName, clientName
 │   ├── kpi-definitions.ts  (How-calculated texts), palette.ts, index.ts (SHARED import bundle)
-├── layout/shell.component.ts     # sidebar (spec items, "Analyse"/"Manage" groups, submenus, collapse-to-icons rail), one-row sticky top bar (filters, data timestamp, founder menu with Reset demo), footer
+├── layout/shell.component.ts     # sidebar (Monitor/Investigate/Act/Plan/Connect groups, submenus, collapse-to-icons rail), one-row sticky top bar (filters, data timestamp, founder menu with Reset demo), footer
 └── features/                     # one lazy-loaded folder per screen
-    dashboard/ departments/ journey/ clients/ utilisation/ reports/ integrations/ actions/ not-found/
-tests/acceptance.test.ts          # data-level acceptance tests (esbuild → node)
+    dashboard/ brief/ departments/ journey/ clients/ utilisation/ reports/ opportunities/ planning/ lens/ actions/ integrations/ experiences/ not-found/
+tests/                            # acceptance.test.ts and v2.test.ts (calculations), e2e/ (Playwright)
 scripts/serve-dist.mjs            # static server for the production build
-docs/                             # copy of the requirement brief
+docs/                             # metrics, screens, demo script, test results, limits, original brief
 ```
 
 - **Stack:** Angular 20 (standalone components, signals, OnPush), TypeScript strict, Tailwind CSS 4 (brand tokens in `src/styles.css`), Chart.js 4, Poppins and Montserrat (self-hosted, the fonts of physioqinesis.com).
@@ -83,14 +80,14 @@ docs/                             # copy of the requirement brief
   - Charts are focusable: arrow keys move between items, Enter drills down, and each chart has an aria summary.
   - Tabs use arrow keys. Dialogs close with Esc and return focus.
   - There is a skip link. Layouts were checked in the browser at 1440 × 900, 1280 × 720, 768 px tablet and 375 px mobile, with no page-level horizontal scrolling.
-- **Navigation:** the sidebar is grouped under "Analyse" and "Manage". Rows with a chevron open a submenu when clicked (the whole row toggles); rows without one go straight to the page. Every selected item uses one style: an orange-tinted pill with bold white text. The submenus are:
-  - Patient Journey: referrals, new leads, active patients or programmes.
-  - Staff & Resources: staff, rooms or equipment.
-  - Reports: each of the seven reports.
+- **Navigation:** the sidebar is grouped under Monitor, Investigate, Act, Plan and Connect. Rows with a chevron open a submenu when clicked (the whole row toggles); rows without one go straight to the page. Every selected item uses one style: an orange-tinted pill with bold white text. The submenus are:
+  - Patient Journey: referrals, new leads, active patients, programmes or lifecycle and retention.
+  - Staff & Resources: staff, rooms, equipment, scorecards or week by hour.
+  - Reports: each of the eight reports.
 
   Departments has no submenu: the Departments page lists all six.
 
-  Submenu items only set the existing route or `tab` parameter, so there are still exactly nine screens. The section you are in opens automatically. On phones, a report picker appears at the top of the Reports page instead. Wording across the screens uses plain language for non-technical healthcare staff.
+  Submenu items only set the existing route or `tab` parameter, so they add no screens. The section you are in opens automatically. On phones, a report picker appears at the top of the Reports page instead. Wording across the screens uses plain language for non-technical healthcare staff.
 - **Scrollbars:** slim and rounded, with a light grey thumb that turns orange on hover and no up/down arrow buttons. Chromium-based browsers style them with `::-webkit-scrollbar`; Firefox uses `scrollbar-width: thin`.
 - **Visual design:** flat white surfaces with hairline borders on the off-white brand canvas. The sidebar keeps the three-bar PhysioQinesis mark, and the active page uses the pill style above. The dashboard opens with a one-sentence verdict (billed vs target, how many items need attention) and a single primary button for the most urgent item. Headline numbers sit in one hairline-divided metric strip, not a row of separate cards. Each status badge has one cue: a coloured dot plus its name ("Open" is blue, not a warning). Priority is shown as a dot and text, not a badge. Change is shown as coloured text with an arrow, and section tabs are underlined. Amber text uses a darker `amber-ink` (#775000) for contrast on white.
 - **Colour use:** the palette comes from physioqinesis.com: orange #F26522 (`--color-brand`), near-black #231F20 (`--color-coal`, used for the sidebar and headings), white and plain greys. Orange text uses a darker step, #B8430A (`--color-brand-600`), so it stays readable on white. Green, amber and red only mean status. There are no coloured card edges: status is never shown by a border.
@@ -106,63 +103,10 @@ docs/                             # copy of the requirement brief
 
 ---
 
-## Demo script (≈ 7 minutes)
+## Design decisions
 
-1. **S01:** ₹13.80L billed revenue, 81.2% of target, 72% staff utilisation. Point out the synthetic-data banner.
-2. **S02:** Performance Lab is ranked lowest at 62.2% of target. Click its row, or go back and click the dashboard alert.
-3. **S03:** ₹1.70L shortfall against plan (not lost revenue) and 54% coach utilisation. Click "Review coach utilisation" to open S06, then open Priya Mehta's drawer and return.
-4. Click **"Investigate 12 open referral opportunities"** to open S04: 20 eligible, 8 converted, 12 open. Rahul Sharma (PQ-1001) is the first row; open him.
-5. **S05:** four physiotherapy visits on 1–4 Nov, programme completed 6 Nov, VALD / VO2 / OVR comparisons, ₹6,889 outstanding, and source badges.
-6. **Assign follow-up** is prefilled with Priya Mehta, due 3 Dec, High priority. Create it, then click "View action" to open S09. Move it to In progress. Point out that this does not count as a conversion.
-7. **S07:** open Revenue with all departments and locations, toggle Nov (₹13.80L) and Oct (₹12.42L), click a department to see its invoices, then Download CSV. Briefly show Profit & costs or Unpaid invoices from the Reports submenu, and a site filter.
-8. **S08:** explain the retain / integrate / build approach and show the VO2 Master delayed sample. Close on S01 or S07.
-
-Use **Reset demo** (founder avatar menu, top right) before presenting. It restores the single seed action, clears filters and returns to the dashboard.
-
----
-
-## Acceptance criteria: results (10 Dec 2026)
-
-`npm test` → **96 passed, 0 failed** (numeric oracles, selectors, action workflow, CSV).
-The following were checked by hand in the browser against the dev server and the production build.
-
-| ID | Result | How verified |
-|---|---|---|
-| AC01 | ✅ | Defaults are November / all. KPIs match `expectedDefault` (₹13.80L, ₹3.45L / 25%, ₹1,38,033, 128, 72/108 = 66.7%, 72%, 81.2%). No console errors. |
-| AC02 | ✅ | The Revenue KPI opens S07. Group and invoice totals are ₹13,80,000. Oct shows ₹12.42L, and switching back shows ₹13.80L. |
-| AC03 | ✅ | The PER alert or bar opens S03 with the same period and site: ₹2.80L / ₹4.50L, 54%, 12 open. |
-| AC04 | ✅ | 12 open rows (Rahul first) across 2 pages. Converted shows 8 and all shows 20. Searching "rahul" leaves 1 row. |
-| AC05 | ✅ | PQ-1001 shows the visits, programme, referral, source badges and ₹6,889 outstanding. Back returns to the same filtered list. |
-| AC06 | ✅ | Exactly one action (ACT-0002, Priya Mehta) is created, even on a double click. Cancel adds nothing. A duplicate shows "View existing action". The action survives a page reload. |
-| AC07 | ✅ | S09 lists both actions. Open → In progress → Completed works with history. The 12 open referrals are unchanged. |
-| AC08 | ✅ | PER staff 162/300 h (54%), rooms 162/360 h (45%), equipment 162/300 h (54%). Each person has 100/54 h. Staff revenue sums to ₹2.80L. |
-| AC09 | ✅ | L2 + PER: 7 eligible / 3 converted / 4 open, with no Charai rows. Scope carries through every drill-down. |
-| AC10 | ✅ | Oct–Nov: 32 / 14 / 18. Active patients are recomputed (140). Utilisation is weighted (74.5%). |
-| AC11 | ✅ | All 7 reports render with charts, filters, sort, patient links and a CSV download that reconciles to ₹13,80,000. |
-| AC12 | ✅ | S08 shows 7 simulated sources and the VO2 delayed warning. No external requests. Invalid scope, unknown report, department and patient, and unknown routes all recover. |
-| AC13 | ✅ | Keyboard rows, tabs and charts work. Desktop and mobile have no page-level horizontal overflow. Reset demo restores the seed, the filters and the dashboard. |
-
-Not automated: browser end-to-end tests and a formal WCAG contrast audit. Screens were checked by hand. Contrast ratios were computed for the main text/background pairs: teal on white 4.8 : 1, muted on white 5.6 : 1, amber-ink on amber-50 5.75 : 1, red on red-50 5.75 : 1. A full audit of every component state was not done.
-
----
-
-## Known limitations & design decisions
-
-- **This is a prototype, not production.** There is no backend, auth, audit, notifications or integration. The actions live only in this browser's localStorage.
-- **Utilisation, profit and outstanding** use the simplified demo rules from the brief (see "How calculated" on each KPI). They are not accounting or clinical definitions. There is no forecasting, CAC/CLV, retention or incentive logic.
-- **Assessments** are illustrative values. Only the same patient, source, metric and unit are compared, and the app draws no clinical conclusion.
-- **Dates:** action timestamps use the fixed demo reference date (30 Nov 2026), not today's date.
-- **Charting:** Chart.js is wrapped in an accessible component that adds keyboard navigation and drill-down. The small bars inside cards (leads, referrals and referral reasons) are Chart.js too, through its `mini` option; the cards keep their own labels and clicks. All charts are drawn at no less than double pixel density so they stay sharp on any screen or zoom level, and long side labels wrap onto two lines. Thin progress bars in tables and KPI rings are plain CSS/SVG.
-- **Tests:** data-level acceptance tests run in Node via esbuild. The default Karma or Jasmine scaffold was not used.
-- Everything in `docs/` is a copy of the source requirement brief.
-
-
-## Spec compliance (requirements v1.0, checked 11 Dec 2026)
-
-- **Colours and fonts (changed from §02 at the user’s request):** the brief’s navy and teal are replaced by the colours and fonts of physioqinesis.com: orange #F26522, near-black #231F20, grey canvas #F6F6F6, white cards, text #2E2B2C, amber #B98200, red #B42318. Body text is 14px, page titles 26–28px and key figures 30px.
-- **Sticky top bar (§02):** one row with the Period / Location / Department filters (a single "Filters" button on phones), the simulated data timestamp and the founder avatar. The page title is the large heading at the top of each page, so it is not repeated in the bar. Footer reads “Illustrative demo · synthetic data · integrations simulated”.
-- **Sidebar (§02):** Overview, Departments, Patient Journey, Staff & Resources, Reports, Action Centre, Connected Systems.
-- **UI components:** Microsoft Fluent UI Web Components (`@fluentui/web-components` v3) for buttons, dropdowns, tabs, badges, text fields, radios, dialog and drawer, themed from the orange brand colour. Fluent has no date picker or data grid, so those stay as custom components styled to match.
-- **Acceptance checks AC01–AC13** were run in the browser at 1366×768 / 1440×900 and all matched the expected values (see the test summary in the hand-over notes). `npm run test:data` covers the selector maths (96 assertions).
-- **Additions beyond the spec (kept at the user's request):** sidebar submenus that jump to existing tabs and report types, and a collapse-to-icons sidebar (button or Ctrl+B). No other unspecified features remain: quick search, the density switch and the notification bell were removed.
-- **Stack departure:** the brief suggests React + Recharts; this build uses Angular + Chart.js as requested at the start of the project.
+- **Brand:** colours and fonts follow physioqinesis.com.
+- **Opportunity groups have no grand total.** Unpaid balances, work without billing and possible sales mean different things.
+- **Finishing an action changes no business record.** A referral stays open and an invoice unpaid until the source system says otherwise.
+- **Business Lens** states what the data shows together and never claims a cause. It says so when it cannot answer.
+- **Stack:** Angular and Chart.js, as chosen at the start of the project.

@@ -2,7 +2,12 @@ import { computed, Injectable, signal } from '@angular/core';
 import { DATA } from '../data/dataset';
 import { ActionPriority, ActionStatus, DepartmentId, ManagementAction } from '../data/models';
 
-const STORAGE_KEY = 'pq-founder-demo.actions.v1';
+const STORAGE_KEY = 'pq-founder-demo.actions.v2';
+/** Actions saved by the first version of the prototype. Read once, never written. */
+const OLD_KEY = 'pq-founder-demo.actions.v1';
+
+/** Suggested due date in prefilled forms: one week after the fixed demo date. */
+export const DEFAULT_DUE_DATE = '2026-12-07';
 
 export interface NewActionInput {
   title: string;
@@ -14,14 +19,30 @@ export interface NewActionInput {
   clientId: string | null;
   referralId: string | null;
   notes: string;
+  /** Employee the action is about. */
+  staffId?: string | null;
+  opportunityId?: string | null;
 }
 
 export interface ValidationResult { ok: boolean; errors: Partial<Record<keyof NewActionInput | 'form', string>>; }
 
-const NEXT: Record<ActionStatus, ActionStatus | null> = { 'Open': 'In progress', 'In progress': 'Completed', 'Completed': null };
+const NEXT: Record<ActionStatus, ActionStatus | null> = { 'Open': 'In progress', 'In progress': 'Completed', 'Completed': null, 'Cancelled': null };
+const live = (a: ManagementAction) => a.status === 'Open' || a.status === 'In progress';
 
 function seed(): ManagementAction[] {
   return structuredClone(DATA.actions);
+}
+
+const isActionList = (x: unknown): x is ManagementAction[] => Array.isArray(x) && x.every(a => typeof a?.id === 'string' && Array.isArray(a?.history));
+
+/** Keep what the visitor created in the first version: its actions follow the new samples with fresh numbers. */
+function migrate(old: ManagementAction[]): ManagementAction[] {
+  const out = seed();
+  const first = old.find(a => a.id === 'ACT-0001');
+  if (first) out[out.findIndex(a => a.id === 'ACT-0001')] = first;
+  let n = out.length;
+  for (const a of old) if (a.id !== 'ACT-0001') out.push({ ...a, id: `ACT-${String(++n).padStart(4, '0')}` });
+  return out;
 }
 
 /**
@@ -40,6 +61,9 @@ export class ActionStore {
       open: a.filter(x => x.status === 'Open').length,
       inProgress: a.filter(x => x.status === 'In progress').length,
       completed: a.filter(x => x.status === 'Completed').length,
+      cancelled: a.filter(x => x.status === 'Cancelled').length,
+      overdue: a.filter(x => this.isOverdue(x)).length,
+      active: a.filter(live).length,
       total: a.length,
     };
   });
@@ -48,8 +72,13 @@ export class ActionStore {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
-        const parsed = JSON.parse(raw) as ManagementAction[];
-        if (Array.isArray(parsed) && parsed.every(a => typeof a?.id === 'string')) return parsed;
+        const parsed: unknown = JSON.parse(raw);
+        if (isActionList(parsed)) return parsed;
+      }
+      const before = localStorage.getItem(OLD_KEY);
+      if (before) {
+        const parsed: unknown = JSON.parse(before);
+        if (isActionList(parsed)) return migrate(parsed);
       }
     } catch { /* storage blocked or corrupt → fall back to seed */ }
     return seed();
@@ -62,10 +91,20 @@ export class ActionStore {
 
   byId(id: string | null | undefined) { return this._actions().find(a => a.id === id) ?? null; }
 
-  /** Non-completed action already linked to this referral (duplicate guard). */
+  /** Overdue is worked out from the due date and the fixed demo date. It is not a stored status. */
+  isOverdue(a: ManagementAction) { return live(a) && a.dueDate < this.referenceDate; }
+  isActive(a: ManagementAction) { return live(a); }
+
+  /** Running action already linked to this referral (duplicate guard). */
   activeForReferral(referralId: string | null | undefined): ManagementAction | null {
     if (!referralId) return null;
-    return this._actions().find(a => a.referralId === referralId && a.status !== 'Completed') ?? null;
+    return this._actions().find(a => a.referralId === referralId && live(a)) ?? null;
+  }
+
+  /** Running action for the same opportunity and the same patient / employee (or the whole opportunity). */
+  duplicateOf(i: Partial<Pick<NewActionInput, 'opportunityId' | 'clientId' | 'staffId' | 'referralId'>>): ManagementAction | null {
+    if (!i.opportunityId) return null;
+    return this._actions().find(a => live(a) && a.opportunityId === i.opportunityId && (a.clientId ?? null) === (i.clientId ?? null) && (a.staffId ?? null) === (i.staffId ?? null) && (a.referralId ?? null) === (i.referralId ?? null)) ?? null;
   }
 
   forReferral(referralId: string) { return this._actions().filter(a => a.referralId === referralId); }
@@ -89,6 +128,8 @@ export class ActionStore {
       if (!DATA.referrals.some(r => r.id === input.referralId)) errors.referralId = 'Unknown referral.';
       else if (this.activeForReferral(input.referralId)) errors.form = 'An open action already exists for this referral.';
     }
+    if (input.staffId && !DATA.staffById.has(input.staffId)) errors.staffId = 'Unknown employee.';
+    if (!errors.form && this.duplicateOf(input)) errors.form = `This already has a running action (${this.duplicateOf(input)!.id}).`;
     return { ok: Object.keys(errors).length === 0, errors };
   }
 
@@ -113,6 +154,9 @@ export class ActionStore {
       priority: input.priority,
       status: 'Open',
       notes: input.notes.trim(),
+      staffId: input.staffId ?? null,
+      opportunityId: input.opportunityId ?? null,
+      completionNotes: '',
       createdDate: this.referenceDate,
       history: [{ date: this.referenceDate, event: `Created by Founder · assigned to ${assignee.name}`, seq: 1 }],
     };
@@ -120,23 +164,32 @@ export class ActionStore {
     return action;
   }
 
-  advance(id: string): ManagementAction | null {
+  /** Open → In progress → Completed. `note` is saved as the completion note. */
+  advance(id: string, note = ''): ManagementAction | null {
     const a = this.byId(id);
     if (!a) return null;
     const next = NEXT[a.status];
-    if (!next) return a;
-    const seq = (a.history.length || 0) + 1;
+    return next ? this.change(a, next, note) : a;
+  }
+
+  /** Stop an action without finishing it. The record and its history stay. */
+  cancel(id: string, reason = ''): ManagementAction | null {
+    const a = this.byId(id);
+    return a && live(a) ? this.change(a, 'Cancelled', reason) : a;
+  }
+
+  private change(a: ManagementAction, status: ActionStatus, note: string): ManagementAction {
     const updated: ManagementAction = {
-      ...a, status: next,
-      history: [...a.history, { date: this.referenceDate, event: `Status changed: ${a.status} → ${next}`, seq }],
+      ...a, status, completionNotes: note.trim() || a.completionNotes || '',
+      history: [...a.history, { date: this.referenceDate, event: `Status changed: ${a.status} → ${status}`, seq: a.history.length + 1 }],
     };
-    this.persist(this._actions().map(x => (x.id === id ? updated : x)));
+    this.persist(this._actions().map(x => (x.id === a.id ? updated : x)));
     return updated;
   }
 
-  /** Restore the original seed (one sample recovery action). */
+  /** Restore the sample actions. */
   reset() {
-    try { localStorage.removeItem(STORAGE_KEY); } catch { /* ignore */ }
+    try { localStorage.removeItem(STORAGE_KEY); localStorage.removeItem(OLD_KEY); } catch { /* ignore */ }
     this._actions.set(seed());
   }
 }

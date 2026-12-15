@@ -17,7 +17,7 @@ const STATUS_KIND: Record<string, StatusKind> = {
   // Department / target performance
   'On track': 'positive', 'Watch': 'attention', 'Below target': 'negative', 'No target': 'neutral',
   // Management actions
-  'Open': 'open', 'In progress': 'progress', 'Completed': 'positive',
+  'Open': 'open', 'In progress': 'progress', 'Completed': 'positive', 'Overdue': 'negative',
   // Priority
   'High': 'negative', 'Medium': 'attention', 'Low': 'neutral',
   // Referrals and leads
@@ -25,7 +25,12 @@ const STATUS_KIND: Record<string, StatusKind> = {
   // Programmes and appointments
   'Discontinued': 'negative', 'Attended': 'positive', 'Cancelled': 'attention', 'No-show': 'negative', 'Scheduled': 'progress',
   // Invoices
-  'Paid': 'positive', 'Part-paid': 'attention', 'Unpaid': 'negative', 'Balance': 'attention',
+  'Paid': 'positive', 'Part-paid': 'attention', 'Unpaid': 'negative', 'Balance': 'attention', 'Past due': 'negative', 'Not due yet': 'neutral',
+  // Scorecards, reassessments and reviews
+  'Met': 'positive', 'Close': 'attention', 'Below': 'negative', 'No data': 'neutral', 'Due soon': 'attention', 'Planned': 'progress',
+  'Practitioner approved': 'positive', 'Awaiting practitioner review': 'attention', 'Not assigned': 'neutral', 'Running': 'progress',
+  // Data quality
+  'In review': 'progress', 'Resolved': 'positive', 'Matches': 'positive', 'Differs': 'negative',
   // Data sources
   'Simulated current': 'positive', 'Simulated delayed': 'attention', 'Not connected': 'neutral', 'Prototype only': 'progress',
   // Alert severities

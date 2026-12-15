@@ -6,7 +6,8 @@ x:'dismiss',alert:'warning',critical:'error_circle',info:'info',download:'arrow_
 clock:'clock',sort:'arrow_sort',menu:'navigation',user:'person',calendar:'calendar_ltr',target:'target_arrow',wallet:'wallet',trending:'arrow_trending',
 'trending-down':'arrow_trending_down',activity:'pulse',funnel:'data_funnel',gauge:'gauge',building:'building',link:'link',database:'database',flag:'flag',external:'open',filter:'filter',bell:'alert',lock:'lock_closed',
 'nav-overview':'board','nav-departments':'building_multiple','nav-journey':'person_heart','nav-staff':'people','nav-reports':'document_data','nav-actions':'clipboard_task_list_ltr','nav-systems':'database_plug_connected',
-'panel-left':'panel_left_contract','panel-right':'panel_left_expand',heart:'heart_pulse',money:'money',sync:'arrow_sync_circle',circle:'circle'};
+'panel-left':'panel_left_contract','panel-right':'panel_left_expand',heart:'heart_pulse',money:'money',sync:'arrow_sync_circle',circle:'circle',
+'nav-brief':'news','nav-opportunities':'target_arrow','nav-planning':'data_trending','nav-experiences':'phone_desktop',lens:'lightbulb',calculator:'calculator',copy:'copy',chat:'chat',phone:'phone',send:'send',table:'table',history:'history',scales:'scales',beaker:'beaker'};
 const out={};const miss=[];
 for(const [k,f] of Object.entries(map)){for(const v of ['regular','filled']){const p=dir+f+'_20_'+v+'.svg';
  if(!fs.existsSync(p)){miss.push(p);continue;} const s=fs.readFileSync(p,'utf8'); out[k+(v==='filled'?':f':'')]=s.replace(/^[\s\S]*?<svg[^>]*>/,'').replace(/<\/svg>\s*$/,'');}}

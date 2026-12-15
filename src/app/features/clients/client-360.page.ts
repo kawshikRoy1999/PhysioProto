@@ -8,6 +8,8 @@ import { FilterService } from '../../core/state/filter.service';
 import { UiService } from '../../core/state/ui.service';
 import { formatDate, formatINR } from '../../core/utils/format';
 import { Column, HOW, SHARED, TabDef, toneFor } from '../../shared';
+import { packageRows } from '../../core/selectors/opportunities';
+import { AthleteProgressComponent } from '../departments/athlete-progress.component';
 
 type Section = 'overview' | 'visits' | 'assessments' | 'finance' | 'referrals';
 
@@ -20,7 +22,7 @@ function addDays(iso: string, n: number) {
 @Component({
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   selector: 'pq-client-360',
-  imports: [RouterLink, ...SHARED],
+  imports: [RouterLink, AthleteProgressComponent, ...SHARED],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (!p()) {
@@ -92,6 +94,28 @@ function addDays(iso: string, n: number) {
                   <span class="text-[12px] text-muted">{{ p()!.linkedActions.length }} linked action{{ p()!.linkedActions.length === 1 ? '' : 's' }}</span>
                 </button>
               </div>
+              <section class="card overflow-hidden" aria-label="Care and next steps" data-testid="care-strip">
+                <div class="grid gap-px bg-line md:grid-cols-3">
+                  <div class="bg-white px-5 py-3.5"><p class="eyebrow">Package</p>
+                    @if (pack(); as k) {
+                      <p class="mt-0.5 text-[13.5px] font-medium text-coal">{{ k.name }}</p>
+                      <p class="text-[12.5px] text-muted">{{ k.used }} of {{ k.sessionsTotal }} sessions used, ends {{ d(k.expiryDate) }}</p>
+                      <pq-target-bar class="mt-2 max-w-[220px]" [ratio]="k.utilisation" [label]="k.used + ' of ' + k.sessionsTotal" />
+                    } @else { <p class="mt-0.5 text-[13px] text-muted">No running package</p> }
+                  </div>
+                  <div class="bg-white px-5 py-3.5"><p class="eyebrow">Other service</p>
+                    @for (s of suitability(); track s.id) {
+                      <p class="mt-0.5 text-[13.5px] font-medium text-coal">{{ dn(s.to) }}</p>
+                      <p class="mt-1"><pq-status size="sm" [status]="s.review" /></p>
+                      <p class="mt-1 text-[12.5px] text-muted">{{ s.by }}</p>
+                    } @empty { <p class="mt-0.5 text-[13px] text-muted">Nothing recommended</p> }
+                  </div>
+                  <div class="bg-white px-5 py-3.5"><p class="eyebrow">Next visits</p>
+                    @for (v of next(); track v.id) { <p class="mt-0.5 text-[13px]"><span class="font-medium text-coal tnum">{{ d(v.date) }}, {{ v.startHour }}:00</span> <span class="text-muted">· {{ dn(v.departmentId) }}</span></p> }
+                    @empty { <p class="mt-0.5 text-[13px] text-muted">None booked</p> }
+                  </div>
+                </div>
+              </section>
               <pq-panel title="Event timeline" subtitle="Newest first, grouped by month. Badges show which system each record comes from. Facts only — no diagnosis or clinical interpretation.">
                 @for (g of timelineGroups(); track g.key; let gi = $index) {
                 <div [class]="gi ? 'mt-5' : ''">
@@ -143,8 +167,9 @@ function addDays(iso: string, n: number) {
           @case ('assessments') {
             <div class="mb-3 flex items-start gap-2 rounded-lg border border-line bg-white p-3 text-[12.5px] text-muted">
               <pq-icon name="info" [size]="15" class="text-brand mt-0.5" />
-              Illustrative indices / measurements in the demo fixture — not validated device-specific outputs, and no medical conclusion is drawn. Only the same metric, source and unit are compared.
+              Illustrative indices / measurements in the demo data — not real device output, and no medical conclusion is drawn. Only the same metric, source and unit are compared.
             </div>
+            @if (hasDevice()) { <pq-athlete-progress class="mb-4 block" [clientId]="id()" /> }
             @if (p()!.comparisons.length) {
               <div class="grid gap-3 md:grid-cols-3">
                 @for (c of p()!.comparisons; track c.source + c.metric) {
@@ -261,6 +286,15 @@ export class Client360Page {
     const billed = inv.reduce((a, i) => a + i.netAmount, 0), paid = inv.reduce((a, i) => a + i.paidByPeriodEnd, 0);
     return { billed, paid, outstanding: billed - paid };
   });
+  readonly pack = computed(() => packageRows(DATA, this.f.scopeWith({ period: '2026-11', location: 'all', department: 'all' })).find(x => x.clientId === this.id()) ?? null);
+  /** Suitability is only ever "approved" or "awaiting review". The app never decides it. */
+  readonly suitability = computed(() => {
+    const line = (id: string, to: string, review: string, reviewer: string | null) => ({ id, to, review, by: reviewer ? `Reviewed by ${this.staff(reviewer)}` : 'A practitioner has to decide first' });
+    const refs = this.openRefs().map(r => { const v = DATA.reviewByReferral.get(r.id); return line(r.id, r.departmentId, v?.review ?? 'Awaiting practitioner review', v?.reviewerId ?? null); });
+    return refs.length ? refs : DATA.x.recommendations.filter(r => r.clientId === this.id()).map(r => line(r.id, r.departmentId, r.review, r.reviewerId));
+  });
+  readonly next = computed(() => DATA.x.upcoming.filter(v => v.clientId === this.id()).sort((a, b) => a.date.localeCompare(b.date)).slice(0, 2));
+  readonly hasDevice = computed(() => DATA.x.deviceTests.some(t => t.clientId === this.id()));
   readonly initials = computed(() => this.p()!.client.name.split(' ').map(x => x[0]).join('').slice(0, 2));
 
   readonly section = computed<Section>(() => {
@@ -323,7 +357,7 @@ export class Client360Page {
       this.ui.openActionDialog({
         clientId: c.id, referralId: ref.id, departmentId: ref.departmentId, locationId: ref.locationId,
         assigneeId: assignee?.id, title: `Arrange ${this.dn(ref.departmentId)} consultation`, priority: 'High', dueDate: due,
-        lockReferral: true, context: `Follow-up for ${c.name} on referral ${ref.id}. Assignment does not change the referral’s conversion status.`,
+        lockReferral: true, opportunityId: `referral:${ref.departmentId}`, context: `Follow-up for ${c.name} on referral ${ref.id}. Assignment does not change the referral’s conversion status.`,
       });
     } else {
       const last = this.p()!.appointments[0];

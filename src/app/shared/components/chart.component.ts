@@ -134,6 +134,8 @@ export class ChartComponent implements AfterViewInit, OnDestroy {
   /** Bare progress/share bar inside another control: the value that fills the width. No axes, tooltip, focus or clicks of its own. */
   readonly mini = input<number | null>(null);
 
+  /** Line charts of one measure: fit the axis to the values instead of starting at zero. Never used for bars. */
+  readonly fitAxis = input(false);
   readonly select = output<ChartSelection>();
 
   private canvas = viewChild.required<ElementRef<HTMLCanvasElement>>('canvas');
@@ -232,11 +234,11 @@ export class ChartComponent implements AfterViewInit, OnDestroy {
     }
     const valueAxis = {
       stacked: this.stacked(),
-      beginAtZero: true,
+      beginAtZero: !this.fitAxis(), grace: this.fitAxis() ? '40%' : undefined,
       suggestedMax: this.suggestedMax() ?? undefined,
       grid: { color: '#eeeeee' },
       border: { display: false, dash: [4, 4] },
-      ticks: { callback: (v: string | number) => fmtTick(Number(v), f), maxTicksLimit: 6, color: '#626060' },
+      ticks: { callback: (v: string | number) => (this.fitAxis() ? String(Number(Number(v).toFixed(2))) : fmtTick(Number(v), f)), maxTicksLimit: this.fitAxis() ? 4 : 6, color: '#626060', ...(f === 'number' && this.series().every(s => s.data.every(v => v === null || Number.isInteger(v))) ? { precision: 0 } : {}) },
     };
     const sideLabel = function (this: Scale, v: string | number) { return fitSideLabel(this.chart, this.getLabelForValue(Number(v))); };
     const catAxis = {

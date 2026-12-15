@@ -4,7 +4,7 @@ export type DepartmentId = 'PHY' | 'PER' | 'SNC' | 'REC' | 'BIO' | 'REH';
 export type LocationType = 'Owned' | 'Collaboration';
 export type AppointmentStatus = 'Attended' | 'Cancelled' | 'No-show';
 export type ProgrammeStatus = 'Completed' | 'Discontinued';
-export type ActionStatus = 'Open' | 'In progress' | 'Completed';
+export type ActionStatus = 'Open' | 'In progress' | 'Completed' | 'Cancelled';
 export type ActionPriority = 'High' | 'Medium' | 'Low';
 
 export interface Meta {
@@ -65,6 +65,12 @@ export interface ManagementAction {
   notes: string;
   createdDate: string;
   history: ActionHistoryEntry[];
+  /** Employee the action is about (not the person responsible). */
+  staffId?: string | null;
+  /** Opportunity this action was created from, e.g. "referral:PER". */
+  opportunityId?: string | null;
+  /** What was done, or why it was cancelled. */
+  completionNotes?: string;
 }
 
 export interface Source { id: string; name: string; method: string; status: string; lastSampleSync: string; verified: boolean; }
@@ -96,4 +102,49 @@ export interface RawDataset {
   /** Test oracles only — never rendered. */
   expectedDefault: ExpectedValues;
   expectedPerformanceLab: ExpectedValues;
+}
+
+/* ------------------------------------------------------------------ */
+/* V2 extension (mock-data-v2.json, built by scripts/extend-data.mjs)   */
+/* ------------------------------------------------------------------ */
+
+export type ServiceKind = 'Session' | 'Assessment' | 'Programme';
+export interface Service { id: string; departmentId: DepartmentId; name: string; kind: ServiceKind; listPrice: number; deviceSource: string | null; }
+export interface InvoiceLine { id: string; invoiceId: string; serviceId: string; amount: number; equipmentId: string | null; }
+export interface CostSplit { expenseId: string; shared: number; staff: number; consumables: number; }
+/** A package of sessions a patient has bought. Sessions used are counted from visits, never stored. */
+export interface Enrolment extends Scoped { id: string; clientId: string; serviceId: string; startDate: string; sessionsTotal: number; expiryDate: string; source: string; }
+export interface RosterRow { capacityId: string; staffId: string; month: string; staffHours: string; roomHours: string; }
+export interface MarketingSpend extends Scoped { id: string; month: string; channel: string; amount: number; }
+export interface TeamMember { id: string; name: string; role: 'Reception' | 'Manager'; locationIds: string[]; departmentId: DepartmentId | null; staffId: string | null; }
+export interface Enquiry { leadId: string; handledBy: string; responseMinutes: number; followUpDue: boolean; followUpDone: boolean; recordComplete: boolean; }
+export interface Feedback extends Scoped { id: string; clientId: string; staffId: string; date: string; score: number; theme: string; }
+export type ReviewStatus = 'Practitioner approved' | 'Awaiting practitioner review';
+export interface ReferralReview { referralId: string; review: ReviewStatus; reviewerId: string | null; reviewDate: string | null; followUp: string; lastContactDate: string | null; }
+export interface Recommendation extends Scoped { id: string; clientId: string; originDepartmentId: DepartmentId; originLocationId: string; date: string; review: ReviewStatus; reviewerId: string | null; }
+export interface DeviceMetric { source: string; metric: string; unit: string; typicalVariation: number; }
+export interface DeviceTest extends Scoped { id: string; clientId: string; assessmentId: string | null; date: string; source: string; metric: string; unit: string; value: number; }
+export interface UpcomingVisit extends Scoped { id: string; clientId: string; date: string; startHour: number; staffId: string; purpose: string; }
+export interface PartnerConsent { clientId: string; partnerLocationId: string; consent: boolean; date: string; }
+export interface CareNote { clientId: string; staffId: string; date: string; text: string; }
+export interface RoleTarget { role: 'Physiotherapist' | 'Performance coach' | 'Reception' | 'Manager'; key: string; label: string; target: number; unit: 'pct' | 'score' | 'count' | 'minutes'; better: 'higher' | 'lower'; }
+export interface DataIssue { id: string; source: string; type: string; detail: string; recordIds: string[]; status: 'Open' | 'In review' | 'Resolved'; owner: string; }
+export interface DemoRules {
+  paymentTermsDays: Record<LocationType, number>; reassessmentIntervalDays: number;
+  renewalSessionsLeft: number; renewalExpiryDays: number; renewalSessions: number; recoveredWithinDays: number; sharedCostBasis: string;
+  planning: { conversion: number; programmeValue: number; slots: number; deliveryCost: number; sessionsPerProgramme: number; weeks: number };
+}
+
+export interface RawExtension {
+  meta: { version: number; builtFrom: string; notice: string };
+  rules: DemoRules;
+  services: Service[]; invoiceLines: InvoiceLine[]; costSplits: CostSplit[]; enrolments: Enrolment[];
+  /** [appointmentId, basis]: enrolment / invoice / programme ID, "FREE", or null when no invoice or package was found. */
+  visitBilling: [string, string | null][];
+  roster: RosterRow[]; marketingSpend: MarketingSpend[]; teamMembers: TeamMember[]; enquiries: Enquiry[]; feedback: Feedback[];
+  discontinuations: { programmeId: string; reason: string | null }[];
+  referralReviews: ReferralReview[]; recommendations: Recommendation[]; assessments: Assessment[];
+  deviceMetrics: DeviceMetric[]; deviceTests: DeviceTest[]; upcoming: UpcomingVisit[]; partnerConsents: PartnerConsent[]; careNotes: CareNote[];
+  previewPersonas: { transition: string; rehab: string; sport: string };
+  roleTargets: RoleTarget[]; dataIssues: DataIssue[]; actions: ManagementAction[];
 }

@@ -16,7 +16,7 @@ type SortKey = 'achievement' | 'revenue' | 'utilisation';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <pq-page-header title="Department Overview" [subtitle]="'Compare how each department is doing · ' + scopeText()"
-      [crumbs]="[{ label: 'Overview', link: ['/dashboard'], query: q() }, { label: 'Departments' }]">
+      [crumbs]="[{ label: 'Command Centre', link: ['/dashboard'], query: q() }, { label: 'Departments' }]">
       <div class="flex items-center gap-2">
         <span class="text-[12.5px] text-muted">Sort by</span>
         <div class="pq-seg" role="group" aria-label="Sort departments">

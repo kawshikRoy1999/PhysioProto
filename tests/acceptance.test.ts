@@ -85,20 +85,21 @@ eq('assessment changes', prof.comparisons.map(c => `${c.source}:${c.change}`).so
 // AC06/AC07 — action workflow
 console.log('\nAC06/AC07 actions');
 const store = new ActionStore();
-eq('seed actions', store.actions().map(a => a.id), ['ACT-0001']);
+const SEED = ['ACT-0001', 'ACT-0002', 'ACT-0003', 'ACT-0004', 'ACT-0005'];
+eq('seed actions (one original + four V2 samples)', store.actions().map(a => a.id), SEED);
 const hero = { title: 'Arrange Performance Lab consultation', departmentId: 'PER' as const, locationId: 'L2', assigneeId: 'S-PER-L2', dueDate: '2026-12-03', priority: 'High' as const, clientId: 'PQ-1001', referralId: 'REF-0001', notes: '' };
 eq('validation rejects past due date', store.validate({ ...hero, dueDate: '2026-11-01' }).ok, false);
 eq('validation rejects wrong-dept assignee', store.validate({ ...hero, assigneeId: 'S-PHY-L1' }).ok, false);
 eq('validation rejects blank title', store.validate({ ...hero, title: '   ' }).ok, false);
 const created = store.create(hero);
-eq('created id / assignee', [created.id, DATA.staffById.get(created.assigneeId)!.name, created.status], ['ACT-0002', 'Priya Mehta', 'Open']);
+eq('created id / assignee', [created.id, DATA.staffById.get(created.assigneeId)!.name, created.status], ['ACT-0006', 'Priya Mehta', 'Open']);
 eq('duplicate blocked', store.validate(hero).ok, false);
-eq('existing action offered', store.activeForReferral('REF-0001')?.id, 'ACT-0002');
+eq('existing action offered', store.activeForReferral('REF-0001')?.id, 'ACT-0006');
 store.advance(created.id); eq('→ In progress', store.byId(created.id)!.status, 'In progress');
 store.advance(created.id); eq('→ Completed', store.byId(created.id)!.status, 'Completed');
 eq('history entries', store.byId(created.id)!.history.length, 3);
 eq('12 open referrals unchanged', A.referralSummary(DATA, per).open, 12);
-store.reset(); eq('reset restores seed', store.actions().map(a => a.id), ['ACT-0001']);
+store.reset(); eq('reset restores seed', store.actions().map(a => a.id), SEED);
 
 // AC08 — utilisation
 console.log('\nAC08 utilisation (PER)');

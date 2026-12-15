@@ -13,19 +13,21 @@ import { departmentLabel, locationLabel } from '../../core/utils/scope-label';
 import {
   ChartSelection, ChartSeries, Column, DEPT_SHORT, HOW, PALETTE, SHARED, SelectOption, ValueFormat, groupColor, toneFor,
 } from '../../shared';
+import { collectionRows, CollectionRow, costBreakdown, revenueMix, revenueMixInvoices, RevenueDimension, RevenueMixRow, revenuePerPatient } from '../../core/selectors/revenue';
 import { isReportType, REPORTS, ReportType } from './report-defs';
 
 const pctCsv = (r: number | null) => (r === null ? '' : (r * 100).toFixed(1));
 
 type Group = 'department' | 'location' | 'site';
+const DIMS: { id: RevenueDimension; label: string }[] = [{ id: 'service', label: 'Service' }, { id: 'staff', label: 'Employee' }, { id: 'test', label: 'Type of test' }, { id: 'equipment', label: 'Equipment' }];
 
 interface FinGroup {
   key: string; label: string; sub: string; scope: Scope;
   revenue: number; target: number; gap: number; achievement: number | null; expenses: number; profit: number; margin: number | null;
-  invoiceCount: number; priorRevenue: number | null; change: number | null; outstanding: number;
+  invoiceCount: number; priorRevenue: number | null; change: number | null; outstanding: number; direct: number; shared: number;
 }
 interface Kpi { label: string; value: string; sub?: string; how?: string; tone?: 'normal' | 'warning' | 'critical'; }
-interface ChartCfg { labels: string[]; series: ChartSeries[]; format: ValueFormat; horizontal?: boolean; stacked?: boolean; height: number; aria: string; hint: string; threshold?: number | null; max?: number | null; }
+interface ChartCfg { labels: string[]; series: ChartSeries[]; format: ValueFormat; legend?: boolean; horizontal?: boolean; stacked?: boolean; height: number; aria: string; hint: string; threshold?: number | null; max?: number | null; }
 
 @Component({
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -63,6 +65,14 @@ interface ChartCfg { labels: string[]; series: ChartSeries[]; format: ValueForma
             </div>
           </div>
         }
+        @if (type() === 'mix') {
+          <div class="flex min-w-0 max-w-full flex-wrap items-center gap-2">
+            <span class="text-[13px] font-medium text-muted">Show by</span>
+            <div class="pq-seg min-w-0 max-w-full overflow-x-auto" role="group" aria-label="Show revenue by">
+              @for (m of dims; track m.id) { <fluent-button type="button" size="small" [attr.appearance]="dim() === m.id ? 'primary' : 'subtle'" [attr.aria-pressed]="dim() === m.id" (click)="setLocal({ by: m.id === 'service' ? null : m.id, k: null, q: null })">{{ m.label }}</fluent-button> }
+            </div>
+          </div>
+        }
         @if (type() === 'outstanding') {
           <div class="flex flex-wrap items-center gap-2">
             <span class="text-[13px] font-medium text-muted">Show</span>
@@ -70,6 +80,7 @@ interface ChartCfg { labels: string[]; series: ChartSeries[]; format: ValueForma
               <fluent-button type="button" size="small" [attr.appearance]="(status() === null) ? 'primary' : 'subtle'" [attr.aria-pressed]="status() === null" (click)="setLocal({ status: null })">All invoices</fluent-button>
               <fluent-button type="button" size="small" [attr.appearance]="(status() === 'outstanding') ? 'primary' : 'subtle'" [attr.aria-pressed]="status() === 'outstanding'" (click)="setLocal({ status: 'outstanding' })">Still unpaid</fluent-button>
               <fluent-button type="button" size="small" [attr.appearance]="(status() === 'paid') ? 'primary' : 'subtle'" [attr.aria-pressed]="status() === 'paid'" (click)="setLocal({ status: 'paid' })">Fully paid</fluent-button>
+              <fluent-button type="button" size="small" [attr.appearance]="(status() === 'pastdue') ? 'primary' : 'subtle'" [attr.aria-pressed]="status() === 'pastdue'" (click)="setLocal({ status: 'pastdue' })">Past due</fluent-button>
             </div>
           </div>
         }
@@ -109,7 +120,7 @@ interface ChartCfg { labels: string[]; series: ChartSeries[]; format: ValueForma
     }
 
     <!-- Summary cards -->
-    <div class="metric-strip grid-cols-2 md:grid-cols-3 xl:grid-cols-5">
+    <div class="metric-strip grid-cols-2" [class]="kpis().length === 4 ? 'md:grid-cols-4' : 'md:grid-cols-3 xl:grid-cols-5'">
       @for (k of kpis(); track k.label) {
         <pq-kpi [label]="k.label" [value]="k.value" [sub]="k.sub ?? null" [how]="k.how ?? null" [tone]="k.tone ?? 'normal'" />
       }
@@ -123,7 +134,7 @@ interface ChartCfg { labels: string[]; series: ChartSeries[]; format: ValueForma
       <pq-panel class="mt-5 block" [title]="chartTitle()" [subtitle]="c.hint">
         @if (c.labels.length) {
           <pq-chart [labels]="c.labels" [series]="c.series" [format]="c.format" [horizontal]="!!c.horizontal" [stacked]="!!c.stacked" [height]="c.height"
-            [threshold]="c.threshold ?? null" [suggestedMax]="c.max ?? null" [ariaLabel]="c.aria" (select)="onChart($event)" />
+            [threshold]="c.threshold ?? null" [suggestedMax]="c.max ?? null" [legend]="c.legend ?? true" [ariaLabel]="c.aria" (select)="onChart($event)" />
         } @else { <pq-empty title="No data for this selection" message="Widen the filters or clear the local filter." /> }
       </pq-panel>
     }
@@ -138,6 +149,7 @@ interface ChartCfg { labels: string[]; series: ChartSeries[]; format: ValueForma
           <span class="block whitespace-nowrap font-medium text-coal">{{ r.label }}</span>
           @if (r.sub) { <span class="block whitespace-nowrap text-[12.5px] text-muted" [attr.title]="r.sub">{{ subSummary(r.sub) }}</span> }
         </ng-template>
+        <ng-template pqCell="mix" let-r><span class="block font-medium text-coal">{{ r.label }}</span><span class="block text-[12.5px] text-muted">{{ r.sub }}</span></ng-template>
         <ng-template pqCell="target" let-r>
           <button type="button" class="inline-flex items-center gap-1 rounded px-1 tnum text-brand-600 underline decoration-dotted underline-offset-4 hover:bg-brand-50" (click)="$event.stopPropagation(); openTarget(r.key)" [attr.aria-label]="'Target breakdown for ' + r.label" title="See how this target is made up">{{ inr(r.target) }}<pq-icon name="info" [size]="13" /></button>
         </ng-template>
@@ -153,7 +165,7 @@ interface ChartCfg { labels: string[]; series: ChartSeries[]; format: ValueForma
         </ng-template>
         <ng-template pqCell="status" let-r><pq-status [status]="r.status" /></ng-template>
         <ng-template pqCell="balance" let-r>
-          <pq-status [status]="r.netAmount - r.paidByPeriodEnd > 0 ? 'Balance' : 'Paid'" />
+          <pq-status size="sm" [status]="r.state" />
         </ng-template>
         <ng-template pqCell="util" let-r>
           <span [class]="'tnum font-medium ' + ((r.utilisation ?? 1) < 0.65 ? 'text-amber-ink' : '')">{{ (r.utilisation ?? 1) < 0.65 ? '▲ ' : '' }}{{ pct(r.utilisation) }}</span>
@@ -162,6 +174,12 @@ interface ChartCfg { labels: string[]; series: ChartSeries[]; format: ValueForma
       </pq-data-table>
       @if (type() === 'revenue') {
         <p class="mt-3 text-[12px] text-muted">Tip: click a target amount to see how the target is made up.</p>
+      }
+      @if (type() === 'mix') {
+        <p class="mt-3 text-[12px] text-muted">{{ dim() === 'staff' ? 'Revenue follows the employee named on the invoice. It does not measure the quality of care.' : dim() === 'service' ? 'Invoice lines add up to billed revenue. Payments are recorded per invoice, so they cannot be split by service.' : 'Covers only invoice lines that name a test device. The rest of the revenue is in the Service view.' }}</p>
+      }
+      @if (type() === 'profitability') {
+        <p class="mt-3 max-w-4xl text-[12px] text-muted"><strong class="text-ink">How costs are split.</strong> Direct costs are staff and consumables of the unit. {{ sharedBasis }} Direct plus shared costs equal allocated costs.</p>
       }
       @if (type() === 'assessments') {
         <p class="mt-3 text-[12px] text-muted">Illustrative results. Different metrics and units are never added together; the chart only counts records.</p>
@@ -190,7 +208,7 @@ interface ChartCfg { labels: string[]; series: ChartSeries[]; format: ValueForma
           <div class="drawer-stat">
             <p class="drawer-stat-label"><span class="kpi-mini kpi-cost"><pq-icon name="money" [size]="13" /></span>Allocated costs</p>
             <p class="drawer-stat-value">{{ inr(dg.expenses) }}</p>
-            <p class="drawer-stat-sub">{{ dg.revenue ? pct(dg.expenses / dg.revenue) + ' of revenue' : '—' }}</p>
+            <p class="drawer-stat-sub">{{ inr(dg.direct) }} direct, {{ inr(dg.shared) }} shared</p>
           </div>
           <div class="drawer-stat">
             <p class="drawer-stat-label"><span [class]="'kpi-mini ' + (dg.profit < 0 ? 'kpi-risk' : 'kpi-profit')"><pq-icon name="trending" [size]="13" /></span>Operating profit</p>
@@ -207,6 +225,15 @@ interface ChartCfg { labels: string[]; series: ChartSeries[]; format: ValueForma
         @if (type() === 'profitability') {
           <pq-data-table class="mt-6" heading="Allocated expenses" [dense]="true" [rows]="drawerExpenses()" [columns]="expenseCols" [pageSize]="8" caption="Group expenses" countNoun="expense rows" />
         }
+      }
+    </pq-drawer>
+
+    <!-- Revenue detail drawer -->
+    <pq-drawer [open]="!!mixRow()" [title]="mixRow()?.label ?? ''" [eyebrow]="'Revenue detail · ' + scope().periodDef.label" [wide]="true" [focusField]="false" (closed)="setLocal({ k: null })"
+      [subtitle]="mixRow() ? mixRow()!.sub + ' · ' + inr(mixRow()!.revenue) + ' from ' + mixRow()!.patients + ' patients' : null">
+      @if (mixRow()) {
+        <pq-data-table heading="Invoices" [dense]="true" [rows]="mixInvoices()" [columns]="mixInvoiceCols" [clickable]="true" [pageSize]="12" caption="Invoices behind this figure" [rowLabel]="clientRowLabel" (rowClick)="openClient($event.clientId)" countNoun="invoices" [exportName]="'revenue-detail-' + dim()" />
+        @if (dim() === 'staff') { <a class="pq-more mt-3" [routerLink]="['/utilisation']" [queryParams]="g({ staffId: mixRow()!.key })">Open employee details</a> }
       }
     </pq-drawer>
 
@@ -227,6 +254,18 @@ export class ReportsPage {
   private router = inject(Router);
   private store = inject(ActionStore);
 
+  readonly dims = DIMS;
+  readonly sharedBasis = DATA.x.rules.sharedCostBasis;
+  readonly dim = computed<RevenueDimension>(() => DIMS.find(d => d.id === this.f.param('by'))?.id ?? 'service');
+  readonly mixRows = computed(() => revenueMix(DATA, this.scope(), this.dim()));
+  readonly mixRow = computed(() => (this.type() === 'mix' ? this.mixRows().find(r => r.key === this.f.param('k')) ?? null : null));
+  readonly mixInvoices = computed(() => (this.mixRow() ? revenueMixInvoices(DATA, this.scope(), this.dim(), this.mixRow()!.key) : []));
+  readonly mixInvoiceCols: Column<Invoice & { part: number }>[] = [
+    { key: 'id', label: 'Invoice', value: r => r.id }, { key: 'date', label: 'Date', value: r => r.date, display: r => formatDate(r.date) },
+    { key: 'client', label: 'Patient', value: r => this.cname(r.clientId) }, { key: 'site', label: 'Location', value: r => this.ln(r.locationId), hideSm: true },
+    { key: 'part', label: 'This item', align: 'right', value: r => r.part, display: r => formatINR(r.part), total: rows => formatINR(rows.reduce((a, r) => a + r.part, 0)) },
+    { key: 'net', label: 'Whole invoice', align: 'right', value: r => r.netAmount, display: r => formatINR(r.netAmount), hideSm: true },
+  ];
   readonly reports = REPORTS;
   readonly scope = this.f.scope;
   readonly type = computed<ReportType>(() => (isReportType(this.typeParam()) ? (this.typeParam() as ReportType) : 'revenue'));
@@ -264,10 +303,11 @@ export class ReportsPage {
     const prior = A.priorPeriodKey(s);
     const mk = (key: string, label: string, sub: string, gs: Scope): FinGroup => {
       const fin = A.finance(DATA, gs);
+      const cb = costBreakdown(DATA, gs);
       const pr = prior ? A.finance(DATA, { ...gs, ...this.periodPart(prior) }).revenue : null;
       return {
         key, label, sub, scope: gs, revenue: fin.revenue, target: fin.target, gap: fin.gap, achievement: fin.achievement,
-        expenses: fin.expenses, profit: fin.profit, margin: fin.margin, invoiceCount: fin.invoiceCount, outstanding: fin.outstanding,
+        expenses: fin.expenses, profit: fin.profit, margin: fin.margin, invoiceCount: fin.invoiceCount, outstanding: fin.outstanding, direct: cb.direct, shared: cb.shared,
         priorRevenue: pr, change: pr ? (fin.revenue - pr) / pr : null,
       };
     };
@@ -300,7 +340,8 @@ export class ReportsPage {
 
   /* ---------------- Row sets per report ---------------- */
   readonly outstandingRows = computed(() => {
-    let rows = A.scopedInvoices(DATA, this.scope());
+    let rows = collectionRows(DATA, this.scope());
+    if (this.status() === 'pastdue') rows = rows.filter(i => i.state === 'Past due');
     if (this.status() === 'outstanding') rows = rows.filter(i => i.netAmount > i.paidByPeriodEnd);
     if (this.status() === 'paid') rows = rows.filter(i => i.netAmount <= i.paidByPeriodEnd);
     return rows;
@@ -341,10 +382,19 @@ export class ReportsPage {
           { label: 'Change vs last month', value: pr ? formatChangePct((f.revenue - pr) / pr) : '—', sub: pr ? `Oct 2026: ${formatLakh(pr)}` : 'No earlier month in the demo' },
         ];
       }
+      case 'mix': {
+        const m = this.mixRows(), pp = revenuePerPatient(DATA, this.scope()), sum = m.reduce((a, r) => a + r.revenue, 0);
+        return [
+          { label: 'Billed revenue', value: formatLakh(f.revenue), sub: formatINR(f.revenue), how: HOW.revenue },
+          { label: 'In this view', value: formatLakh(sum), sub: `${formatPct(f.revenue ? sum / f.revenue : null)} of billed revenue` },
+          { label: 'Average per patient', value: formatINR(pp.value), sub: `${pp.patients} patients with an invoice`, how: 'Billed revenue ÷ distinct patients with an invoice in the selection.' },
+          { label: 'Largest', value: m[0] ? formatPct(m[0].share) : '—', sub: m[0]?.label ?? 'No revenue' },
+        ];
+      }
       case 'profitability':
         return [
           { label: 'Billed revenue', value: formatLakh(f.revenue), sub: formatINR(f.revenue), how: HOW.revenue },
-          { label: 'Allocated costs', value: formatLakh(f.expenses), sub: formatINR(f.expenses) },
+          { label: 'Allocated costs', value: formatLakh(f.expenses), sub: `${formatLakh(costBreakdown(DATA, this.scope()).direct)} direct, ${formatLakh(costBreakdown(DATA, this.scope()).shared)} shared` },
           { label: 'Operating profit', value: formatLakh(f.profit), sub: formatINR(f.profit), how: HOW.profit },
           { label: 'Profit margin', value: formatPct(f.margin), sub: 'Illustrative only' },
           { label: 'Making a loss', value: String(this.groups().filter(g => g.profit < 0).length), sub: `of ${this.groups().length} shown` },
@@ -352,12 +402,12 @@ export class ReportsPage {
       case 'outstanding': {
         const rows = A.scopedInvoices(DATA, this.scope());
         const withBal = rows.filter(i => i.netAmount > i.paidByPeriodEnd).length;
+        const late = collectionRows(DATA, this.scope()).filter(r => r.state === 'Past due');
         return [
-          { label: 'Invoices', value: formatNumber(rows.length) },
-          { label: 'Billed', value: formatLakh(f.revenue), sub: formatINR(f.revenue) },
+          { label: 'Billed', value: formatLakh(f.revenue), sub: `${rows.length} invoices` },
           { label: 'Paid so far', value: formatLakh(f.collected), sub: formatINR(f.collected) },
           { label: 'Still to be paid', value: formatINR(f.outstanding), sub: `${formatPct(f.revenue ? f.outstanding / f.revenue : null)} of billed`, how: HOW.outstanding, tone: 'warning' },
-          { label: 'Invoices not fully paid', value: formatNumber(withBal), sub: `${rows.length - withBal} fully paid` },
+          { label: 'Past due', value: formatINR(late.reduce((a, r) => a + r.balance, 0)), sub: `${late.length} of ${withBal} unpaid invoices`, tone: late.length ? 'critical' : 'normal' },
         ];
       }
       case 'referrals': {
@@ -405,7 +455,7 @@ export class ReportsPage {
 
   /* ---------------- Charts ---------------- */
   readonly chartTitle = computed(() => ({
-    revenue: 'Billed revenue vs target', profitability: 'Revenue, costs and profit', outstanding: 'Unpaid amount by department',
+    revenue: 'Billed revenue vs target', mix: `Billed revenue by ${DIMS.find(d => d.id === this.dim())!.label.toLowerCase()}`, profitability: 'Revenue, costs and profit', outstanding: 'Unpaid amount by department',
     referrals: 'Referral stages', staff: 'How busy each team member was', appointments: 'Appointment outcomes', assessments: 'Test results by source',
   })[this.type()]);
 
@@ -422,6 +472,12 @@ export class ReportsPage {
             { label: 'Target', data: gs.map(g => g.target), color: PALETTE.target },
           ],
         };
+      case 'mix': {
+        const m = this.mixRows().slice(0, 12);
+        return { labels: m.map(r => (this.dim() === 'equipment' ? r.sub : r.label)), format: 'inr', height: m.length * 34 + 50, horizontal: true, legend: false, aria: 'Billed revenue by ' + this.dim(),
+          hint: `${this.mixRows().length > 12 ? 'The 12 largest. ' : ''}Colour = department. Click a bar to see its invoices.`,
+          series: [{ label: 'Billed revenue', data: m.map(r => r.revenue), color: m.map(r => groupColor(r.departmentId)) }] };
+      }
       case 'profitability':
         return {
           labels: gs.map(short), format: 'lakh', height: Math.max(220, gs.length * (this.group() === 'site' ? 40 : 56) + 60), horizontal: true,
@@ -479,6 +535,7 @@ export class ReportsPage {
 
   onChart(e: ChartSelection) {
     switch (this.type()) {
+      case 'mix': { const m = this.mixRows()[e.index]; if (m) this.setLocal({ k: m.key }, false); break; }
       case 'revenue': case 'profitability': { const g = this.groups()[e.index]; if (g) this.setLocal({ g: g.key }, false); break; }
       case 'outstanding': this.setGlobal({ department: this.scope().departmentIds[e.index] }); break;
       case 'referrals': this.setLocal({ status: e.index === 0 ? null : e.label }); break;
@@ -538,10 +595,28 @@ export class ReportsPage {
           key: (r: any) => r.key, searchText: (r: any) => r.label, placeholder: 'Search group…', rowLabel: (r: any) => `Open invoices for ${r.label}`, noun: 'groups',
           highlight: (r: any) => this.view() === 'target' && r.achievement !== null && r.achievement < 0.7 };
       }
+      case 'mix': {
+        const staff = this.dim() === 'staff';
+        const cols: Column<RevenueMixRow>[] = [
+          { key: 'mix', label: DIMS.find(d => d.id === this.dim())!.label, value: r => r.label },
+          { key: 'revenue', label: 'Billed', align: 'right', value: r => r.revenue, display: r => formatINR(r.revenue), total: sumInr(r => r.revenue) },
+          { key: 'share', label: 'Share', align: 'right', value: r => r.share, csv: r => pctCsv(r.share), display: r => formatPct(r.share) },
+          { key: 'patients', label: 'Patients', align: 'right', value: r => r.patients, hideSm: true, headerTitle: 'One patient can appear in several rows, so this column has no total' },
+          { key: 'per', label: 'Average per patient', align: 'right', value: r => r.perPatient, display: r => formatINR(r.perPatient), hideSm: true },
+          ...(staff ? [
+            { key: 'collected', label: 'Collected', align: 'right', value: (r: RevenueMixRow) => r.collected, display: (r: RevenueMixRow) => formatINR(r.collected), total: sumInr(r => r.collected), hideSm: true },
+            { key: 'outstanding', label: 'Outstanding', align: 'right', value: (r: RevenueMixRow) => r.outstanding, display: (r: RevenueMixRow) => formatINR(r.outstanding), total: sumInr(r => r.outstanding), hideSm: true },
+          ] as Column<RevenueMixRow>[] : []),
+          { key: 'sub', label: 'Details', value: r => r.sub, csvOnly: true },
+        ];
+        return { ...base, title: this.chartTitle(), subtitle: 'Click a row to see its invoices.', rows: this.mixRows(), columns: cols as Column<any>[], key: (r: any) => r.key, searchText: (r: any) => `${r.label} ${r.sub}`, placeholder: 'Search…', rowLabel: (r: any) => `Open invoices for ${r.label}`, noun: 'rows', sort: { key: 'revenue', dir: 'desc' as const } };
+      }
       case 'profitability': {
         const cols: Column<FinGroup>[] = [
           { key: 'group', label: this.groupLabel(), value: r => r.label },
           { key: 'revenue', label: 'Billed revenue', align: 'right', value: r => r.revenue, display: r => formatINR(r.revenue), total: sumInr(r => r.revenue) },
+          { key: 'direct', label: 'Direct costs', align: 'right', value: r => r.direct, display: r => formatINR(r.direct), total: sumInr(r => r.direct), hideSm: true },
+          { key: 'shared', label: 'Shared costs', align: 'right', value: r => r.shared, display: r => formatINR(r.shared), total: sumInr(r => r.shared), hideSm: true },
           { key: 'expenses', label: 'Allocated costs', align: 'right', value: r => r.expenses, display: r => formatINR(r.expenses), total: sumInr(r => r.expenses) },
           { key: 'profit', label: 'Operating profit', align: 'right', value: r => r.profit, display: r => formatINR(r.profit), total: sumInr(r => r.profit) },
           { key: 'margin', label: 'Margin', align: 'right', value: r => r.margin, csv: r => pctCsv(r.margin), display: r => formatPct(r.margin), total: rows => formatPct(this.ratioOf(rows, 'profit', 'revenue')) },
@@ -550,7 +625,7 @@ export class ReportsPage {
           key: (r: any) => r.key, searchText: (r: any) => r.label, placeholder: 'Search group…', rowLabel: (r: any) => `Open invoices and expenses for ${r.label}`, noun: 'groups' };
       }
       case 'outstanding': {
-        const cols: Column<Invoice>[] = [
+        const cols: Column<CollectionRow>[] = [
           { key: 'id', label: 'Invoice', value: r => r.id },
           { key: 'date', label: 'Date', value: r => r.date, display: r => formatDate(r.date) },
           { key: 'client', label: 'Patient', value: r => r.clientId },
@@ -558,7 +633,8 @@ export class ReportsPage {
           { key: 'net', label: 'Billed', align: 'right', value: r => r.netAmount, display: r => formatINR(r.netAmount), total: sumInr(r => r.netAmount) },
           { key: 'paid', label: 'Paid', align: 'right', value: r => r.paidByPeriodEnd, display: r => formatINR(r.paidByPeriodEnd), total: sumInr(r => r.paidByPeriodEnd) },
           { key: 'remaining', label: 'Still due', align: 'right', value: r => r.netAmount - r.paidByPeriodEnd, display: r => formatINR(r.netAmount - r.paidByPeriodEnd), total: sumInr(r => r.netAmount - r.paidByPeriodEnd) },
-          { key: 'balance', label: 'Status', value: r => (r.netAmount > r.paidByPeriodEnd ? 'Balance' : 'Paid') },
+          { key: 'due', label: 'Due date', value: r => r.dueDate, display: r => formatDate(r.dueDate), hideSm: true },
+          { key: 'balance', label: 'Status', value: r => r.state },
           { key: 'clientName', label: 'Patient name', value: r => this.cname(r.clientId), csvOnly: true },
         ];
         return { ...base, title: 'Invoices', subtitle: 'Invoices from this period only. Click a row to open the patient.', rows: this.outstandingRows(), columns: cols as Column<any>[],
@@ -634,6 +710,7 @@ export class ReportsPage {
 
   onRow(r: any) {
     switch (this.type()) {
+      case 'mix': this.setLocal({ k: r.key }, false); break;
       case 'revenue': case 'profitability': this.setLocal({ g: r.key }, false); break;
       case 'staff': this.openStaff(r); break;
       default: this.openClient(r.clientId);
@@ -686,11 +763,11 @@ export class ReportsPage {
 
   /** Department-scoped financial reports link to the Action Centre (no implication of revenue impact). */
   readonly relatedActions = computed<number | null>(() => {
-    if (!['revenue', 'profitability', 'outstanding'].includes(this.type()) || this.scope().department === 'all') return null;
+    if (!['revenue', 'mix', 'profitability', 'outstanding'].includes(this.type()) || this.scope().department === 'all') return null;
     return A.actionsInScope(this.store.actions(), this.scope()).length;
   });
 
-  readonly exportName = computed(() => `${this.type()}-report-${this.scope().period}-${this.scope().location}-${this.scope().department}${this.status() ? '-' + this.status() : ''}`.replace(/\.\./g, '_'));
+  readonly exportName = computed(() => `${this.type()}${this.type() === 'mix' ? '-' + this.dim() : ''}-report-${this.scope().period}-${this.scope().location}-${this.scope().department}${this.status() ? '-' + this.status() : ''}`.replace(/\.\./g, '_'));
 
   exportMain() {
     const t = this.table();

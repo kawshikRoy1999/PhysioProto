@@ -3,16 +3,18 @@ import { Router, RouterLink } from '@angular/router';
 import { DATA } from '../../core/data/dataset';
 import { DepartmentId } from '../../core/data/models';
 import * as A from '../../core/selectors/analytics';
+import { DEFAULT_DUE_DATE } from '../../core/state/action-store.service';
 import { FilterService } from '../../core/state/filter.service';
 import { UiService } from '../../core/state/ui.service';
 import { formatHours, formatINR, formatLakh, formatNumber, formatPct } from '../../core/utils/format';
 import { locationLabel } from '../../core/utils/scope-label';
 import { ChartSelection, ChartSeries, Column, HOW, PALETTE, SHARED, toneFor } from '../../shared';
+import { PerformanceLabComponent } from './performance-lab.component';
 
 @Component({
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   selector: 'pq-department-detail',
-  imports: [RouterLink, ...SHARED],
+  imports: [RouterLink, PerformanceLabComponent, ...SHARED],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (!dept()) {
@@ -22,7 +24,7 @@ import { ChartSelection, ChartSeries, Column, HOW, PALETTE, SHARED, toneFor } fr
       </pq-empty>
     } @else {
       <pq-page-header [title]="dept()!.name" [subtitle]="scope().periodDef.label + ' · ' + locationLabel(scope().location) + ' · sites: ' + sitesText()"
-        [crumbs]="[{ label: 'Overview', link: ['/dashboard'], query: q({ department: 'all' }) }, { label: 'Departments', link: ['/departments'], query: q({ department: 'all' }) }, { label: dept()!.name }]"
+        [crumbs]="[{ label: 'Command Centre', link: ['/dashboard'], query: q({ department: 'all' }) }, { label: 'Departments', link: ['/departments'], query: q({ department: 'all' }) }, { label: dept()!.name }]"
         [backTo]="{ link: ['/departments'], query: q({ department: 'all' }) }">
         <a class="btn-secondary" [routerLink]="['/utilisation']" [queryParams]="q({ department: id() })">
           <pq-icon name="gauge" [size]="16" /> Review {{ id() === 'PER' ? 'coach' : 'staff' }} utilisation
@@ -93,6 +95,8 @@ import { ChartSelection, ChartSeries, Column, HOW, PALETTE, SHARED, toneFor } fr
             ariaLabel="Department revenue, target, allocated costs and operating profit by month" (select)="openMonth($event)" />
         </pq-panel>
       </div>
+
+      @if (id() === 'PER') { <pq-performance-lab /> }
 
       <pq-panel class="mt-4 block" [title]="(id() === 'PER' ? 'Coach' : 'Employee') + ' capacity'" subtitle="Hours available vs hours used. Click a person for details.">
         <pq-data-table [rows]="staff()" [columns]="staffCols" [rowKey]="staffKey" [clickable]="true" caption="Employee capacity" [rowLabel]="staffLabel" (rowClick)="openStaff($event)"
@@ -241,7 +245,7 @@ export class DepartmentDetailPage {
     const loc = this.scope().locationIds.length === 1 ? this.scope().locationIds[0] : null;
     this.ui.openActionDialog({
       departmentId: this.id() as DepartmentId,
-      locationId: loc,
+      locationId: loc, dueDate: DEFAULT_DUE_DATE,
       context: `Department-level action for ${this.dept()!.name} (${this.scope().periodDef.label}). Choose an assignee from this department.`,
     });
   }

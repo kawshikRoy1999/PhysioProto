@@ -174,8 +174,9 @@ h1, h2, h3, .figure, .drawer-stat-value { font-family: var(--font-heading); font
   .seg > button[aria-pressed="true"], .seg > button[aria-selected="true"] { @apply bg-brand text-white hover:bg-brand hover:text-white; }
 
   /* Headline metrics: one bordered strip split by hairlines instead of a row of separate cards. */
-  .metric-strip { @apply grid gap-px overflow-hidden rounded-xl border border-line bg-line; }
-  .metric-strip > * { @apply bg-surface; }
+  .metric-strip { @apply grid gap-px overflow-hidden rounded-xl border border-line bg-surface; }
+  /* Each cell draws its own hairline, so an unfilled place at the end stays white instead of grey. */
+  .metric-strip > * { @apply bg-surface; box-shadow: 0 0 0 1px var(--color-line); }
   /* A metric that also filters the list below: selected state is a brand bar along its top edge. */
   /* Filter cells in a stat strip: same anatomy and padding as a KPI tile. The selected cell gets a rounded,
      inset soft-brand pill (like the selected menu item) instead of a box drawn on the cell edges. */
@@ -266,6 +267,9 @@ fluent-button.pq-danger {
 /* Segmented choice: a row of small Fluent buttons, the selected one primary. */
 .pq-seg { display: inline-flex; flex-wrap: nowrap; gap: 4px; padding: 3px; border-radius: var(--borderRadiusMedium); background: var(--colorNeutralBackground1); border: 1px solid var(--colorNeutralStroke1); /* same outline as the dropdowns beside it */ }
 .pq-seg > fluent-button { min-width: 0; padding-inline: 10px; }
+/* A group that can be wider than the phone scrolls sideways; its labels stay on one line. */
+.pq-seg.overflow-x-auto { scrollbar-width: none; }
+.pq-seg.overflow-x-auto > fluent-button { flex: none; white-space: nowrap; }
 
 /* Dropdown fills its column; listbox scrolls; optgroup headings. */
 fluent-dropdown.pq-dropdown { width: 100%; min-width: 0; }
@@ -281,7 +285,7 @@ fluent-textarea { min-height: 76px; }
 
 /* Overlays (fluent-dialog / fluent-drawer): Fluent Subtitle1 title + Body1 description. */
 .pq-overlay-title { font-size: var(--fontSizeBase500, 20px); line-height: var(--lineHeightBase500, 28px); font-weight: var(--fontWeightSemibold); color: var(--colorNeutralForeground1); }
-.pq-overlay-desc { margin-top: 4px; font-size: var(--fontSizeBase300); line-height: var(--lineHeightBase300); font-weight: var(--fontWeightRegular); color: var(--colorNeutralForeground3); }
+.pq-overlay-desc { margin-top: 4px; padding-bottom: 12px; font-size: var(--fontSizeBase300); line-height: var(--lineHeightBase300); font-weight: var(--fontWeightRegular); color: var(--colorNeutralForeground3); }
 .pq-eyebrow { font-size: var(--fontSizeBase200); line-height: var(--lineHeightBase200); font-weight: var(--fontWeightSemibold); color: var(--colorBrandForeground1); }
 /* Drawer widths are set in the shadow sheet (fluent-shadow-styles.ts): medium 560px, large 900px, capped at 100vw. */
 fluent-dialog.pq-dialog-sm::part(dialog) { max-width: 440px; }
@@ -493,7 +497,7 @@ a.pq-msgbar-warning:hover { --m-bg: #fbf2d3; }
 .pq-msgbar-action { display: inline-flex; align-items: center; gap: 3px; flex: none; align-self: center; font-weight: 600; color: var(--color-brand-600); white-space: nowrap; }
 a.pq-msgbar:hover .pq-msgbar-action { text-decoration: underline; text-underline-offset: 2px; }
 /* Compact centred 'Show N more' toggle (Fluent subtle small button). */
-.pq-more { display: inline-flex; align-items: center; gap: 4px; height: 28px; padding: 0 10px; border-radius: 4px; font-size: 12.5px; font-weight: 600; color: var(--color-brand-600);
+.pq-more { flex: none; white-space: nowrap; display: inline-flex; align-items: center; gap: 4px; height: 28px; padding: 0 10px; border-radius: 4px; font-size: 12.5px; font-weight: 600; color: var(--color-brand-600);
   transition: background-color var(--dur-fast, 120ms) var(--ease-standard); }
 .pq-more:hover { background: var(--color-brand-50); }
 .pq-more pq-icon { transition: transform var(--dur-normal) var(--ease-out); }
@@ -509,3 +513,67 @@ a.pq-msgbar:hover .pq-msgbar-action { text-decoration: underline; text-underline
 .pq-logo-pair > .pq-logo-tile { position: absolute; padding: 12%; }
 .pq-logo-pair > .pq-logo-tile:first-child { left: 0; top: 0; }
 .pq-logo-pair > .pq-logo-tile:last-child { right: 0; bottom: 0; box-shadow: 0 0 0 2px #fff, inset 0 0 0 1px var(--color-line); }
+
+/* ---------- V2: Business Lens, opportunity feed, planning, heatmap ---------- */
+.lens-btn { display: inline-flex; align-items: center; gap: 6px; height: 32px; flex: none; padding: 0 10px; border-radius: 6px; font-size: 13px; font-weight: 600; white-space: nowrap;
+  color: #fff; background: var(--color-coal); transition: background-color var(--dur-normal) var(--ease-standard); }
+.lens-btn:hover { background: #3b3533; }
+.lens-btn pq-icon { color: #ff9a68; }
+.lens-answer { margin-top: 16px; padding: 14px 16px 16px; border-left: 3px solid var(--color-brand); background: var(--color-canvas); border-radius: 0 6px 6px 0; }
+.lens-question { font-size: 12.5px; font-weight: 600 !important; color: var(--color-muted); }
+.lens-summary { margin-top: 4px; font-size: 14.5px; line-height: 21px; font-weight: 500; color: var(--color-coal); }
+.lens-summary.is-unanswered { font-weight: 400; }
+.lens-metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; margin-top: 12px; background: var(--color-line); border: 1px solid var(--color-line); border-radius: 6px; overflow: hidden; }
+.lens-metrics > div:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.lens-metrics > div { background: #fff; padding: 8px 10px; min-width: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 2px; }
+.lens-metrics dt { font-size: 11.5px; line-height: 15px; color: var(--color-muted); }
+.lens-metrics dd { font-size: 14px; font-weight: 600; color: var(--color-coal); font-variant-numeric: tabular-nums; }
+.lens-h { margin: 16px 0 6px; font-size: 12.5px; font-weight: 600; color: var(--color-coal); }
+.lens-list { display: grid; gap: 5px; font-size: 13px; line-height: 19px; color: var(--color-ink); }
+.lens-list li { position: relative; padding-left: 14px; }
+.lens-list li::before { content: ''; position: absolute; left: 2px; top: 8px; width: 4px; height: 4px; border-radius: 50%; background: var(--color-brand); }
+.lens-links { display: grid; gap: 6px; }
+.lens-step { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: 36px; padding: 7px 11px; text-align: left; font-size: 13px; font-weight: 500; color: var(--color-coal);
+  background: #fff; border: 1px solid var(--color-line-strong); border-radius: 6px; transition: border-color var(--dur-normal), background-color var(--dur-normal); }
+.lens-step:hover { border-color: var(--color-brand); background: var(--color-brand-50); }
+.lens-step pq-icon { color: var(--color-brand-600); flex: none; }
+.lens-note { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--color-line); font-size: 12px; line-height: 17px; color: var(--color-muted); }
+.lens-questions { border-top: 1px solid var(--color-line); }
+.lens-questions button { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 10px; min-height: 42px; padding: 8px 4px; text-align: left; font-size: 13.5px; color: var(--color-ink); border-bottom: 1px solid var(--color-line); }
+.lens-questions button:hover { color: var(--color-brand-600); background: var(--color-canvas); }
+.lens-questions pq-icon { color: var(--color-muted); flex: none; }
+
+/* Opportunity feed: one row per issue. Priority is named in text and shown by the left marker. */
+.opp-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 16px; padding: 12px 20px 12px 17px; border-left: 3px solid transparent; transition: background-color var(--dur-normal); }
+.opp-row + .opp-row { border-top: 1px solid var(--color-line); }
+.opp-row:hover { background: var(--color-canvas); }
+.opp-High { border-left-color: var(--color-critical) !important; }
+.opp-Medium { border-left-color: #dda521 !important; }
+.opp-Low { border-left-color: var(--color-line-strong) !important; }
+.opp-title { font-size: 13.5px; line-height: 19px; font-weight: 600; color: var(--color-coal); text-align: left; }
+.opp-title:hover { color: var(--color-brand-600); text-decoration: underline; text-underline-offset: 2px; }
+.opp-meta { font-size: 12.5px; line-height: 18px; color: var(--color-muted); }
+.opp-value { text-align: right; font-size: 15px; line-height: 19px; font-weight: 600; color: var(--color-coal); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.opp-basis { text-align: right; font-size: 11.5px; line-height: 16px; color: var(--color-muted); }
+.opp-foot { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; margin-top: 5px; font-size: 12.5px; color: var(--color-ink); }
+@media (max-width: 479.98px) { .opp-row { padding: 11px 14px 11px 11px; } .opp-basis { max-width: 92px; } }
+
+.pq-range { appearance: none; width: 100%; height: 22px; background: transparent; cursor: pointer; }
+.pq-range::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(to right, var(--color-brand) var(--fill, 0%), #dcdada var(--fill, 0%)); }
+.pq-range::-webkit-slider-thumb { appearance: none; width: 18px; height: 18px; margin-top: -7px; border-radius: 50%; background: #fff; border: 4px solid var(--color-brand); box-shadow: 0 1px 3px rgb(20 20 20 / 0.25); }
+.pq-range::-moz-range-track { height: 4px; border-radius: 2px; background: #dcdada; }
+.pq-range::-moz-range-progress { height: 4px; border-radius: 2px; background: var(--color-brand); }
+.pq-range::-moz-range-thumb { width: 12px; height: 12px; border-radius: 50%; background: #fff; border: 4px solid var(--color-brand); }
+.plan-field { display: grid; grid-template-columns: minmax(0, 1fr) 116px; align-items: center; gap: 2px 14px; padding: 10px 0; }
+.plan-field + .plan-field { border-top: 1px solid var(--color-line); }
+.plan-field label { font-size: 13px; font-weight: 500; color: var(--color-coal); }
+.plan-field .field-hint { grid-column: 1 / -1; margin: 0; }
+.plan-num { display: flex; align-items: center; height: 32px; border: 1px solid var(--color-line-strong); border-radius: 6px; background: #fff; overflow: hidden; }
+.plan-num:focus-within { border-color: var(--color-brand); box-shadow: 0 0 0 1px var(--color-brand); }
+.plan-num span { padding: 0 8px; font-size: 12px; color: var(--color-muted); white-space: nowrap; }
+.plan-num input { width: 100%; min-width: 0; height: 100%; padding: 0 8px; text-align: right; font-size: 13.5px; font-weight: 600; color: var(--color-coal); background: transparent; outline: none; font-variant-numeric: tabular-nums; }
+
+.heat { display: grid; gap: 3px; }
+.heat-cell { min-height: 40px; border-radius: 4px; font-size: 12.5px; font-weight: 600; font-variant-numeric: tabular-nums; transition: box-shadow var(--dur-normal); }
+button.heat-cell:hover { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--color-coal); }
+.heat-head { font-size: 12px; color: var(--color-muted); }

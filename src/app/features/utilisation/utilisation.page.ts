@@ -7,13 +7,16 @@ import { FilterService } from '../../core/state/filter.service';
 import { formatDate, formatHours, formatINR, formatNumber, formatPct } from '../../core/utils/format';
 import { scopeLabel } from '../../core/utils/scope-label';
 import { ChartSelection, ChartSeries, Column, HOW, SHARED, TabDef, groupColor, toneFor } from '../../shared';
+import { HeatmapTabComponent } from './heatmap-tab.component';
+import { ScorecardsTabComponent } from './scorecards-tab.component';
+import { StaffInsightComponent } from './staff-insight.component';
 
-type Tab = 'staff' | 'rooms' | 'equipment';
+type Tab = 'staff' | 'rooms' | 'equipment' | 'scorecards' | 'heatmap';
 
 @Component({
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   selector: 'pq-utilisation',
-  imports: [RouterLink, ...SHARED],
+  imports: [RouterLink, HeatmapTabComponent, ScorecardsTabComponent, StaffInsightComponent, ...SHARED],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <pq-page-header title="Staff & Resources" [subtitle]="'How much available staff, room and equipment time was used · ' + scopeText()"
@@ -36,6 +39,8 @@ type Tab = 'staff' | 'rooms' | 'equipment';
 
     <div class="mt-4" role="tabpanel" [attr.aria-labelledby]="'tab-' + tab()">
       @switch (tab()) {
+        @case ('scorecards') { <pq-scorecards-tab /> }
+        @case ('heatmap') { <pq-heatmap-tab /> }
         @case ('staff') {
           <div class="grid grid-cols-1 gap-4">
             <pq-panel title="How busy each team member was" subtitle="Colour = department. Line = 65%. Click a bar.">
@@ -82,7 +87,7 @@ type Tab = 'staff' | 'rooms' | 'equipment';
               <pq-data-table [rows]="equipRows()" [columns]="resCols" [rowKey]="resKey" [clickable]="true" caption="Equipment utilisation" [rowLabel]="resLabel"
                 (rowClick)="openRes($event.resourceId)" [defaultSort]="{ key: 'util', dir: 'asc' }" [exportName]="'equipment-utilisation-' + scope().period" countNoun="items" />
             } @else {
-              <pq-empty icon="activity" title="No equipment capacity data in this demo" message="The selected departments/sites have no equipment IDs in the fixture — this is not 0% utilisation." />
+              <pq-empty icon="activity" title="No equipment capacity data in this demo" message="The selected departments/sites have no equipment IDs in the demo data — this is not 0% utilisation." />
             }
           </pq-panel>
         }
@@ -91,13 +96,13 @@ type Tab = 'staff' | 'rooms' | 'equipment';
 
     <div class="mt-4 rounded-xl border border-line bg-white p-4 text-[12.5px] text-muted leading-relaxed">
       <p class="font-semibold text-coal mb-1 flex items-center gap-1.5"><pq-icon name="info" [size]="15" /> How to read this screen</p>
-      Capacity is a planning input in the mock fixture; attended appointment time is a usage proxy; revenue attribution uses the staff ID on invoices.
+      Available hours are a planning figure in the demo data. Used hours are the length of attended appointments. Revenue uses the employee named on each invoice.
       It does not measure clinical quality, compensation, profit by employee, KRA completion or actual timesheets. HRMS and GritUp are proposed source labels only.
-      Location and department filters affect both numerator and denominator.
+      Location and department filters apply to used and available hours alike.
     </div>
 
     <!-- Staff drawer -->
-    <pq-drawer [open]="!!staffDetail()" [title]="staffDetail()?.name ?? ''" eyebrow="Staff detail" [wide]="true"
+    <pq-drawer [focusField]="false" [open]="!!staffDetail()" [title]="staffDetail()?.name ?? ''" eyebrow="Staff detail" [wide]="true"
       [subtitle]="staffDetail() ? staffDetail()!.role + ' · ' + dn(staffDetail()!.departmentId) + ' · ' + ln(staffDetail()!.locationId) + ' · ' + scope().periodDef.label : null"
       (closed)="close()">
       @if (staffDetail(); as s) {
@@ -109,8 +114,9 @@ type Tab = 'staff' | 'rooms' | 'equipment';
         </div>
         <div class="mt-3 flex flex-wrap gap-2">
           <a class="btn-secondary btn-sm" [routerLink]="['/reports', 'staff']" [queryParams]="q({ q: s.name })">Staff report</a>
-          <a class="btn-secondary btn-sm" [routerLink]="['/reports', 'appointments']" [queryParams]="q({ staffId: s.staffId, department: s.departmentId })">All appointments in Operations report</a>
+          <a class="btn-secondary btn-sm" [routerLink]="['/reports', 'appointments']" [queryParams]="q({ staffId: s.staffId, department: s.departmentId })">All appointments</a>
         </div>
+        <pq-staff-insight [staffId]="s.staffId" />
         <h3 class="section-title mt-5 mb-2">Invoices attributed ({{ staffInvoices().length }})</h3>
         <pq-data-table [rows]="staffInvoices()" [columns]="invCols" [clickable]="true" [pageSize]="6" caption="Staff invoices" [rowLabel]="clientRowLabel"
           (rowClick)="openClient($event.clientId)" countNoun="invoices" emptyTitle="No invoices for this staff member in scope" />
@@ -148,7 +154,7 @@ export class UtilisationPage {
   readonly scope = this.f.scope;
   readonly scopeText = computed(() => scopeLabel(this.scope()));
 
-  readonly tab = computed<Tab>(() => { const t = this.f.param('tab'); return t === 'rooms' || t === 'equipment' ? t : 'staff'; });
+  readonly tab = computed<Tab>(() => { const t = this.f.param('tab'); return t === 'rooms' || t === 'equipment' || t === 'scorecards' || t === 'heatmap' ? t : 'staff'; });
   readonly staffRows = computed(() => A.staffUtilisation(DATA, this.scope()).filter(r => r.availableMinutes > 0 || r.appointments > 0));
   readonly roomRows = computed(() => A.resourceUtilisation(DATA, this.scope(), 'room'));
   readonly equipRows = computed(() => A.resourceUtilisation(DATA, this.scope(), 'equipment'));
@@ -159,10 +165,12 @@ export class UtilisationPage {
     { id: 'staff', label: 'Staff', count: this.staffRows().length },
     { id: 'rooms', label: 'Rooms', count: this.roomRows().length },
     { id: 'equipment', label: 'Equipment', count: this.equipRows().length },
+    { id: 'scorecards', label: 'Scorecards' },
+    { id: 'heatmap', label: 'Week by hour' },
   ]);
   readonly crumbs = computed(() => {
     const s = this.scope();
-    const c: { label: string; link?: string[]; query?: Record<string, string> }[] = [{ label: 'Overview', link: ['/dashboard'], query: this.q() }];
+    const c: { label: string; link?: string[]; query?: Record<string, string> }[] = [{ label: 'Command Centre', link: ['/dashboard'], query: this.q() }];
     if (s.department !== 'all') c.push({ label: this.dn(s.department), link: ['/departments', s.department], query: this.q() });
     c.push({ label: 'Staff & Resources' });
     return c;
@@ -244,7 +252,7 @@ export class UtilisationPage {
 
   q(extra: Record<string, string | null> = {}) { return this.f.params(extra); }
   apptQ(r: A.StaffUtilRow, status: string) { return this.q({ status, staffId: r.staffId }); }
-  setTab(t: string) { this.f.setLocal({ tab: t === 'staff' ? null : t, staffId: null, resourceId: null }, false); }
+  setTab(t: string) { this.f.setLocal({ tab: t === 'staff' ? null : t, staffId: null, resourceId: null, role: null, kind: null, cell: null }, false); }
   openStaff(id: string) { this.f.setLocal({ staffId: id, resourceId: null }, false); }
   openStaffIdx(e: ChartSelection) { const id = this.staffChart().ids[e.index]; if (id) this.openStaff(id); }
   openRes(id: string) { this.f.setLocal({ resourceId: id, staffId: null }, false); }

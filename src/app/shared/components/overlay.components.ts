@@ -6,7 +6,7 @@ import { IconComponent } from './icon.component';
 type FluentOverlay = HTMLElement & { show(): void; hide(): void };
 
 /** Open/close a Fluent overlay element from an `open` input, and report user dismissal (Esc, backdrop, close button). */
-function bindOverlay(host: () => FluentOverlay | undefined, open: () => boolean, focusFirst: boolean) {
+function bindOverlay(host: () => FluentOverlay | undefined, open: () => boolean, focusFirst: () => boolean) {
   effect(() => {
     const el = host();
     if (!el) return;
@@ -15,7 +15,7 @@ function bindOverlay(host: () => FluentOverlay | undefined, open: () => boolean,
     customElements.whenDefined(el.localName).then(() => {
       if (want) {
         el.show();
-        if (focusFirst) setTimeout(() => {
+        if (focusFirst()) setTimeout(() => {
           const f = el.querySelector<HTMLElement>('fluent-text-input:not([disabled]), input:not([disabled]), fluent-textarea, textarea, fluent-dropdown:not([disabled])');
           f?.focus();
         }, 150);
@@ -56,11 +56,13 @@ export class DrawerComponent {
   readonly subtitle = input<string | null>(null);
   readonly eyebrow = input<string | null>(null);
   readonly wide = input(false);
+  /** Move focus to the first field when the drawer opens. */
+  readonly focusField = input(true);
   readonly closed = output<void>();
   readonly id = `pq-drawer-${Math.random().toString(36).slice(2, 8)}`;
   private el = viewChild<ElementRef<FluentOverlay>>('el');
 
-  constructor() { bindOverlay(() => this.el()?.nativeElement, this.open, true); }
+  constructor() { bindOverlay(() => this.el()?.nativeElement, this.open, this.focusField); }
   onToggle(e: Event) { if ((e as ToggleEvent).newState === 'closed' && this.open()) this.closed.emit(); }
 }
 
@@ -98,6 +100,6 @@ export class ModalComponent {
   readonly id = `pq-dialog-${Math.random().toString(36).slice(2, 8)}`;
   private el = viewChild<ElementRef<FluentOverlay>>('el');
 
-  constructor() { bindOverlay(() => this.el()?.nativeElement, this.open, true); }
+  constructor() { bindOverlay(() => this.el()?.nativeElement, this.open, () => true); }
   onToggle(e: Event) { if ((e as ToggleEvent).newState === 'closed' && this.open()) this.closed.emit(); }
 }

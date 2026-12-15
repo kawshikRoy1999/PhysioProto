@@ -8,17 +8,18 @@ import { FilterService } from '../../core/state/filter.service';
 import { formatDate, formatNumber, formatPct } from '../../core/utils/format';
 import { scopeLabel } from '../../core/utils/scope-label';
 import { ChartSelection, ChartSeries, Column, HOW, PALETTE, SHARED, TabDef } from '../../shared';
+import { LifecycleTabComponent } from './lifecycle-tab.component';
 
-type Tab = 'referrals' | 'leads' | 'active' | 'programmes';
+type Tab = 'referrals' | 'leads' | 'active' | 'programmes' | 'lifecycle';
 
 @Component({
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   selector: 'pq-journey',
-  imports: [RouterLink, ...SHARED],
+  imports: [RouterLink, LifecycleTabComponent, ...SHARED],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <pq-page-header title="Patient Journey" [subtitle]="'Referrals, new leads, active patients and programmes · ' + scopeText()"
-      [crumbs]="[{ label: 'Overview', link: ['/dashboard'], query: base() }, { label: 'Patient Journey' }]">
+      [crumbs]="[{ label: 'Command Centre', link: ['/dashboard'], query: base() }, { label: 'Patient Journey' }]">
       <a class="btn-secondary" [routerLink]="['/reports', 'referrals']" [queryParams]="base({ status: tab() === 'referrals' ? status() : null })"><pq-icon name="report" [size]="16" /> Referral report</a>
     </pq-page-header>
 
@@ -26,6 +27,7 @@ type Tab = 'referrals' | 'leads' | 'active' | 'programmes';
 
     <div class="mt-4" role="tabpanel" [attr.aria-labelledby]="'tab-' + tab()">
       @switch (tab()) {
+        @case ('lifecycle') { <pq-lifecycle-tab /> }
         @case ('referrals') {
           <div class="grid gap-4 lg:grid-cols-3">
             <pq-panel class="lg:col-span-2" title="Referral funnel" [subtitle]="'Patients referred to ' + destText() + '. Click a stage to filter the list.'">
@@ -80,7 +82,7 @@ type Tab = 'referrals' | 'leads' | 'active' | 'programmes';
                   <button type="button" class="chip mt-2 hover:border-brand" (click)="setLocal({ reason: null })">Reason: {{ reason() }} <pq-icon name="x" [size]="12" /></button>
                 }
               } @else { <pq-empty title="No open referrals" message="All referrals in this selection are converted, or there are none." /> }
-              <p class="mt-3 text-[12px] text-muted">Reasons are illustrative labels in the fixture. Assigned follow-ups remain opportunities until conversion is recorded in the source.</p>
+              <p class="mt-3 text-[12px] text-muted">Reasons are illustrative labels in the demo data. Assigned follow-ups remain opportunities until conversion is recorded in the source.</p>
             </pq-panel>
           </div>
 
@@ -220,7 +222,7 @@ export class JourneyPage {
 
   readonly tab = computed<Tab>(() => {
     const t = this.f.param('tab');
-    return t === 'leads' || t === 'active' || t === 'programmes' ? t : 'referrals';
+    return t === 'leads' || t === 'active' || t === 'programmes' || t === 'lifecycle' ? t : 'referrals';
   });
   readonly status = computed(() => {
     const s = this.f.param('status');
@@ -310,6 +312,7 @@ export class JourneyPage {
     { id: 'leads', label: 'Leads', count: this.leadSum().total },
     { id: 'active', label: 'Active patients', count: this.activeRows().length },
     { id: 'programmes', label: 'Programmes', count: this.prog().total },
+    { id: 'lifecycle', label: 'Lifecycle and retention' },
   ]);
 
   readonly refCols: Column<A.ReferralRow>[] = [
@@ -362,7 +365,7 @@ export class JourneyPage {
 
   base(extra: Record<string, string | null> = {}) { return this.f.params(extra); }
   setLocal(p: Record<string, string | null>) { this.f.setLocal(p); }
-  setTab(t: string) { this.f.setLocal({ tab: t, status: null, reason: null, channel: null, q: null }, false); }
+  setTab(t: string) { this.f.setLocal({ tab: t, status: null, reason: null, channel: null, stage: null, q: null }, false); }
   setStatus(s: string) { this.f.setLocal({ status: s === 'all' ? 'all' : s }); }
   setSearch(v: string) { this.f.setLocal({ q: v || null }); }
   toggleReason(r: string) { this.f.setLocal({ reason: r === this.reason() ? null : r, status: 'open' }); }
@@ -370,7 +373,7 @@ export class JourneyPage {
 
   actionFor(referralId: string) {
     const list = this.store.actions().filter(a => a.referralId === referralId);
-    return list.find(a => a.status !== 'Completed') ?? list[list.length - 1] ?? null;
+    return list.find(a => this.store.isActive(a)) ?? list.filter(a => a.status !== 'Cancelled').pop() ?? null;
   }
   openReferral(r: A.ReferralRow) {
     this.router.navigate(['/patients', r.clientId], { queryParams: { ...this.f.query(), referralId: r.id } });

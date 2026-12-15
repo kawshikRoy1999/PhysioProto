@@ -32,7 +32,7 @@ import { DrawerComponent, ModalComponent } from './overlay.components';
           <span class="mt-0.5 text-ok"><pq-icon name="check-circle" [size]="18" /></span>
           <div>
             <p class="font-semibold text-coal">{{ a.id }} saved in this browser</p>
-            <p class="text-muted">No notification was sent. The linked referral stays <strong class="font-semibold text-ink">Open</strong> until a conversion is recorded in the source system.</p>
+            <p class="text-muted">No notification was sent. {{ a.referralId ? 'The linked referral stays open until a conversion is recorded in the source system.' : 'Patient, invoice and visit records are not changed.' }}</p>
           </div>
         </div>
         <dl class="mt-4 grid grid-cols-[120px_1fr] gap-x-4 gap-y-2.5 text-[13px]">
@@ -45,7 +45,7 @@ import { DrawerComponent, ModalComponent } from './overlay.components';
         <div class="message-bar" data-intent="warning" role="alert">
           <span class="mt-0.5 text-amber-ink"><pq-icon name="alert" [size]="18" /></span>
           <div>
-            <p class="font-semibold text-coal">{{ cfg()?.referralId }} already has a follow-up</p>
+            <p class="font-semibold text-coal">{{ cfg()?.referralId ?? 'This opportunity' }} already has a follow-up</p>
             <p class="text-muted">To avoid assigning the same work twice, open the existing action instead of creating another.</p>
           </div>
         </div>
@@ -62,6 +62,14 @@ import { DrawerComponent, ModalComponent } from './overlay.components';
               <div class="min-w-0">
                 <p class="font-semibold text-coal">Linked to referral {{ form.referralId }}</p>
                 <p class="text-muted">{{ clientLabel() }} · {{ deptName(form.departmentId) }} · {{ locName(form.locationId) }}. Department and site come from the referral.</p>
+              </div>
+            </div>
+          } @else if (cfg()?.opportunityLabel; as label) {
+            <div class="message-bar mb-5" data-intent="info">
+              <span class="mt-0.5 text-brand-600"><pq-icon name="link" [size]="16" /></span>
+              <div class="min-w-0">
+                <p class="font-semibold text-coal">Linked to: {{ label }}</p>
+                <p class="text-muted">{{ form.staffId ? 'About ' + staffName(form.staffId) + '. ' : '' }}Finishing the action does not change the records behind it.</p>
               </div>
             </div>
           } @else if (cfg()?.context) {
@@ -186,7 +194,10 @@ export class ActionDialogComponent {
   readonly deptSig = signal<DepartmentId>('PER');
 
   readonly locked = computed(() => !!this.cfg()?.lockReferral && !!this.cfg()?.referralId);
-  readonly existing = computed(() => (this.created() ? null : this.store.activeForReferral(this.cfg()?.referralId)));
+  readonly existing = computed(() => {
+    const c = this.cfg();
+    return !c || this.created() ? null : this.store.activeForReferral(c.referralId) ?? this.store.duplicateOf(c);
+  });
   readonly assignees = computed(() => DATA.staff.filter(s => s.departmentId === this.deptSig()));
 
   constructor() {
@@ -207,7 +218,7 @@ export class ActionDialogComponent {
           priority: c.priority ?? 'Medium',
           clientId: c.clientId ?? null,
           referralId: c.referralId ?? null,
-          notes: c.notes ?? '',
+          notes: c.notes ?? '', staffId: c.staffId ?? null, opportunityId: c.opportunityId ?? null,
         };
         this.deptSig.set(dep);
       });
@@ -215,7 +226,7 @@ export class ActionDialogComponent {
   }
 
   private blank(): NewActionInput {
-    return { title: '', departmentId: 'PER', locationId: null, assigneeId: '', dueDate: '', priority: 'Medium', clientId: null, referralId: null, notes: '' };
+    return { title: '', departmentId: 'PER', locationId: null, assigneeId: '', dueDate: '', priority: 'Medium', clientId: null, referralId: null, notes: '', staffId: null, opportunityId: null };
   }
 
   setDept(id: DepartmentId) {
