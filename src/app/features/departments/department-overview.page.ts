@@ -5,7 +5,7 @@ import * as A from '../../core/selectors/analytics';
 import { FilterService } from '../../core/state/filter.service';
 import { formatINR, formatLakh, formatNumber, formatPct } from '../../core/utils/format';
 import { scopeLabel } from '../../core/utils/scope-label';
-import { ChartSelection, ChartSeries, DEPT_SHORT, HOW, PALETTE, SHARED, achievementColor, toneFor } from '../../shared';
+import { ChartSelection, ChartSeries, DEPT_SHORT, HOW, PALETTE, SHARED, groupColor, toneFor } from '../../shared';
 
 type SortKey = 'achievement' | 'revenue' | 'utilisation';
 
@@ -36,12 +36,12 @@ type SortKey = 'achievement' | 'revenue' | 'utilisation';
             <tr>
               <th scope="col" class="w-10">#</th>
               <th scope="col">Department</th>
-              <th scope="col" class="text-right"><a class="hover:text-teal" [routerLink]="['/reports', 'revenue']" [queryParams]="q()">Billed revenue ↗</a></th>
+              <th scope="col" class="text-right"><a class="hover:text-brand" [routerLink]="['/reports', 'revenue']" [queryParams]="q()">Billed revenue ↗</a></th>
               <th scope="col" class="text-right">Target</th>
               <th scope="col" class="min-w-[170px]">Achievement</th>
-              <th scope="col" class="text-right"><a class="hover:text-teal" [routerLink]="['/reports', 'profitability']" [queryParams]="q()">Op. margin ↗</a></th>
-              <th scope="col" class="text-right"><a class="hover:text-teal" [routerLink]="['/journey']" [queryParams]="q({ tab: 'active' })">Active clients ↗</a></th>
-              <th scope="col" class="text-right"><a class="hover:text-teal" [routerLink]="['/utilisation']" [queryParams]="q()">Staff util. ↗</a></th>
+              <th scope="col" class="text-right"><a class="hover:text-brand" [routerLink]="['/reports', 'profitability']" [queryParams]="q()">Op. margin ↗</a></th>
+              <th scope="col" class="text-right"><a class="hover:text-brand" [routerLink]="['/journey']" [queryParams]="q({ tab: 'active' })">Active patients ↗</a></th>
+              <th scope="col" class="text-right"><a class="hover:text-brand" [routerLink]="['/utilisation']" [queryParams]="q()">Staff util. ↗</a></th>
               <th scope="col">Status</th>
             </tr>
           </thead>
@@ -50,7 +50,7 @@ type SortKey = 'achievement' | 'revenue' | 'utilisation';
               <tr class="clickable" tabindex="0" [attr.aria-label]="'Open ' + d.name + ' detail'" (click)="open(d.departmentId)" (keydown.enter)="open(d.departmentId)">
                 <td class="text-muted tnum">{{ i + 1 }}</td>
                 <td>
-                  <span class="font-semibold text-navy">{{ d.name }}</span>
+                  <span class="font-semibold text-coal">{{ d.name }}</span>
                   <span class="block whitespace-nowrap text-[12.5px] text-muted" [title]="siteText(d.locationIds)">{{ d.locationIds.length > 1 ? d.locationIds.length + ' sites' : siteText(d.locationIds) }}</span>
                 </td>
                 <td class="text-right tnum" [title]="inr(d.revenue)">{{ lakh(d.revenue) }}</td>
@@ -80,7 +80,7 @@ type SortKey = 'achievement' | 'revenue' | 'utilisation';
                 <td class="text-right tnum">{{ lakh(total().target) }}</td>
                 <td><span class="tnum">{{ pct(total().achievement) }}</span></td>
                 <td class="text-right tnum">{{ pct(total().margin) }}</td>
-                <td class="text-right tnum" title="Distinct clients — recomputed, not summed">{{ totalActive() }}</td>
+                <td class="text-right tnum" title="Distinct patients — recomputed, not summed">{{ totalActive() }}</td>
                 <td class="text-right tnum">{{ pct(totalUtil()) }}</td>
                 <td></td>
               </tr>
@@ -89,7 +89,7 @@ type SortKey = 'achievement' | 'revenue' | 'utilisation';
         </table>
       </div>
       <p class="px-4 py-2.5 text-[12px] text-muted border-t border-line">
-        Status: On track ≥ 90% of target · Watch 70–90% · Below target &lt; 70% (demo thresholds). Totals recompute distinct clients and weighted utilisation.
+        Status: On track ≥ 90% of target · Watch 70–90% · Below target &lt; 70% (demo thresholds). Totals recompute distinct patients and weighted utilisation.
       </p>
     </div>
 
@@ -109,7 +109,7 @@ type SortKey = 'achievement' | 'revenue' | 'utilisation';
                 @for (l of locs(); track l.id) {
                   <th scope="col" class="text-right">
                     <span class="block normal-case tracking-normal text-[12px] text-ink">{{ l.name }}</span>
-                    <span [class]="'text-[10.5px] ' + (l.type === 'Owned' ? 'text-muted' : 'text-teal')">{{ l.type }}</span>
+                    <span [class]="'text-[10.5px] ' + (l.type === 'Owned' ? 'text-muted' : 'text-brand')">{{ l.type }}</span>
                   </th>
                 }
               </tr>
@@ -117,12 +117,12 @@ type SortKey = 'achievement' | 'revenue' | 'utilisation';
             <tbody>
               @for (m of matrix(); track m.departmentId) {
                 <tr>
-                  <th scope="row" class="!bg-white !normal-case !tracking-normal !text-[13px] !font-medium !text-navy text-left">{{ short(m.departmentId) }}</th>
+                  <th scope="row" class="!bg-white !normal-case !tracking-normal !text-[13px] !font-medium !text-coal text-left">{{ short(m.departmentId) }}</th>
                   @for (c of m.cells; track c.locationId) {
                     <td class="text-right p-1.5">
                       @if (c.hasData) {
                         <a [routerLink]="['/reports', 'revenue']" [queryParams]="q({ department: m.departmentId, location: c.locationId })"
-                          class="block rounded-md px-2 py-1.5 hover:ring-2 hover:ring-teal/40" [style.background]="cellBg(c.achievement)"
+                          class="block rounded-md px-2 py-1.5 hover:ring-2 hover:ring-brand/40" [style.background]="cellBg(c.achievement)"
                           [attr.aria-label]="short(m.departmentId) + ' at ' + locName(c.locationId) + ': ' + lakh(c.revenue) + ', ' + pct(c.achievement) + ' of target'">
                           <span class="block tnum font-medium">{{ lakh(c.revenue) }}</span>
                           <span class="block text-[11.5px] tnum text-muted">{{ pct(c.achievement) }}</span>
@@ -177,7 +177,7 @@ export class DepartmentOverviewPage {
     return {
       labels: r.map(x => DEPT_SHORT[x.departmentId]),
       series: [
-        { label: 'Billed revenue', data: r.map(x => x.revenue), color: r.map(x => achievementColor(x.achievement)), legendColor: PALETTE.teal },
+        { label: 'Billed revenue', data: r.map(x => x.revenue), color: r.map(x => groupColor(x.departmentId)), legendColor: PALETTE.brand },
         { label: 'Target', data: r.map(x => x.target), color: PALETTE.target },
       ] as ChartSeries[],
     };
@@ -193,8 +193,8 @@ export class DepartmentOverviewPage {
     return ids.map(id => DATA.locationById.get(id)?.name ?? id).join(' · ');
   }
   cellBg(r: number | null) {
-    if (r === null) return '#f4f7f8';
-    return r < 0.7 ? '#fdecea' : r < 0.9 ? '#fbf2e6' : '#e7f4f4';
+    if (r === null) return '#f6f6f6';
+    return r < 0.7 ? '#fdecea' : r < 0.9 ? '#fdf6e0' : '#e8f5ed';
   }
   short(id: string) { return DEPT_SHORT[id] ?? id; }
   locName(id: string) { return DATA.locationById.get(id)?.name ?? id; }

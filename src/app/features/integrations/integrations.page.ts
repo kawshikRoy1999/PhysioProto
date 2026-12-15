@@ -28,11 +28,11 @@ import { SOURCE_META, SourceMeta } from './source-catalogue';
     <div class="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
       @for (s of sources(); track s.id) {
         <button type="button" (click)="open(s.id)" [attr.aria-label]="'Open details for ' + s.name"
-          class="card p-4 text-left flex flex-col gap-2 transition-colors hover:border-teal/60 hover:bg-[#fbfdfd]">
+          class="card p-4 text-left flex flex-col gap-2 transition-colors hover:border-brand/60 hover:bg-[#fdfdfd]">
           <div class="flex items-center gap-3">
             <pq-source-logo [name]="s.name" [size]="40" />
             <div class="min-w-0 flex-1">
-              <p class="truncate text-[15px] font-semibold leading-tight text-navy">{{ s.name }}</p>
+              <p class="truncate text-[15px] font-semibold leading-tight text-coal">{{ s.name }}</p>
               <pq-status class="mt-1" size="sm" [status]="s.status" />
             </div>
           </div>
@@ -49,9 +49,9 @@ import { SOURCE_META, SourceMeta } from './source-catalogue';
       <div class="card p-4 flex flex-col gap-2 border-dashed border-line-strong shadow-none">
         <div class="flex items-center gap-3">
           <pq-source-logo name="Central platform" [size]="40" />
-          <span class="text-[15px] font-semibold text-navy">Central platform</span>
+          <span class="text-[15px] font-semibold text-coal">Central platform</span>
         </div>
-        <p class="text-[13px] text-muted">Proposed build: unified client IDs, cross-service referrals, lead tracking, analytics and management actions.</p>
+        <p class="text-[13px] text-muted">Proposed build: unified patient IDs, cross-service referrals, lead tracking, analytics and management actions.</p>
         <p class="text-[12.5px]">In this demo: referrals, leads and the local Action Centre ({{ actionsCount }} sample action).</p>
         <p class="mt-auto flex items-center gap-1.5 border-t border-line pt-2.5 text-[12.5px] text-muted"><pq-icon name="info" [size]="14" /> Prototype only — not a production system</p>
       </div>

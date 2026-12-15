@@ -3,7 +3,7 @@ import { ChangeDetectionStrategy, Component, DestroyRef, NgZone, inject } from '
 type Placement = 'top' | 'bottom' | 'right';
 
 /**
- * App-wide themed tooltip (Fluent 2 inverted tooltip: navy surface, white 12px text, 4px radius, arrow).
+ * App-wide themed tooltip (Fluent 2 inverted tooltip: coal surface, white 12px text, 4px radius, arrow).
  *
  * Mount once (in the shell). Any element with `data-tip="…"` gets the tooltip; plain `title="…"` attributes
  * are upgraded automatically on first hover/focus (the native title is removed so the browser's grey tooltip

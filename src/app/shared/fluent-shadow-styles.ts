@@ -8,7 +8,7 @@
  *
  * 1. Scrollbars: the same slim pill as the page (drawer/dialog panels, textarea, listbox).
  * 2. Fields: one even 1px outline on all four sides. Fluent's default adds a darker bottom stroke and a
- *    2px brand underline on focus; here focus is a teal border with a soft teal ring instead.
+ *    2px brand underline on focus; here focus is a brand border with a soft brand ring instead.
  */
 const SCROLLBAR_CSS = `
 ::-webkit-scrollbar { width: var(--sb-size, 10px); height: var(--sb-size, 10px); background: transparent; }
@@ -31,7 +31,7 @@ const FIELD_CSS = `
 :host(:is(fluent-text-input, fluent-textarea)) .root::after { display: none !important; }
 :host(:is(fluent-text-input, fluent-textarea)) :is(.root, :focus-visible) { outline: none !important; }
 :host(:is(fluent-text-input, fluent-textarea):hover) .root { border-color: var(--colorNeutralStroke1Hover) !important; }
-:host(:is(fluent-text-input, fluent-textarea):focus-within) .root { border-color: var(--color-teal, #087f83) !important; box-shadow: 0 0 0 3px rgb(8 127 131 / 0.16); }
+:host(:is(fluent-text-input, fluent-textarea):focus-within) .root { border-color: var(--color-brand, #f26522) !important; box-shadow: 0 0 0 3px rgb(242 101 34 / 0.16); }
 :host(:is(.pq-invalid, [aria-invalid="true"])) .root { border-color: var(--colorPaletteRedBorder2, #b42318) !important; }
 :host(:is(.pq-invalid, [aria-invalid="true"]):focus-within) .root { box-shadow: 0 0 0 3px rgb(180 35 24 / 0.14); }
 :host(:is([disabled], :disabled)) .root { border-color: var(--colorNeutralStrokeDisabled) !important; box-shadow: none; }
@@ -49,7 +49,7 @@ const FIELD_CSS = `
 :host(fluent-dropdown:not([disabled])) .control, :host(fluent-dropdown:not([disabled])) ::slotted(button) { cursor: pointer; }
 :host(fluent-dropdown) :is(.control, .control:focus-visible, :focus-visible) { outline: none !important; }
 :host(fluent-dropdown) .control:hover { box-shadow: inset 0 0 0 1px var(--colorNeutralStroke1Hover) !important; }
-:host(fluent-dropdown:is(:state(open), :focus-within)) .control { box-shadow: inset 0 0 0 1px var(--color-teal, #087f83), 0 0 0 3px rgb(8 127 131 / 0.16) !important; }
+:host(fluent-dropdown:is(:state(open), :focus-within)) .control { box-shadow: inset 0 0 0 1px var(--color-brand, #f26522), 0 0 0 3px rgb(242 101 34 / 0.16) !important; }
 :host(fluent-dropdown:is(.pq-invalid, [aria-invalid="true"])) .control { box-shadow: inset 0 0 0 1px var(--colorPaletteRedBorder2, #b42318) !important; }
 :host(fluent-dropdown:is(.pq-invalid, [aria-invalid="true"]):focus-within) .control { box-shadow: inset 0 0 0 1px var(--colorPaletteRedBorder2, #b42318), 0 0 0 3px rgb(180 35 24 / 0.14) !important; }
 :host(fluent-dropdown:is([disabled], :disabled)) .control { box-shadow: inset 0 0 0 1px var(--colorNeutralStrokeDisabled) !important; }

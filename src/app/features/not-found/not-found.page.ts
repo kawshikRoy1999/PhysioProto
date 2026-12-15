@@ -11,7 +11,7 @@ import { IconComponent } from '../../shared';
   template: `
     <div class="mx-auto mt-10 max-w-md text-center card p-8">
       <span class="mx-auto grid size-12 place-items-center rounded-full bg-amber-50 text-amber-ink"><pq-icon name="alert" [size]="24" /></span>
-      <h1 class="mt-3 text-[20px] font-semibold text-navy">This page isn’t part of the demo</h1>
+      <h1 class="mt-3 text-[20px] font-semibold text-coal">This page isn’t part of the demo</h1>
       <p class="mt-1 text-muted text-[13px]">The link may be mistyped or refer to a screen that doesn’t exist in this prototype.</p>
       <a class="btn-primary mt-5" routerLink="/dashboard" [queryParams]="defaults"><pq-icon name="dashboard" [size]="16" /> Back to Executive Dashboard</a>
     </div>

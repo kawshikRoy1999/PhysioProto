@@ -17,51 +17,50 @@ type Tab = 'referrals' | 'leads' | 'active' | 'programmes';
   imports: [RouterLink, ...SHARED],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <pq-page-header title="Client Journey" [subtitle]="'Referrals, new leads, active clients and programmes · ' + scopeText()"
-      [crumbs]="[{ label: 'Overview', link: ['/dashboard'], query: base() }, { label: 'Client Journey' }]">
+    <pq-page-header title="Patient Journey" [subtitle]="'Referrals, new leads, active patients and programmes · ' + scopeText()"
+      [crumbs]="[{ label: 'Overview', link: ['/dashboard'], query: base() }, { label: 'Patient Journey' }]">
       <a class="btn-secondary" [routerLink]="['/reports', 'referrals']" [queryParams]="base({ status: tab() === 'referrals' ? status() : null })"><pq-icon name="report" [size]="16" /> Referral report</a>
     </pq-page-header>
 
-    <pq-tabs [tabs]="tabs()" [active]="tab()" (activeChange)="setTab($event)" label="Client journey views" />
+    <pq-tabs [tabs]="tabs()" [active]="tab()" (activeChange)="setTab($event)" label="Patient journey views" />
 
     <div class="mt-4" role="tabpanel" [attr.aria-labelledby]="'tab-' + tab()">
       @switch (tab()) {
         @case ('referrals') {
           <div class="grid gap-4 lg:grid-cols-3">
-            <pq-panel class="lg:col-span-2" title="Referral funnel" [subtitle]="'Clients referred to ' + destText() + '. Click a stage to filter the list.'">
+            <pq-panel class="lg:col-span-2" title="Referral funnel" [subtitle]="'Patients referred to ' + destText() + '. Click a stage to filter the list.'">
               <pq-info panel-actions title="Referral conversion" [text]="HOW.referral" />
               <div class="grid grid-cols-3 gap-3" role="group" aria-label="Referral stages">
                 @for (s of stages(); track s.id) {
                   <button type="button" [attr.aria-pressed]="status() === s.id" (click)="setStatus(s.id)"
-                    [class]="'rounded-xl border-2 p-3 text-left transition ' + (status() === s.id ? 'border-teal bg-teal-50' : 'border-line hover:border-teal/50')">
+                    [class]="'rounded-xl border-2 p-3 text-left transition ' + (status() === s.id ? 'border-brand bg-brand-50' : 'border-line hover:border-brand/50')">
                     <span class="flex items-center gap-1.5 text-[12.5px] font-medium text-muted"><span [class]="'size-2.5 rounded-full ' + s.dot"></span>{{ s.label }}</span>
-                    <span class="mt-1 block text-[26px] font-semibold text-navy tnum leading-none">{{ s.n }}</span>
+                    <span class="mt-1 block text-[26px] font-semibold text-coal tnum leading-none">{{ s.n }}</span>
                     <span class="mt-1 block text-[12px] text-muted tnum">{{ s.sub }}</span>
-                    <span class="mt-2 block h-1.5 rounded-full bg-white"><span [class]="'block h-full rounded-full ' + s.bar" data-bar [style.width.%]="refSum().eligible ? (s.n / refSum().eligible) * 100 : 0"></span></span>
+                    <span class="mt-2 block h-1.5 rounded-full bg-white"><pq-chart [mini]="refSum().eligible" [height]="6" [series]="[{ label: 'Value', data: [s.n], color: s.bar }]" /></span>
                   </button>
                 }
               </div>
-              <p class="mt-5 mb-2 text-[13px] font-semibold text-navy">Where referrals come from</p>
+              <p class="mt-5 mb-2 text-[13px] font-semibold text-coal">Where referrals come from</p>
               @if (refSum().flows.length) {
                 <ul class="space-y-2">
                   @for (fl of refSum().flows; track $index) {
                     <li class="rounded-lg border border-line px-3 py-2.5">
                       <div class="grid grid-cols-[1fr_20px_1fr] items-center gap-2 text-[13px]">
                         <span class="min-w-0"><span class="block text-[11.5px] text-muted">From</span><span class="block truncate font-medium text-ink">{{ dn(fl.originDepartmentId) }}</span><span class="block truncate text-[12px] text-muted">{{ ln(fl.originLocationId) }}</span></span>
-                        <span class="text-teal"><pq-icon name="arrow-right" [size]="16" /></span>
-                        <span class="min-w-0"><span class="block text-[11.5px] text-muted">To</span><span class="block truncate font-semibold text-navy">{{ dn(fl.departmentId) }}</span><span class="block truncate text-[12px] text-muted">{{ ln(fl.locationId) }}</span></span>
+                        <span class="text-brand"><pq-icon name="arrow-right" [size]="16" /></span>
+                        <span class="min-w-0"><span class="block text-[11.5px] text-muted">To</span><span class="block truncate font-semibold text-coal">{{ dn(fl.departmentId) }}</span><span class="block truncate text-[12px] text-muted">{{ ln(fl.locationId) }}</span></span>
                       </div>
                       <div class="mt-2 flex items-center gap-3">
-                        <span class="flex h-2 flex-1 overflow-hidden rounded-full bg-[#e6ecef]" role="img" [attr.aria-label]="fl.converted + ' converted, ' + fl.open + ' open of ' + fl.eligible">
-                          <span class="bg-teal" data-bar [style.width.%]="(fl.converted / fl.eligible) * 100"></span>
-                          <span class="bg-amber/80" data-bar [style.width.%]="(fl.open / fl.eligible) * 100"></span>
+                        <span class="flex h-2 flex-1 overflow-hidden rounded-full bg-[#e9e9e9]" role="img" [attr.aria-label]="fl.converted + ' converted, ' + fl.open + ' open of ' + fl.eligible">
+                          <pq-chart class="w-full" [mini]="fl.eligible" [height]="8" [series]="[{ label: 'Converted', data: [fl.converted], color: PALETTE.ok }, { label: 'Open', data: [fl.open], color: PALETTE.amber + 'cc' }]" />
                         </span>
-                        <span class="shrink-0 text-[12.5px] text-muted tnum"><strong class="font-semibold text-navy">{{ fl.eligible }}</strong> referred · {{ fl.converted }} converted · {{ fl.open }} open</span>
+                        <span class="shrink-0 text-[12.5px] text-muted tnum"><strong class="font-semibold text-coal">{{ fl.eligible }}</strong> referred · {{ fl.converted }} converted · {{ fl.open }} open</span>
                       </div>
                     </li>
                   }
                 </ul>
-                <p class="mt-2 flex gap-4 text-[12px] text-muted"><span class="flex items-center gap-1"><span class="size-2.5 rounded-sm bg-teal"></span>Converted</span><span class="flex items-center gap-1"><span class="size-2.5 rounded-sm bg-amber/80"></span>Open</span></p>
+                <p class="mt-2 flex gap-4 text-[12px] text-muted"><span class="flex items-center gap-1"><span class="size-2.5 rounded-sm bg-ok"></span>Converted</span><span class="flex items-center gap-1"><span class="size-2.5 rounded-sm bg-amber/80"></span>Open</span></p>
               } @else { <pq-empty title="No referral flows in this selection" /> }
             </pq-panel>
             <pq-panel title="Why referrals are still open" subtitle="Illustrative reasons. Click one to filter the list.">
@@ -70,15 +69,15 @@ type Tab = 'referrals' | 'leads' | 'active' | 'programmes';
                   @for (r of refSum().byReason; track r.reason) {
                     <li>
                       <button type="button" [attr.aria-pressed]="reason() === r.reason" (click)="toggleReason(r.reason)"
-                        [class]="'w-full rounded-lg border px-3 py-2 text-left transition ' + (reason() === r.reason ? 'border-teal bg-teal-50' : 'border-line hover:border-teal/50')">
+                        [class]="'w-full rounded-lg border px-3 py-2 text-left transition ' + (reason() === r.reason ? 'border-brand bg-brand-50' : 'border-line hover:border-brand/50')">
                         <span class="flex items-center justify-between text-[13px]"><span>{{ r.reason }}</span><strong class="tnum">{{ r.count }}</strong></span>
-                        <span class="mt-1.5 block h-1.5 rounded-full bg-canvas"><span class="block h-full rounded-full bg-amber" data-bar [style.width.%]="(r.count / refSum().open) * 100"></span></span>
+                        <span class="mt-1.5 block h-1.5 rounded-full bg-canvas"><pq-chart [mini]="refSum().open" [height]="6" [series]="[{ label: 'Value', data: [r.count], color: PALETTE.amber }]" /></span>
                       </button>
                     </li>
                   }
                 </ul>
                 @if (reason()) {
-                  <button type="button" class="chip mt-2 hover:border-teal" (click)="setLocal({ reason: null })">Reason: {{ reason() }} <pq-icon name="x" [size]="12" /></button>
+                  <button type="button" class="chip mt-2 hover:border-brand" (click)="setLocal({ reason: null })">Reason: {{ reason() }} <pq-icon name="x" [size]="12" /></button>
                 }
               } @else { <pq-empty title="No open referrals" message="All referrals in this selection are converted, or there are none." /> }
               <p class="mt-3 text-[12px] text-muted">Reasons are illustrative labels in the fixture. Assigned follow-ups remain opportunities until conversion is recorded in the source.</p>
@@ -88,15 +87,15 @@ type Tab = 'referrals' | 'leads' | 'active' | 'programmes';
           <pq-panel class="mt-4 block" [title]="statusTitle()" [subtitle]="'Destination department/site determines filtering · originating clinic shown separately · ' + scope().periodDef.label">
             <div panel-actions class="flex flex-wrap gap-1.5">
               @for (chip of refChips(); track chip.label) {
-                <button type="button" class="chip hover:border-teal" (click)="setLocal(chip.clear)">{{ chip.label }} <pq-icon name="x" [size]="12" /></button>
+                <button type="button" class="chip hover:border-brand" (click)="setLocal(chip.clear)">{{ chip.label }} <pq-icon name="x" [size]="12" /></button>
               }
             </div>
             <pq-data-table [rows]="refRows()" [columns]="refCols" [rowKey]="refKey" [clickable]="true" [searchable]="true" [search]="search()" (searchChange)="setSearch($event)"
-              searchPlaceholder="Search client name or ID…" [searchText]="refSearch" caption="Referral records" [rowLabel]="refLabel" (rowClick)="openReferral($event)"
+              searchPlaceholder="Search patient name or ID…" [searchText]="refSearch" caption="Referral records" [rowLabel]="refLabel" (rowClick)="openReferral($event)"
               [defaultSort]="{ key: 'client', dir: 'asc' }" [pageSize]="10" countNoun="referrals" [exportName]="'referrals-' + scope().period + '-' + status()"
               emptyTitle="No referrals match" emptyText="Change the stage, search or filters.">
               <ng-template pqCell="client" let-r>
-                <span class="font-medium text-navy">{{ r.clientName }}</span><span class="block text-[12px] text-muted">{{ r.clientId }} · {{ r.id }}</span>
+                <span class="font-medium text-coal">{{ r.clientName }}</span><span class="block text-[12px] text-muted">{{ r.clientId }} · {{ r.id }}</span>
               </ng-template>
               <ng-template pqCell="origin" let-r><span class="text-[13px]">{{ dn(r.originDepartmentId) }}</span><span class="block text-[12px] text-muted">{{ ln(r.originLocationId) }}</span></ng-template>
               <ng-template pqCell="dest" let-r><span class="text-[13px] font-medium">{{ dn(r.departmentId) }}</span><span class="block text-[12px] text-muted">{{ ln(r.locationId) }}</span></ng-template>
@@ -108,7 +107,7 @@ type Tab = 'referrals' | 'leads' | 'active' | 'programmes';
                   </a>
                 } @else { <span class="text-muted/60" aria-label="No linked action">—</span> }
               </ng-template>
-              <ng-template pqCell="open" let-r><span class="text-teal"><pq-icon name="chevron-right" [size]="16" /></span></ng-template>
+              <ng-template pqCell="open" let-r><span class="text-brand"><pq-icon name="chevron-right" [size]="16" /></span></ng-template>
             </pq-data-table>
           </pq-panel>
         }
@@ -118,9 +117,9 @@ type Tab = 'referrals' | 'leads' | 'active' | 'programmes';
             <div class="grid grid-cols-3 gap-3 lg:col-span-3">
               @for (s of leadStages(); track s.id) {
                 <button type="button" [attr.aria-pressed]="leadStatus() === s.id" (click)="setLocal({ status: s.id === 'all' ? null : s.id })"
-                  [class]="'card p-4 text-left border-2 ' + (leadStatus() === s.id ? '!border-teal bg-teal-50' : 'hover:border-teal/50')">
+                  [class]="'card p-4 text-left border-2 ' + (leadStatus() === s.id ? '!border-brand bg-brand-50' : 'hover:border-brand/50')">
                   <span class="text-[12.5px] font-medium text-muted">{{ s.label }}</span>
-                  <span class="block text-[26px] font-semibold text-navy tnum">{{ s.n }}</span>
+                  <span class="block text-[26px] font-semibold text-coal tnum">{{ s.n }}</span>
                   <span class="text-[12px] text-muted">{{ s.sub }}</span>
                 </button>
               }
@@ -131,12 +130,12 @@ type Tab = 'referrals' | 'leads' | 'active' | 'programmes';
             </pq-panel>
             <pq-panel class="lg:col-span-2" title="New leads" [subtitle]="leadRows().length + ' lead events in scope'">
               <div panel-actions class="flex gap-1.5">
-                @if (channel()) { <button type="button" class="chip hover:border-teal" (click)="setLocal({ channel: null })">Channel: {{ channel() }} <pq-icon name="x" [size]="12" /></button> }
+                @if (channel()) { <button type="button" class="chip hover:border-brand" (click)="setLocal({ channel: null })">Channel: {{ channel() }} <pq-icon name="x" [size]="12" /></button> }
               </div>
               <pq-data-table [rows]="leadRows()" [columns]="leadCols" [clickable]="true" [searchable]="true" [search]="search()" (searchChange)="setSearch($event)"
-                [searchText]="leadSearch" searchPlaceholder="Search client…" caption="Lead events" [rowLabel]="clientRowLabel" (rowClick)="openClient($event.clientId)"
+                [searchText]="leadSearch" searchPlaceholder="Search patient…" caption="Lead events" [rowLabel]="clientRowLabel" (rowClick)="openClient($event.clientId)"
                 [defaultSort]="{ key: 'date', dir: 'asc' }" countNoun="lead events" [exportName]="'leads-' + scope().period">
-                <ng-template pqCell="client" let-r><span class="font-medium text-navy">{{ r.clientName }}</span><span class="block text-[12px] text-muted">{{ r.clientId }}</span></ng-template>
+                <ng-template pqCell="client" let-r><span class="font-medium text-coal">{{ r.clientName }}</span><span class="block text-[12px] text-muted">{{ r.clientId }}</span></ng-template>
                 <ng-template pqCell="converted" let-r><pq-status [status]="r.converted ? 'Converted' : 'Not converted'" /></ng-template>
               </pq-data-table>
             </pq-panel>
@@ -145,16 +144,16 @@ type Tab = 'referrals' | 'leads' | 'active' | 'programmes';
 
         @case ('active') {
           <div class="metric-strip grid-cols-2 lg:grid-cols-4">
-            <pq-kpi label="Active clients (distinct)" icon="users" [value]="num(activeRows().length)" sub="≥1 attended appointment in scope" [how]="HOW.activeClients" />
-            <pq-kpi label="Attended visits" icon="calendar" [value]="num(appt().attended)" [sub]="'Avg ' + avgVisits() + ' per active client'" [link]="['/reports', 'appointments']" [query]="base({ status: 'Attended' })" linkLabel="Appointments report" />
-            <pq-kpi label="Multi-service clients" icon="layers" [value]="num(multiService())" sub="Used ≥2 departments in scope" />
-            <pq-kpi label="Multi-site clients" icon="building" [value]="num(multiSite())" sub="Visited ≥2 sites in scope" />
+            <pq-kpi label="Active patients (distinct)" icon="users" [value]="num(activeRows().length)" sub="≥1 attended appointment in scope" [how]="HOW.activeClients" />
+            <pq-kpi label="Attended visits" icon="calendar" [value]="num(appt().attended)" [sub]="'Avg ' + avgVisits() + ' per active patient'" [link]="['/reports', 'appointments']" [query]="base({ status: 'Attended' })" linkLabel="Appointments report" />
+            <pq-kpi label="Multi-service patients" icon="layers" [value]="num(multiService())" sub="Used ≥2 departments in scope" />
+            <pq-kpi label="Multi-site patients" icon="building" [value]="num(multiSite())" sub="Visited ≥2 sites in scope" />
           </div>
-          <pq-panel class="mt-4 block" title="Active clients" subtitle="One row per client, with the services they used.">
+          <pq-panel class="mt-4 block" title="Active patients" subtitle="One row per patient, with the services they used.">
             <pq-data-table [rows]="activeRows()" [columns]="activeCols" [rowKey]="activeKey" [clickable]="true" [searchable]="true" [search]="search()" (searchChange)="setSearch($event)"
-              [searchText]="activeSearch" searchPlaceholder="Search client…" caption="Active clients" [rowLabel]="clientRowLabel" (rowClick)="openClient($event.clientId)"
-              [defaultSort]="{ key: 'client', dir: 'asc' }" countNoun="clients" [exportName]="'active-clients-' + scope().period">
-              <ng-template pqCell="client" let-r><span class="font-medium text-navy">{{ r.name }}</span><span class="block text-[12px] text-muted">{{ r.clientId }}</span></ng-template>
+              [searchText]="activeSearch" searchPlaceholder="Search patient…" caption="Active patients" [rowLabel]="clientRowLabel" (rowClick)="openClient($event.clientId)"
+              [defaultSort]="{ key: 'client', dir: 'asc' }" countNoun="patients" [exportName]="'active-patients-' + scope().period">
+              <ng-template pqCell="client" let-r><span class="font-medium text-coal">{{ r.name }}</span><span class="block text-[12px] text-muted">{{ r.clientId }}</span></ng-template>
               <ng-template pqCell="services" let-r>
                 <div class="flex flex-wrap gap-1">@for (d of r.departments; track d) { <span class="chip !text-[11.5px] !py-0">{{ dn(d) }}</span> }</div>
               </ng-template>
@@ -169,7 +168,7 @@ type Tab = 'referrals' | 'leads' | 'active' | 'programmes';
                 <span class="kpi-icon kpi-target" aria-hidden="true"><pq-icon name="flag" [size]="20" /></span>
                 <span class="flex min-w-0 flex-col items-start">
                   <span class="text-[12.5px] font-medium leading-snug text-muted">Programmes ended</span>
-                  <span class="figure mt-0.5 !text-navy">{{ prog().total }}</span>
+                  <span class="figure mt-0.5 !text-coal">{{ prog().total }}</span>
                   <span class="stat-filter-hint">@if (progStatus() === 'all') {<pq-icon name="check" [size]="13" /> Showing below} @else {Show in list}</span>
                 </span>
               </span>
@@ -198,10 +197,10 @@ type Tab = 'referrals' | 'leads' | 'active' | 'programmes';
           </div>
           <pq-panel class="mt-4 block" title="Programmes" subtitle="Programmes ending in this period, by department and location.">
             <pq-data-table [rows]="progRows()" [columns]="progCols" [clickable]="true" [searchable]="true" [search]="search()" (searchChange)="setSearch($event)"
-              [searchText]="progSearch" searchPlaceholder="Search client…" caption="Programmes" [rowLabel]="clientRowLabel" (rowClick)="openClient($event.clientId)"
+              [searchText]="progSearch" searchPlaceholder="Search patient…" caption="Programmes" [rowLabel]="clientRowLabel" (rowClick)="openClient($event.clientId)"
               [defaultSort]="{ key: 'client', dir: 'asc' }" countNoun="programmes" [exportName]="'programmes-' + scope().period"
               emptyTitle="No programmes ended in this selection">
-              <ng-template pqCell="client" let-r><span class="font-medium text-navy">{{ r.clientName }}</span><span class="block text-[12px] text-muted">{{ r.clientId }}</span></ng-template>
+              <ng-template pqCell="client" let-r><span class="font-medium text-coal">{{ r.clientName }}</span><span class="block text-[12px] text-muted">{{ r.clientId }}</span></ng-template>
               <ng-template pqCell="status" let-r><pq-status [status]="r.status" /></ng-template>
             </pq-data-table>
           </pq-panel>
@@ -244,14 +243,15 @@ export class JourneyPage {
     if (reason) rows = rows.filter(r => (r.reason ?? 'Reason not recorded') === reason);
     return rows;
   });
+  readonly PALETTE = PALETTE;
   readonly maxFlow = computed(() => Math.max(1, ...this.refSum().flows.map(f => f.eligible)));
   readonly destText = computed(() => (this.scope().department === 'all' ? 'all departments' : this.dn(this.scope().department)));
   readonly stages = computed(() => {
     const s = this.refSum();
     return [
-      { id: 'all', label: 'Eligible', n: s.eligible, sub: `${s.uniqueClients} unique clients`, dot: 'bg-navy', bar: 'bg-navy' },
-      { id: 'converted', label: 'Converted', n: s.converted, sub: `${formatPct(s.rate)} referral rate`, dot: 'bg-teal', bar: 'bg-teal' },
-      { id: 'open', label: 'Open opportunities', n: s.open, sub: 'No conversion recorded', dot: 'bg-amber', bar: 'bg-amber' },
+      { id: 'all', label: 'Eligible', n: s.eligible, sub: `${s.uniqueClients} unique patients`, dot: 'bg-[#2f80ed]', bar: PALETTE.total },
+      { id: 'converted', label: 'Converted', n: s.converted, sub: `${formatPct(s.rate)} referral rate`, dot: 'bg-ok', bar: PALETTE.ok },
+      { id: 'open', label: 'Open opportunities', n: s.open, sub: 'No conversion recorded', dot: 'bg-amber', bar: PALETTE.amber },
     ];
   });
   readonly statusTitle = computed(() => {
@@ -280,7 +280,7 @@ export class JourneyPage {
     return {
       labels: c.map(x => x.channel),
       series: [
-        { label: 'Converted', data: c.map(x => x.converted), color: PALETTE.teal },
+        { label: 'Converted', data: c.map(x => x.converted), color: PALETTE.ok },
         { label: 'Not converted', data: c.map(x => x.total - x.converted), color: PALETTE.target },
       ] as ChartSeries[],
     };
@@ -308,12 +308,12 @@ export class JourneyPage {
   readonly tabs = computed<TabDef[]>(() => [
     { id: 'referrals', label: 'Referrals', count: this.refSum().eligible },
     { id: 'leads', label: 'Leads', count: this.leadSum().total },
-    { id: 'active', label: 'Active clients', count: this.activeRows().length },
+    { id: 'active', label: 'Active patients', count: this.activeRows().length },
     { id: 'programmes', label: 'Programmes', count: this.prog().total },
   ]);
 
   readonly refCols: Column<A.ReferralRow>[] = [
-    { key: 'client', label: 'Client', value: r => r.clientId },
+    { key: 'client', label: 'Patient', value: r => r.clientId },
     { key: 'origin', label: 'Origin (clinic)', value: r => `${this.dn(r.originDepartmentId)} ${this.ln(r.originLocationId)}` },
     { key: 'dest', label: 'Destination', value: r => `${this.dn(r.departmentId)} ${this.ln(r.locationId)}` },
     { key: 'eligible', label: 'Eligible', value: r => r.eligibleDate, display: r => formatDate(r.eligibleDate) },
@@ -321,16 +321,16 @@ export class JourneyPage {
     { key: 'reason', label: 'Reason', value: r => r.reason ?? '—', hideSm: true },
     { key: 'action', label: 'Linked action', value: r => this.actionFor(r.id)?.id ?? '', sortable: false },
     { key: 'open', label: '', value: () => '', sortable: false },
-    { key: 'clientName', label: 'Client name', value: r => r.clientName, csvOnly: true },
+    { key: 'clientName', label: 'Patient name', value: r => r.clientName, csvOnly: true },
     { key: 'converted', label: 'Converted date', value: r => r.convertedDate, csvOnly: true },
   ];
   readonly refKey = (r: A.ReferralRow) => r.id;
-  readonly refLabel = (r: A.ReferralRow) => `Open client profile for ${r.clientName}, referral ${r.id}`;
+  readonly refLabel = (r: A.ReferralRow) => `Open patient profile for ${r.clientName}, referral ${r.id}`;
   readonly refSearch = (r: A.ReferralRow) => `${r.clientId} ${r.clientName} ${r.id}`;
 
   readonly leadCols: Column<A.LeadRow>[] = [
     { key: 'date', label: 'Date', value: r => r.date, display: r => formatDate(r.date) },
-    { key: 'client', label: 'Client', value: r => r.clientId },
+    { key: 'client', label: 'Patient', value: r => r.clientId },
     { key: 'dept', label: 'Department', value: r => this.dn(r.departmentId) },
     { key: 'site', label: 'Site', value: r => this.ln(r.locationId), hideSm: true },
     { key: 'channel', label: 'Channel', value: r => r.channel },
@@ -340,7 +340,7 @@ export class JourneyPage {
   readonly leadSearch = (r: A.LeadRow) => `${r.clientId} ${r.clientName}`;
 
   readonly activeCols: Column<A.ActiveClientRow>[] = [
-    { key: 'client', label: 'Client', value: r => r.clientId },
+    { key: 'client', label: 'Patient', value: r => r.clientId },
     { key: 'visits', label: 'Attended visits', align: 'right', value: r => r.visits, total: rows => formatNumber(rows.reduce((a, r) => a + r.visits, 0)) },
     { key: 'services', label: 'Services used', value: r => r.departments.map(d => this.dn(d)).join('; '), sortable: false },
     { key: 'sites', label: 'Sites', value: r => r.locations.map(l => this.ln(l)).join('; '), hideSm: true },
@@ -350,7 +350,7 @@ export class JourneyPage {
   readonly activeSearch = (r: A.ActiveClientRow) => `${r.clientId} ${r.name}`;
 
   readonly progCols: Column<A.ProgrammeRow>[] = [
-    { key: 'client', label: 'Client', value: r => r.clientId },
+    { key: 'client', label: 'Patient', value: r => r.clientId },
     { key: 'name', label: 'Programme', value: r => r.name },
     { key: 'dept', label: 'Department', value: r => this.dn(r.departmentId) },
     { key: 'site', label: 'Site', value: r => this.ln(r.locationId), hideSm: true },
@@ -358,7 +358,7 @@ export class JourneyPage {
     { key: 'status', label: 'Status', value: r => r.status },
   ];
   readonly progSearch = (r: A.ProgrammeRow) => `${r.clientId} ${r.clientName}`;
-  readonly clientRowLabel = (r: { clientId: string }) => `Open client profile ${r.clientId}`;
+  readonly clientRowLabel = (r: { clientId: string }) => `Open patient profile ${r.clientId}`;
 
   base(extra: Record<string, string | null> = {}) { return this.f.params(extra); }
   setLocal(p: Record<string, string | null>) { this.f.setLocal(p); }
@@ -373,10 +373,10 @@ export class JourneyPage {
     return list.find(a => a.status !== 'Completed') ?? list[list.length - 1] ?? null;
   }
   openReferral(r: A.ReferralRow) {
-    this.router.navigate(['/clients', r.clientId], { queryParams: { ...this.f.query(), referralId: r.id } });
+    this.router.navigate(['/patients', r.clientId], { queryParams: { ...this.f.query(), referralId: r.id } });
   }
   openClient(id: string) {
-    this.router.navigate(['/clients', id], { queryParams: { ...this.f.query() } });
+    this.router.navigate(['/patients', id], { queryParams: { ...this.f.query() } });
   }
   dn(id: string) { return DATA.departmentById.get(id as DepartmentId)?.name ?? id; }
   ln(id: string) { return DATA.locationById.get(id)?.name ?? id; }

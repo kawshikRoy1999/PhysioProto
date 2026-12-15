@@ -14,7 +14,7 @@ export interface ActionDialogConfig {
   priority?: ActionPriority;
   dueDate?: string;
   notes?: string;
-  /** Lock client / referral / destination scope for referral-linked actions. */
+  /** Lock patient / referral / destination scope for referral-linked actions. */
   lockReferral?: boolean;
   context?: string;
 }

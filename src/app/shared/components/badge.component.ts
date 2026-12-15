@@ -2,21 +2,21 @@ import { ChangeDetectionStrategy, Component, computed, input, CUSTOM_ELEMENTS_SC
 import { IconComponent } from './icon.component';
 import { statusKind } from './status.component';
 
-export type Tone = 'critical' | 'warning' | 'ok' | 'info' | 'neutral' | 'teal' | 'navy';
+export type Tone = 'critical' | 'warning' | 'ok' | 'info' | 'neutral' | 'brand' | 'coal';
 
 const TONES: Record<Tone, string> = {
   critical: 'bg-critical-50 text-critical border-transparent',
   warning: 'bg-amber-50 text-amber-ink border-transparent',
   ok: 'bg-ok-50 text-ok border-transparent',
-  info: 'bg-teal-50 text-teal-600 border-transparent',
-  teal: 'bg-teal text-white border-teal',
-  navy: 'bg-navy text-white border-navy',
-  neutral: 'bg-[#eef2f4] text-muted border-transparent',
+  info: 'bg-[#eaf1fb] text-[#1f4f8f] border-transparent',
+  brand: 'bg-brand text-white border-brand',
+  coal: 'bg-coal text-white border-coal',
+  neutral: 'bg-[#f1f1f1] text-muted border-transparent',
 };
 const FL: Record<Tone, { appearance: string; color: string }> = {
   critical: { appearance: 'tint', color: 'danger' }, warning: { appearance: 'tint', color: 'warning' },
   ok: { appearance: 'tint', color: 'success' }, info: { appearance: 'tint', color: 'brand' },
-  teal: { appearance: 'filled', color: 'brand' }, navy: { appearance: 'filled', color: 'important' },
+  brand: { appearance: 'filled', color: 'brand' }, coal: { appearance: 'filled', color: 'important' },
   neutral: { appearance: 'outline', color: 'informative' },
 };
 const ICON: Partial<Record<Tone, string>> = { critical: 'critical', warning: 'alert', ok: 'check-circle', info: 'info' };

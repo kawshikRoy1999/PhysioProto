@@ -1,27 +1,31 @@
-/** Chart colours derived from the brand tokens (navy, teal, amber, red — spec §02). */
+/**
+ * Chart colours, built around physioqinesis.com (orange #F26522, near-black #231F20, greys).
+ * Each department and each site keeps one colour in every chart. Red, amber and green only ever mean status.
+ */
 export const PALETTE = {
-  navy: '#103342',
-  teal: '#087F83',
-  tealLight: '#7cc3c5',
-  target: '#b9c8cf',
-  amber: '#B86E16',
-  critical: '#B42318',
-  ok: '#1D7A46',
-  slate: '#566b77',
-  /** Allocated costs: steel blue, clearly distinct from the grey target bars. */
-  cost: '#5B7FA3',
-  /** Categorical, colour-blind-aware set for departments. */
-  series: ['#087F83', '#103342', '#B86E16', '#5B7FA3', '#7A5C99', '#4F8A5B'],
+  /** The site's orange. */
+  brand: '#f26522',
+  target: '#d0d0d0',
+  amber: '#b98200',
+  critical: '#b42318',
+  /** Good outcome: attended, converted. */
+  ok: '#1d7a46',
+  /** Everything that entered a pipeline (all leads, all eligible referrals). */
+  total: '#2f80ed',
+  cost: '#2f80ed',
+  profit: '#8e44c9',
+  assessments: '#d6336c',
+  assessmentsPrevious: '#efabc4',
 };
 
-/** Colour for a utilisation value vs the 65% threshold. */
-export function utilColor(r: number | null): string {
-  if (r === null) return PALETTE.target;
-  return r < 0.65 ? PALETTE.amber : PALETTE.teal;
-}
+const GROUP_COLOR: Record<string, string> = {
+  // Departments
+  PHY: '#f26522', PER: '#231f20', SNC: '#2f80ed', REC: '#12a5a0', BIO: '#8e44c9', REH: '#f0ad1e',
+  // Sites
+  L1: '#f26522', L2: '#231f20', L3: '#2f80ed', L4: '#12a5a0', L5: '#8e44c9', L6: '#f0ad1e',
+};
 
-/** Colour for target achievement. */
-export function achievementColor(r: number | null): string {
-  if (r === null) return PALETTE.target;
-  return r < 0.7 ? PALETTE.critical : r < 0.9 ? PALETTE.amber : PALETTE.teal;
+/** Colour of a department or site. "PHY-L1" (department at a site) takes the department's colour. */
+export function groupColor(key: string): string {
+  return GROUP_COLOR[key.split('-')[0]] ?? PALETTE.brand;
 }

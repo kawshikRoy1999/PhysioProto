@@ -8,13 +8,13 @@ import { InfoPopoverComponent } from './info-popover.component';
 export type KpiKind = 'revenue' | 'profit' | 'cost' | 'cash' | 'paid' | 'risk' | 'target' | 'trend' | 'clients' | 'visits' | 'leads' | 'capacity' | 'outcome' | 'pending' | 'cancelled' | 'clinical' | 'neutral';
 /** Colour + icon per metric kind (colours live in styles.css as .kpi-<kind>; cost matches the charts' cost colour). */
 const KPI_KINDS: Record<KpiKind, { key: KpiKind; icon: string }> = {
-  revenue: { key: 'revenue', icon: 'wallet' },        // teal — money billed / coming in
+  revenue: { key: 'revenue', icon: 'wallet' },        // brand — money billed / coming in
   profit: { key: 'profit', icon: 'trending' },         // green — what is left after costs
   cost: { key: 'cost', icon: 'money' },                // blue-slate — allocated costs (same as chart series)
   cash: { key: 'cash', icon: 'clock' },                // amber — money still owed
   paid: { key: 'paid', icon: 'check-circle' },         // green — money received
   risk: { key: 'risk', icon: 'alert' },                // red — losses / problems
-  target: { key: 'target', icon: 'target' },           // teal — plan and progress against it
+  target: { key: 'target', icon: 'target' },           // brand — plan and progress against it
   trend: { key: 'trend', icon: 'trending' },           // slate — change over time
   clients: { key: 'clients', icon: 'user' },           // blue — people
   visits: { key: 'visits', icon: 'calendar' },         // blue — appointments / visits
@@ -143,7 +143,7 @@ export class KpiTileComponent {
   readonly progressPct = computed(() => Math.min(100, Math.max(0, (this.progress() ?? 0) * 100)));
   readonly statusText = computed(() => (this.tone() === 'normal' ? null : this.status() ?? (this.tone() === 'critical' ? 'Needs attention' : 'Watch')));
   readonly statusCls = computed(() => ({ normal: '', warning: 'text-amber-ink', critical: 'text-critical' })[this.tone()]);
-  readonly barCls = computed(() => ({ normal: 'bg-teal', warning: 'bg-amber', critical: 'bg-critical' })[this.tone()]);
+  readonly barCls = computed(() => ({ normal: 'bg-brand', warning: 'bg-amber', critical: 'bg-critical' })[this.tone()]);
   /** What the metric is about → chip colour + icon, so colour tells the user the kind of number at a glance. */
   readonly kind = computed(() => KPI_KINDS[this.accent() ?? kindFor(this.label())]);
   /** Status colour on the figure itself: amber when below threshold, red when critical. */

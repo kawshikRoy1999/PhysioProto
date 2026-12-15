@@ -1,6 +1,6 @@
 /** Report catalogue for the S07 shared report shell. */
 export type ReportType = 'revenue' | 'profitability' | 'outstanding' | 'referrals' | 'staff' | 'appointments' | 'assessments';
-export type ReportCategory = 'Financial' | 'Client' | 'People' | 'Operations' | 'Clinical & performance';
+export type ReportCategory = 'Financial' | 'Patient' | 'People' | 'Operations' | 'Clinical & performance';
 
 export interface ReportDef {
   type: ReportType; category: ReportCategory;
@@ -17,8 +17,8 @@ export const REPORTS: ReportDef[] = [
     description: 'Revenue minus allocated costs for each department or location (illustrative figures).' },
   { type: 'outstanding', category: 'Financial', label: 'Unpaid invoices', menuLabel: 'Unpaid invoices', icon: 'clock',
     description: 'Invoices from this period and how much is still to be paid.' },
-  { type: 'referrals', category: 'Client', label: 'Referrals', menuLabel: 'Referrals', icon: 'route',
-    description: 'Clients referred between departments, and whether they started the new service.' },
+  { type: 'referrals', category: 'Patient', label: 'Referrals', menuLabel: 'Referrals', icon: 'route',
+    description: 'Patients referred between departments, and whether they started the new service.' },
   { type: 'staff', category: 'People', label: 'Staff workload', menuLabel: 'Staff workload', icon: 'users',
     description: 'Hours available vs hours used for each team member, and the revenue linked to them.' },
   { type: 'appointments', category: 'Operations', label: 'Appointments', menuLabel: 'Appointments', icon: 'calendar',
@@ -27,6 +27,6 @@ export const REPORTS: ReportDef[] = [
     description: 'Individual test results by source and metric. Results are only compared within the same metric.' },
 ];
 
-export const CATEGORIES: ReportCategory[] = ['Financial', 'Client', 'People', 'Operations', 'Clinical & performance'];
+export const CATEGORIES: ReportCategory[] = ['Financial', 'Patient', 'People', 'Operations', 'Clinical & performance'];
 
 export const isReportType = (t: string | null | undefined): t is ReportType => REPORTS.some(r => r.type === t);

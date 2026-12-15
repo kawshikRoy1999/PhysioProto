@@ -79,9 +79,9 @@ type SortDir = 'asc' | 'desc';
               <th scope="col" [class]="(c.align === 'right' ? 'text-right ' : c.align === 'center' ? 'text-center ' : '') + (c.hideSm ? 'hidden md:table-cell' : '')"
                 [attr.aria-sort]="sortKey() === c.key ? (sortDir() === 'asc' ? 'ascending' : 'descending') : null" [attr.title]="c.headerTitle ?? null">
                 @if (c.sortable !== false) {
-                  <button type="button" class="inline-flex items-center gap-1 hover:text-navy" (click)="toggleSort(c.key)">
+                  <button type="button" class="inline-flex items-center gap-1 hover:text-coal" (click)="toggleSort(c.key)">
                     {{ c.label }}
-                    <span [class]="sortKey() === c.key ? 'text-teal' : 'opacity-40'">
+                    <span [class]="sortKey() === c.key ? 'text-brand' : 'opacity-40'">
                       <pq-icon [name]="sortKey() === c.key ? (sortDir() === 'asc' ? 'arrow-up' : 'arrow-down') : 'sort'" [size]="12" />
                     </span>
                   </button>

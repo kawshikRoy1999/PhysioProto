@@ -20,15 +20,15 @@ import { IconComponent } from './icon.component';
   template: `
     @if (showControls()) {
       <!-- Phone: one compact button that opens the filter panel -->
-      <button type="button" class="flex h-9 max-w-full items-center gap-2 rounded-md border border-line bg-white px-3 text-[13px] font-medium text-navy md:hidden"
+      <button type="button" class="flex h-9 max-w-full items-center gap-2 rounded-md border border-line bg-white px-3 text-[13px] font-medium text-coal md:hidden"
         (click)="panelOpen.set(!panelOpen())" [attr.aria-expanded]="panelOpen()" aria-controls="filter-panel">
         <pq-icon name="filter" [size]="16" /> <span class="truncate">{{ summary() }}</span>
-        @if (activeCount()) { <span class="min-w-5 rounded-full bg-teal px-1.5 text-center text-[11.5px] font-semibold leading-5 text-white">{{ activeCount() }}</span> }
+        @if (activeCount()) { <span class="min-w-5 rounded-full bg-brand px-1.5 text-center text-[11.5px] font-semibold leading-5 text-white">{{ activeCount() }}</span> }
         <pq-icon class="text-muted" name="chevron-down" [size]="14" />
       </button>
 
       <div id="filter-panel" role="group" aria-label="Global filters"
-        [class]="(panelOpen() ? 'flex ' : 'hidden ') + 'items-center gap-2 max-md:absolute max-md:inset-x-0 max-md:top-full max-md:flex-col max-md:items-stretch max-md:gap-3 max-md:border-b max-md:border-line max-md:bg-white max-md:p-4 max-md:shadow-[0_8px_16px_rgb(16_51_66/0.08)] md:flex md:flex-wrap'">
+        [class]="(panelOpen() ? 'flex ' : 'hidden ') + 'items-center gap-2 max-md:absolute max-md:inset-x-0 max-md:top-full max-md:flex-col max-md:items-stretch max-md:gap-3 max-md:border-b max-md:border-line max-md:bg-white max-md:p-4 max-md:shadow-[0_8px_16px_rgb(20_20_20/0.08)] md:flex md:flex-wrap'">
         @if (periodApplies()) {
           <div class="pq-seg max-w-full overflow-x-auto" role="group" aria-label="Period">
             @for (p of periods; track p.key) {
@@ -50,7 +50,7 @@ import { IconComponent } from './icon.component';
           [options]="departmentOptions" [value]="deptValue()" (valueChange)="setDepartment($any($event))" title="Department" />
 
         @if (!filters.isDefault() || hasLocalParams()) {
-          <button type="button" class="inline-flex h-8 items-center gap-1.5 rounded-md px-2.5 text-[13px] font-semibold text-teal-600 hover:bg-teal-50"
+          <button type="button" class="inline-flex h-8 items-center gap-1.5 rounded-md px-2.5 text-[13px] font-semibold text-brand-600 hover:bg-brand-50"
             (click)="filters.reset(); panelOpen.set(false)" title="Reset to November 2026, all locations, all departments" aria-label="Reset filters">
             <pq-icon name="refresh" [size]="15" /> <span class="max-md:inline md:hidden lg:inline">Reset</span>
           </button>

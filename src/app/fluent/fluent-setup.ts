@@ -1,7 +1,7 @@
 /**
  * Fluent UI (Microsoft Fluent 2) bootstrap.
  * - Registers the Fluent UI Web Components used by the app (@fluentui/web-components v3, framework-agnostic).
- * - Generates a full Fluent light theme from the PhysioQinesis teal brand ramp (@fluentui/tokens) and
+ * - Generates a full Fluent light theme from the PhysioQinesis logo orange ramp (@fluentui/tokens) and
  *   applies it as CSS custom properties (--colorBrandBackground, --fontFamilyBase, …) on the document.
  * Everything is bundled locally; no network requests.
  */
@@ -37,17 +37,17 @@ import '@fluentui/web-components/textarea.js';
 import '@fluentui/web-components/toggle-button.js';
 import '@fluentui/web-components/tooltip.js';
 
-/** Teal brand ramp (80 = #087F83, the spec primary). */
+/** Orange ramp around #F26522, the primary colour of physioqinesis.com (step 80). */
 export const BRAND: BrandVariants = {
-  10: '#011415', 20: '#022326', 30: '#033235', 40: '#044146', 50: '#055156', 60: '#066167',
-  70: '#076b6e', 80: '#087f83', 90: '#269195', 100: '#45a3a6', 110: '#64b4b7', 120: '#83c5c8',
-  130: '#a2d6d8', 140: '#c1e6e7', 150: '#dff2f3', 160: '#eff9f9',
+  10: '#1f0a02', 20: '#331104', 30: '#571f04', 40: '#772b06', 50: '#953607', 60: '#b8430a',
+  70: '#d95416', 80: '#f26522', 90: '#f47a40', 100: '#f68e5c', 110: '#f7a279', 120: '#f9b696',
+  130: '#fac9b2', 140: '#fcdccd', 150: '#fdece3', 160: '#fef5f0',
 };
 
 export function setupFluent(): void {
   const theme = createLightTheme(BRAND) as unknown as Record<string, string | number>;
-  // Fluent's own type ramp and font stack (Segoe UI Variable on Windows), with Inter as the bundled fallback elsewhere.
-  theme['fontFamilyBase'] = "'Inter Variable', 'Segoe UI', system-ui, -apple-system, sans-serif";
+  // Fluent's own type ramp and font stack (Segoe UI Variable on Windows), replaced by Poppins, the text font of physioqinesis.com (bundled locally).
+  theme['fontFamilyBase'] = "'Poppins', 'Segoe UI', system-ui, -apple-system, sans-serif";
   theme['fontFamilyNumeric'] = theme['fontFamilyBase'];
   // Compact type ramp: one step denser than Fluent's default so 100% zoom on a 1366px laptop isn't oversized.
   Object.assign(theme, {
@@ -57,7 +57,11 @@ export function setupFluent(): void {
     fontSizeBase500: '18px', lineHeightBase500: '24px',
     fontSizeBase600: '22px', lineHeightBase600: '28px',
   });
-  theme['colorNeutralBackground2'] = '#f7fafa';
-  theme['colorNeutralBackground3'] = '#f4f7f8';
+  theme['colorNeutralBackground2'] = '#fafafa';
+  theme['colorNeutralBackground3'] = '#f6f6f6';
+  // Orange text needs the darker step to stay readable on white (5.4:1); fills keep the site's exact orange.
+  for (const t of ['colorBrandForeground1', 'colorBrandForeground2', 'colorCompoundBrandForeground1', 'colorBrandForegroundLink']) theme[t] = BRAND[60];
+  for (const t of ['colorCompoundBrandForeground1Hover', 'colorCompoundBrandForeground1Pressed', 'colorBrandForegroundLinkHover', 'colorBrandForegroundLinkPressed']) theme[t] = BRAND[50];
+  theme['colorBrandBackgroundPressed'] = BRAND[60];
   setTheme(theme);
 }

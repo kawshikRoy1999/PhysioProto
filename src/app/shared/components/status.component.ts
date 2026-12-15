@@ -38,10 +38,10 @@ export function statusKind(status: string | null | undefined): StatusKind {
 
 const STYLE: Record<StatusKind, { pill: string; dot: string }> = {
   positive: { pill: 'bg-[#e9f5ee] text-[#17663a] ring-[#1d7a46]/20', dot: 'bg-[#1d7a46]' },
-  attention: { pill: 'bg-[#fbf2e6] text-[#8a520f] ring-[#b86e16]/25', dot: 'bg-[#b86e16]' },
+  attention: { pill: 'bg-[#fdf6e0] text-[#775000] ring-[#b98200]/25', dot: 'bg-[#b98200]' },
   negative: { pill: 'bg-[#fdecea] text-[#a11f15] ring-[#b42318]/20', dot: 'bg-[#b42318]' },
   progress: { pill: 'bg-[#eaf1fb] text-[#1f4f8f] ring-[#2f6fb5]/20', dot: 'bg-[#2f6fb5]' },
-  neutral: { pill: 'bg-[#eef2f4] text-[#4a5f6b] ring-[#566b77]/20', dot: 'bg-[#8a9ca6]' },
+  neutral: { pill: 'bg-[#f1f1f1] text-[#525050] ring-[#626060]/20', dot: 'bg-[#949292]' },
   open: { pill: 'bg-[#eaf1fb] text-[#1f4f8f] ring-[#2f6fb5]/20', dot: 'bg-[#2f6fb5]' },
 };
 

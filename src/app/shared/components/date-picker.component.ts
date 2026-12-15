@@ -48,13 +48,13 @@ let nextId = 0;
 
     @if (open()) {
       <div #pop popover="manual" [id]="baseId + '-cal'" role="dialog" aria-modal="false" [attr.aria-label]="'Choose date, ' + monthLabel()"
-        class="pq-pop fixed inset-auto m-0 overflow-visible z-[70] w-[300px] rounded-[8px] border border-[#e1e7ea] bg-white p-3 shadow-[0_8px_16px_rgb(11_37_48/0.14),0_0_2px_rgb(11_37_48/0.12)]"
+        class="pq-pop fixed inset-auto m-0 overflow-visible z-[70] w-[300px] rounded-[8px] border border-[#e5e5e5] bg-white p-3 shadow-[0_8px_16px_rgb(11_11_12/0.14),0_0_2px_rgb(11_11_12/0.12)]"
         [style.top.px]="pos().top" [style.bottom.px]="pos().bottom" [style.left.px]="pos().left" (focusout)="onFocusOut($event)">
         <div class="mb-2 flex items-center justify-between">
-          <button type="button" class="grid size-8 place-items-center rounded-lg text-muted hover:bg-canvas hover:text-navy disabled:opacity-40 disabled:hover:bg-transparent"
+          <button type="button" class="grid size-8 place-items-center rounded-lg text-muted hover:bg-canvas hover:text-coal disabled:opacity-40 disabled:hover:bg-transparent"
             (click)="shiftMonth(-1)" [disabled]="!canPrev()" aria-label="Previous month"><pq-icon name="chevron-left" [size]="16" /></button>
-          <p class="text-[13px] font-semibold text-navy" aria-live="polite">{{ monthLabel() }}</p>
-          <button type="button" class="grid size-8 place-items-center rounded-lg text-muted hover:bg-canvas hover:text-navy disabled:opacity-40 disabled:hover:bg-transparent"
+          <p class="text-[13px] font-semibold text-coal" aria-live="polite">{{ monthLabel() }}</p>
+          <button type="button" class="grid size-8 place-items-center rounded-lg text-muted hover:bg-canvas hover:text-coal disabled:opacity-40 disabled:hover:bg-transparent"
             (click)="shiftMonth(1)" [disabled]="!canNext()" aria-label="Next month"><pq-icon name="chevron-right" [size]="16" /></button>
         </div>
 
@@ -79,10 +79,10 @@ let nextId = 0;
         </table>
 
         <div class="mt-2 flex items-center justify-between border-t border-line pt-2.5">
-          <button type="button" class="text-[12.5px] font-medium text-teal-600 hover:underline underline-offset-2 disabled:text-muted disabled:no-underline"
+          <button type="button" class="text-[12.5px] font-medium text-brand-600 hover:underline underline-offset-2 disabled:text-muted disabled:no-underline"
             (click)="pick(today())" [disabled]="!allowed(today())">Today ({{ short(today()) }})</button>
           @if (value() && !required()) {
-            <button type="button" class="text-[12.5px] font-medium text-muted hover:text-navy" (click)="clear()">Clear</button>
+            <button type="button" class="text-[12.5px] font-medium text-muted hover:text-coal" (click)="clear()">Clear</button>
           }
         </div>
       </div>
@@ -146,10 +146,10 @@ export class DatePickerComponent implements ControlValueAccessor {
   allowed(iso: string) { return (!this.min() || iso >= this.min()!) && (!this.max() || iso <= this.max()!); }
 
   dayCls(d: { iso: string; inMonth: boolean; disabled: boolean }) {
-    if (d.iso === this.value()) return 'bg-teal font-semibold text-white hover:bg-teal-600';
+    if (d.iso === this.value()) return 'bg-brand font-semibold text-white hover:bg-brand-600';
     if (d.disabled) return 'cursor-not-allowed text-muted/40 line-through decoration-muted/30';
-    const today = d.iso === this.today() ? ' font-semibold text-teal-600 shadow-[inset_0_0_0_1.5px_var(--color-teal)]' : '';
-    return (d.inMonth ? 'text-ink' : 'text-muted/60') + ' hover:bg-teal-50 hover:text-navy' + today;
+    const today = d.iso === this.today() ? ' font-semibold text-brand-600 shadow-[inset_0_0_0_1.5px_var(--color-brand)]' : '';
+    return (d.inMonth ? 'text-ink' : 'text-muted/60') + ' hover:bg-brand-50 hover:text-coal' + today;
   }
 
   toggle() { this.open() ? this.close(true) : this.show(); }

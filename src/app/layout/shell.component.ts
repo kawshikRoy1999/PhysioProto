@@ -26,22 +26,22 @@ interface NavGroup { label: string; items: NavItem[]; }
   template: `
     <a href="#main" (click)="skip($event)" class="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[100] focus:rounded-lg focus:bg-white focus:px-3 focus:py-2 focus:shadow">Skip to content</a>
     <div [class]="'min-h-screen overflow-x-clip transition-[padding] duration-200 ' + (rail() ? 'lg:pl-[64px]' : 'lg:pl-[232px]')">
-      @if (ui.mobileNavOpen()) { <div class="fixed inset-0 z-40 bg-navy-900/30 backdrop-blur-[1px] lg:hidden" (click)="ui.mobileNavOpen.set(false)"></div> }
+      @if (ui.mobileNavOpen()) { <div class="fixed inset-0 z-40 bg-coal-900/30 backdrop-blur-[1px] lg:hidden" (click)="ui.mobileNavOpen.set(false)"></div> }
 
-      <!-- Sidebar: deep navy surface, compact Fluent nav rhythm (36px rows, 32px sub-items, 20px icons) -->
-      <aside [class]="'side-nav fixed inset-y-0 left-0 z-50 flex flex-col transition-[width,transform] duration-200 lg:translate-x-0 ' + (rail() ? 'w-[64px] ' : 'w-[232px] ') + (ui.mobileNavOpen() ? 'translate-x-0 shadow-[0_16px_40px_rgb(11_37_48/0.35)]' : '-translate-x-full max-lg:invisible')"
+      <!-- Sidebar: near-black surface, like the site's navigation, compact Fluent nav rhythm (36px rows, 32px sub-items, 20px icons) -->
+      <aside [class]="'side-nav fixed inset-y-0 left-0 z-50 flex flex-col transition-[width,transform] duration-200 lg:translate-x-0 ' + (rail() ? 'w-[64px] ' : 'w-[232px] ') + (ui.mobileNavOpen() ? 'translate-x-0 shadow-[0_16px_40px_rgb(11_11_12/0.35)]' : '-translate-x-full max-lg:invisible')"
         aria-label="Primary">
         <div [class]="'flex h-[56px] shrink-0 items-center gap-2.5 ' + (rail() ? 'justify-center px-2' : 'px-4')">
           <a routerLink="/dashboard" [queryParams]="filters.params()" class="side-focus flex min-w-0 items-center gap-3 rounded-md" aria-label="PhysioQinesis — Founder Command Centre home"
             [attr.data-tip]="rail() ? 'PhysioQinesis · Founder Command Centre' : null" data-tip-placement="right">
             <span class="relative grid size-8 shrink-0 place-items-center" aria-hidden="true">
-              <span class="absolute left-0 top-1 h-7 w-3 rounded-[5px] bg-[#2aa7aa]"></span>
+              <span class="absolute left-0 top-1 h-7 w-3 rounded-[5px] bg-[#f26522]"></span>
               <span class="absolute left-[12px] top-0 h-8 w-3 rounded-[5px] bg-white/90"></span>
-              <span class="absolute right-0 top-2 h-6 w-3 rounded-[5px] bg-[#7fd3d5]"></span>
+              <span class="absolute right-0 top-2 h-6 w-3 rounded-[5px] bg-[#f7a279]"></span>
             </span>
             @if (!rail()) {<span class="min-w-0 leading-tight">
-              <span class="block text-[16px] font-semibold tracking-tight text-white">Physio<span class="text-[#7fd3d5]">Qinesis</span></span>
-              <span class="block truncate text-[12px] text-white/55">Founder Command Centre</span>
+              <span class="block font-[family-name:var(--font-heading)] text-[16px] font-bold tracking-tight text-white">Physio<span class="text-white">Qinesis</span></span>
+              <span class="block truncate text-[11px] text-white/60">Founder Command Centre</span>
             </span>}
           </a>
           <button type="button" class="side-focus ml-auto grid size-9 shrink-0 place-items-center rounded-md text-white/70 hover:bg-white/10 hover:text-white lg:hidden" (click)="ui.mobileNavOpen.set(false)" aria-label="Close navigation">
@@ -53,7 +53,7 @@ interface NavGroup { label: string; items: NavItem[]; }
           @for (g of nav; track g.label) {
             @if (g.label) {
               @if (rail()) { <div class="mx-2 my-2 border-t border-white/10" role="presentation"></div> }
-              @else { <p class="px-3 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-white/45">{{ g.label }}</p> }
+              @else { <p class="px-3 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-white/55">{{ g.label }}</p> }
             }
             <ul class="space-y-0.5">
               @for (n of g.items; track n.link) {
@@ -104,7 +104,7 @@ interface NavGroup { label: string; items: NavItem[]; }
       <!-- Sticky top bar (spec §02): one row — filters, simulated data timestamp, founder avatar. The page title is the page heading below. -->
       <header class="sticky top-0 z-30 border-b border-line bg-white/95 backdrop-blur">
         <div class="flex min-h-[52px] items-center gap-3 px-4 py-1.5 sm:px-6">
-          <button type="button" class="-ml-1 grid size-9 shrink-0 place-items-center rounded-md text-navy hover:bg-canvas lg:hidden" (click)="ui.mobileNavOpen.set(true)" aria-label="Open navigation">
+          <button type="button" class="-ml-1 grid size-9 shrink-0 place-items-center rounded-md text-coal hover:bg-canvas lg:hidden" (click)="ui.mobileNavOpen.set(true)" aria-label="Open navigation">
             <pq-icon name="menu" [size]="22" />
           </button>
           <span class="sr-only">{{ ui.screen().title }}</span>
@@ -117,18 +117,18 @@ interface NavGroup { label: string; items: NavItem[]; }
               [attr.aria-expanded]="menuOpen()" aria-haspopup="menu" aria-controls="founder-menu" aria-label="Founder menu">
               <span class="pq-avatar size-8 text-[12px]" aria-hidden="true">FD</span>
               <span class="hidden 2xl:block text-left leading-tight">
-                <span class="block text-[13px] font-semibold text-navy">Founder</span>
+                <span class="block text-[13px] font-semibold text-coal">Founder</span>
                 <span class="block text-[11.5px] text-muted">Business Administrator</span>
               </span>
               <pq-icon [class]="'hidden text-muted transition-transform duration-200 sm:inline-flex ' + (menuOpen() ? 'rotate-180' : '')" name="chevron-down" [size]="14" />
             </button>
             @if (menuOpen()) {
-              <div id="founder-menu" role="menu" class="pq-pop absolute right-0 top-[calc(100%+6px)] z-50 w-64 rounded-lg border border-line bg-white p-1.5 shadow-[0_8px_24px_rgb(16_51_66/0.16)]"
+              <div id="founder-menu" role="menu" class="pq-pop absolute right-0 top-[calc(100%+6px)] z-50 w-64 rounded-lg border border-line bg-white p-1.5 shadow-[0_8px_24px_rgb(20_20_20/0.16)]"
                 (keydown.escape)="menuOpen.set(false)">
                 <div class="flex items-center gap-3 px-3 py-2.5">
                   <span class="pq-avatar size-10 text-[14px]" aria-hidden="true">FD</span>
                   <div class="min-w-0">
-                    <p class="text-[13px] font-semibold text-navy">Founder</p>
+                    <p class="text-[13px] font-semibold text-coal">Founder</p>
                     <p class="text-[12px] text-muted">Business Administrator</p>
                   </div>
                 </div>
@@ -178,10 +178,10 @@ export class ShellComponent {
     ] },
     { label: 'Analyse', items: [
       { label: 'Departments', icon: 'nav-departments', link: '/departments', match: ['/departments'] },
-      { label: 'Client Journey', icon: 'nav-journey', link: '/journey', match: ['/journey', '/clients'], children: [
+      { label: 'Patient Journey', icon: 'nav-journey', link: '/journey', match: ['/journey', '/patients'], children: [
         this.tabChild('Referrals', '/journey', null, 'referrals'),
         this.tabChild('New leads', '/journey', 'leads'),
-        this.tabChild('Active clients', '/journey', 'active'),
+        this.tabChild('Active patients', '/journey', 'active'),
         this.tabChild('Programmes', '/journey', 'programmes'),
       ] },
       { label: 'Staff & Resources', icon: 'nav-staff', link: '/utilisation', match: ['/utilisation'], children: [
@@ -211,7 +211,7 @@ export class ShellComponent {
   }
 
   isActive(n: NavItem) { return n.match.some(m => this.filters.path().startsWith(m)); }
-  /** One selected style everywhere: tint + 3px teal bar + bold (leaf); a parent holding the current page is bold only. */
+  /** One selected style everywhere: tint + 3px brand bar + bold (leaf); a parent holding the current page is bold only. */
   rowCls(n: NavItem, leaf: boolean) {
     if (!this.isActive(n)) return '';
     return leaf ? 'is-active' : 'is-parent-active';

@@ -9,14 +9,14 @@ import { IconComponent } from './icon.component';
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'relative inline-flex' },
   template: `
-    <button type="button" class="rounded-full p-1 text-muted hover:text-teal hover:bg-teal-50" [attr.aria-expanded]="open()"
+    <button type="button" class="rounded-full p-1 text-muted hover:text-brand hover:bg-brand-50" [attr.aria-expanded]="open()"
       [attr.aria-label]="'How calculated: ' + title()" (click)="toggle($event)">
       <pq-icon name="info" [size]="15" />
     </button>
     @if (open()) {
       <div role="dialog" [attr.aria-label]="title()"
         class="pq-pop absolute right-0 top-7 z-30 w-72 rounded-lg border border-line bg-white p-3 text-left text-[12.5px] leading-relaxed text-ink shadow-[var(--shadow-pop)]">
-        <p class="font-semibold text-navy mb-1">How calculated · {{ title() }}</p>
+        <p class="font-semibold text-coal mb-1">How calculated · {{ title() }}</p>
         <p class="text-muted">{{ text() }}</p>
         <p class="mt-2 text-[11px] text-muted/90">Simplified demo rule on synthetic data — not a final accounting or clinical KPI definition.</p>
       </div>

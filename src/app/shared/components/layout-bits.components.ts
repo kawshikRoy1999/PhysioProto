@@ -20,13 +20,13 @@ export interface Crumb { label: string; link?: string[]; query?: Params; }
     @if (crumbs().length) {
       <nav aria-label="Breadcrumb" class="mb-1 flex flex-wrap items-center gap-1 text-[12.5px] text-muted">
         @if (backTo()) {
-          <button type="button" class="mr-1 inline-flex size-6 items-center justify-center rounded-md text-navy hover:bg-white" (click)="back()" aria-label="Back" title="Back">
+          <button type="button" class="mr-1 inline-flex size-6 items-center justify-center rounded-md text-coal hover:bg-white" (click)="back()" aria-label="Back" title="Back">
             <pq-icon name="arrow-left" [size]="16" />
           </button>
         }
         @for (c of crumbs(); track c.label; let last = $last) {
           @if (c.link && !last) {
-            <a class="hover:text-teal hover:underline" [routerLink]="c.link" [queryParams]="c.query ?? {}">{{ c.label }}</a>
+            <a class="hover:text-brand hover:underline" [routerLink]="c.link" [queryParams]="c.query ?? {}">{{ c.label }}</a>
             <pq-icon name="chevron-right" [size]="12" />
           } @else {
             <span [attr.aria-current]="last ? 'page' : null" class="text-ink font-medium">{{ c.label }}</span>
@@ -36,11 +36,11 @@ export interface Crumb { label: string; link?: string[]; query?: Params; }
     }
     <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
       <div class="relative flex min-w-0 items-center gap-1.5">
-        <h1 class="truncate text-[20px] font-semibold leading-tight tracking-tight text-navy sm:text-[21px]">{{ title() }}</h1>
+        <h1 class="truncate text-[20px] font-semibold leading-tight tracking-tight text-coal sm:text-[21px]">{{ title() }}</h1>
         @if (subtitle()) {
           <p class="sr-only">{{ subtitle() }}</p>
-          <button type="button" class="grid size-7 shrink-0 place-items-center rounded-full text-muted transition-colors hover:bg-teal-50 hover:text-teal"
-            [class.!text-teal]="aboutOpen()" [class.!bg-teal-50]="aboutOpen()"
+          <button type="button" class="grid size-7 shrink-0 place-items-center rounded-full text-muted transition-colors hover:bg-brand-50 hover:text-brand"
+            [class.!text-brand-600]="aboutOpen()" [class.!bg-brand-50]="aboutOpen()"
             aria-label="About this page" [attr.aria-expanded]="aboutOpen()" aria-controls="page-about"
             [attr.data-tip]="aboutOpen() ? null : subtitle()" data-tip-placement="bottom" (click)="toggleAbout($event)">
             <pq-icon name="info" [size]="17" />
@@ -58,7 +58,7 @@ export interface Crumb { label: string; link?: string[]; query?: Params; }
   `,
 })
 export class PageHeaderComponent {
-  /** Navy brand band for a screen’s focal summary (used on the dashboard). */
+  /** Coal brand band for a screen’s focal summary (used on the dashboard). */
   readonly hero = input(false);
   readonly eyebrow = input<string | null>(null);
   readonly title = input.required<string>();
@@ -177,7 +177,7 @@ export class TabsComponent {
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { class: 'block' },
   template: `
-    <div class="relative h-1.5 w-full overflow-hidden rounded-full bg-[#e6ecef]" role="img" [attr.aria-label]="'Achievement ' + label()">
+    <div class="relative h-1.5 w-full overflow-hidden rounded-full bg-[#e9e9e9]" role="img" [attr.aria-label]="'Achievement ' + label()">
       <div [class]="'absolute inset-y-0 left-0 rounded-full ' + cls()" data-bar [style.width.%]="width()"></div>
     </div>
   `,
@@ -192,6 +192,6 @@ export class TargetBarComponent {
   readonly cls = computed(() => {
     const r = this.ratio();
     if (r === null) return 'bg-line-strong';
-    return r < 0.7 ? 'bg-critical' : r < 0.9 ? 'bg-amber' : 'bg-teal';
+    return r < 0.7 ? 'bg-critical' : r < 0.9 ? 'bg-amber' : 'bg-ok';
   });
 }

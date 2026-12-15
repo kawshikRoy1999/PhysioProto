@@ -6,7 +6,7 @@ import * as A from '../../core/selectors/analytics';
 import { FilterService } from '../../core/state/filter.service';
 import { formatDate, formatHours, formatINR, formatNumber, formatPct } from '../../core/utils/format';
 import { scopeLabel } from '../../core/utils/scope-label';
-import { ChartSelection, ChartSeries, Column, HOW, SHARED, TabDef, toneFor, utilColor } from '../../shared';
+import { ChartSelection, ChartSeries, Column, HOW, SHARED, TabDef, groupColor, toneFor } from '../../shared';
 
 type Tab = 'staff' | 'rooms' | 'equipment';
 
@@ -38,7 +38,7 @@ type Tab = 'staff' | 'rooms' | 'equipment';
       @switch (tab()) {
         @case ('staff') {
           <div class="grid grid-cols-1 gap-4">
-            <pq-panel title="How busy each team member was" subtitle="Amber = under 65%. Click a bar for details.">
+            <pq-panel title="How busy each team member was" subtitle="Colour = department. Line = 65%. Click a bar.">
               @if (staffRows().length) {
                 <pq-chart [labels]="staffChart().labels" [series]="staffChart().series" [horizontal]="true" format="pct" [legend]="false" [threshold]="0.65" [suggestedMax]="1"
                   [height]="Math.max(120, staffRows().length * 28 + 40)" ariaLabel="Staff utilisation by employee" (select)="openStaffIdx($event)" />
@@ -47,7 +47,7 @@ type Tab = 'staff' | 'rooms' | 'equipment';
             <pq-panel title="Team members" [subtitle]="staffRows().length + ' people. Click a row for their appointments and invoices.'">
               <pq-data-table [rows]="staffRows()" [columns]="staffCols" [rowKey]="staffKey" [clickable]="true" [pageSize]="12" caption="Staff utilisation" [rowLabel]="staffLabel"
                 (rowClick)="openStaff($event.staffId)" [defaultSort]="{ key: 'util', dir: 'asc' }" [exportName]="'staff-utilisation-' + scope().period" countNoun="staff">
-                <ng-template pqCell="name" let-r><span class="block sm:whitespace-nowrap font-medium text-navy">{{ r.name }}</span><span class="block sm:whitespace-nowrap text-[12.5px] text-muted">{{ r.role }}</span></ng-template>
+                <ng-template pqCell="name" let-r><span class="block sm:whitespace-nowrap font-medium text-coal">{{ r.name }}</span><span class="block sm:whitespace-nowrap text-[12.5px] text-muted">{{ r.role }}</span></ng-template>
                 <ng-template pqCell="scope" let-r><span class="block sm:whitespace-nowrap text-[13px]">{{ dn(r.departmentId) }}</span><span class="block sm:whitespace-nowrap text-[12.5px] text-muted">{{ ln(r.locationId) }}</span></ng-template>
                 <ng-template pqCell="util" let-r>
                   <span [class]="'inline-flex items-center gap-1.5 tnum font-semibold ' + ((r.utilisation ?? 1) < 0.65 ? 'text-amber-ink' : 'text-ink')">
@@ -90,7 +90,7 @@ type Tab = 'staff' | 'rooms' | 'equipment';
     </div>
 
     <div class="mt-4 rounded-xl border border-line bg-white p-4 text-[12.5px] text-muted leading-relaxed">
-      <p class="font-semibold text-navy mb-1 flex items-center gap-1.5"><pq-icon name="info" [size]="15" /> How to read this screen</p>
+      <p class="font-semibold text-coal mb-1 flex items-center gap-1.5"><pq-icon name="info" [size]="15" /> How to read this screen</p>
       Capacity is a planning input in the mock fixture; attended appointment time is a usage proxy; revenue attribution uses the staff ID on invoices.
       It does not measure clinical quality, compensation, profit by employee, KRA completion or actual timesheets. HRMS and GritUp are proposed source labels only.
       Location and department filters affect both numerator and denominator.
@@ -115,7 +115,7 @@ type Tab = 'staff' | 'rooms' | 'equipment';
         <pq-data-table [rows]="staffInvoices()" [columns]="invCols" [clickable]="true" [pageSize]="6" caption="Staff invoices" [rowLabel]="clientRowLabel"
           (rowClick)="openClient($event.clientId)" countNoun="invoices" emptyTitle="No invoices for this staff member in scope" />
         <h3 class="section-title mt-5 mb-2">Appointments in scope ({{ staffAppts().length }})</h3>
-        <pq-data-table [rows]="staffAppts()" [columns]="apptCols" [clickable]="true" [pageSize]="8" [searchable]="true" [searchText]="apptSearch" searchPlaceholder="Search client…"
+        <pq-data-table [rows]="staffAppts()" [columns]="apptCols" [clickable]="true" [pageSize]="8" [searchable]="true" [searchText]="apptSearch" searchPlaceholder="Search patient…"
           caption="Staff appointments" [rowLabel]="clientRowLabel" (rowClick)="openClient($event.clientId)" countNoun="appointments" [defaultSort]="{ key: 'date', dir: 'asc' }">
           <ng-template pqCell="status" let-r><pq-status [status]="r.status" /></ng-template>
         </pq-data-table>
@@ -173,7 +173,7 @@ export class UtilisationPage {
     return {
       ids: rows.map(r => r.staffId),
       labels: rows.map(r => `${r.name} (${r.locationId})`),
-      series: [{ label: 'Utilisation', data: rows.map(r => r.utilisation), color: rows.map(r => utilColor(r.utilisation)) }] as ChartSeries[],
+      series: [{ label: 'Utilisation', data: rows.map(r => r.utilisation), color: rows.map(r => groupColor(r.departmentId)) }] as ChartSeries[],
     };
   });
 
@@ -223,14 +223,14 @@ export class UtilisationPage {
   readonly invCols: Column<Invoice>[] = [
     { key: 'id', label: 'Invoice', value: r => r.id },
     { key: 'date', label: 'Date', value: r => r.date, display: r => formatDate(r.date) },
-    { key: 'client', label: 'Client', value: r => `${DATA.clientById.get(r.clientId)?.name} (${r.clientId})` },
+    { key: 'client', label: 'Patient', value: r => `${DATA.clientById.get(r.clientId)?.name} (${r.clientId})` },
     { key: 'net', label: 'Net billed', align: 'right', value: r => r.netAmount, display: r => formatINR(r.netAmount), total: rows => formatINR(rows.reduce((a, r) => a + r.netAmount, 0)) },
     { key: 'paid', label: 'Paid', align: 'right', value: r => r.paidByPeriodEnd, display: r => formatINR(r.paidByPeriodEnd), total: rows => formatINR(rows.reduce((a, r) => a + r.paidByPeriodEnd, 0)) },
     { key: 'status', label: 'Status', value: r => (r.paidByPeriodEnd >= r.netAmount ? 'Paid' : r.paidByPeriodEnd > 0 ? 'Part-paid' : 'Unpaid') },
   ];
   readonly apptCols: Column<Appointment>[] = [
     { key: 'date', label: 'Date', value: r => r.date, display: r => `${formatDate(r.date)} · ${String(r.startHour).padStart(2, '0')}:00` },
-    { key: 'client', label: 'Client', value: r => `${DATA.clientById.get(r.clientId)?.name} (${r.clientId})` },
+    { key: 'client', label: 'Patient', value: r => `${DATA.clientById.get(r.clientId)?.name} (${r.clientId})` },
     { key: 'site', label: 'Site', value: r => this.ln(r.locationId), hideSm: true },
     { key: 'dur', label: 'Duration', align: 'right', value: r => r.durationMinutes, display: r => `${r.durationMinutes} min` },
     { key: 'status', label: 'Status', value: r => r.status },
@@ -239,7 +239,7 @@ export class UtilisationPage {
   readonly resKey = (r: A.ResourceUtilRow) => r.resourceId;
   readonly staffLabel = (r: A.StaffUtilRow) => `Open detail for ${r.name}`;
   readonly resLabel = (r: A.ResourceUtilRow) => `Open detail for ${r.label}`;
-  readonly clientRowLabel = (r: { clientId: string }) => `Open client profile ${r.clientId}`;
+  readonly clientRowLabel = (r: { clientId: string }) => `Open patient profile ${r.clientId}`;
   readonly apptSearch = (r: Appointment) => `${r.clientId} ${DATA.clientById.get(r.clientId)?.name ?? ''}`;
 
   q(extra: Record<string, string | null> = {}) { return this.f.params(extra); }
@@ -249,7 +249,7 @@ export class UtilisationPage {
   openStaffIdx(e: ChartSelection) { const id = this.staffChart().ids[e.index]; if (id) this.openStaff(id); }
   openRes(id: string) { this.f.setLocal({ resourceId: id, staffId: null }, false); }
   close() { this.f.setLocal({ staffId: null, resourceId: null }); }
-  openClient(id: string) { this.router.navigate(['/clients', id], { queryParams: this.f.query() }); }
+  openClient(id: string) { this.router.navigate(['/patients', id], { queryParams: this.f.query() }); }
 
   dn(id: string) { return DATA.departmentById.get(id as DepartmentId)?.name ?? id; }
   ln(id: string) { return DATA.locationById.get(id)?.name ?? id; }

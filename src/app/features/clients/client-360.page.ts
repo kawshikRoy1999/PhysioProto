@@ -24,13 +24,13 @@ function addDays(iso: string, n: number) {
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @if (!p()) {
-      <pq-page-header title="Client not found" [crumbs]="[{ label: 'Client Journey', link: ['/journey'], query: back() }, { label: 'Not found' }]" />
-      <pq-empty icon="alert" title="No client “{{ id() }}” in the demo dataset">
-        <a class="btn-primary mt-3" [routerLink]="['/journey']" [queryParams]="back()">Back to Client Journey</a>
+      <pq-page-header title="Patient not found" [crumbs]="[{ label: 'Patient Journey', link: ['/journey'], query: back() }, { label: 'Not found' }]" />
+      <pq-empty icon="alert" title="No patient “{{ id() }}” in the demo dataset">
+        <a class="btn-primary mt-3" [routerLink]="['/journey']" [queryParams]="back()">Back to Patient Journey</a>
       </pq-empty>
     } @else {
-      <pq-page-header [title]="p()!.client.name" subtitle="Fictional demo client · All demo history across locations and departments (read-only)"
-        [crumbs]="[{ label: 'Client Journey', link: ['/journey'], query: back() }, { label: p()!.client.name + ' (' + p()!.client.id + ')' }]"
+      <pq-page-header [title]="p()!.client.name" subtitle="Fictional demo patient · All demo history across locations and departments (read-only)"
+        [crumbs]="[{ label: 'Patient Journey', link: ['/journey'], query: back() }, { label: p()!.client.name + ' (' + p()!.client.id + ')' }]"
         [backTo]="{ link: ['/journey'], query: back() }">
         @if (activeAction(); as a) {
           <pq-status [status]="a.status" [label]="'Follow-up ' + a.id + ' · ' + a.status + ' · ' + staff(a.assigneeId)" />
@@ -43,8 +43,8 @@ function addDays(iso: string, n: number) {
       <!-- Identity strip -->
       <div class="card card-pad flex flex-wrap items-center gap-x-8 gap-y-3">
         <div class="flex items-center gap-3">
-          <span class="grid size-12 place-items-center rounded-full bg-teal-50 text-teal-600 text-[15px] font-semibold">{{ initials() }}</span>
-          <div><p class="eyebrow">Client ID</p><p class="font-semibold text-navy tnum">{{ p()!.client.id }}</p></div>
+          <span class="grid size-12 place-items-center rounded-full bg-brand-50 text-brand-600 text-[15px] font-semibold">{{ initials() }}</span>
+          <div><p class="eyebrow">Patient ID</p><p class="font-semibold text-coal tnum">{{ p()!.client.id }}</p></div>
         </div>
         <div><p class="eyebrow">Home unit</p><p class="font-medium">{{ ln(p()!.client.homeLocationId) }}</p></div>
         <div><p class="eyebrow">Source patient ref.</p><p class="font-medium tnum flex items-center gap-1.5">{{ p()!.client.sourcePatientId }} <pq-source name="GritUp" /></p></div>
@@ -64,7 +64,7 @@ function addDays(iso: string, n: number) {
         </div>
       }
 
-      <pq-tabs class="mt-4" [tabs]="tabs()" [active]="section()" (activeChange)="setSection($event)" label="Client profile sections" />
+      <pq-tabs class="mt-4" [tabs]="tabs()" [active]="section()" (activeChange)="setSection($event)" label="Patient profile sections" />
 
       <div class="mt-4" role="tabpanel" [attr.aria-labelledby]="'tab-' + section()">
         @switch (section()) {
@@ -72,30 +72,30 @@ function addDays(iso: string, n: number) {
             <div class="grid grid-cols-1 gap-4">
               <div class="metric-strip grid-cols-2 sm:grid-cols-3 xl:grid-cols-5">
                 <button type="button" class="px-4 py-3 text-left hover:bg-canvas/70 focus-visible:outline-offset-[-2px]" (click)="setSection('visits')">
-                  <span class="eyebrow">Attended visits</span><span class="block text-[21px] font-semibold text-navy tnum">{{ attended().length }}</span>
+                  <span class="eyebrow">Attended visits</span><span class="block text-[21px] font-semibold text-coal tnum">{{ attended().length }}</span>
                   <span class="text-[12px] text-muted">{{ visitDepts() }}</span>
                 </button>
                 <button type="button" class="px-4 py-3 text-left hover:bg-canvas/70 focus-visible:outline-offset-[-2px]" (click)="setSection('visits')">
-                  <span class="eyebrow">Programmes</span><span class="block text-[21px] font-semibold text-navy tnum">{{ p()!.programmes.length }}</span>
+                  <span class="eyebrow">Programmes</span><span class="block text-[21px] font-semibold text-coal tnum">{{ p()!.programmes.length }}</span>
                   <span class="text-[12px] text-muted">{{ progText() }}</span>
                 </button>
                 <button type="button" class="px-4 py-3 text-left hover:bg-canvas/70 focus-visible:outline-offset-[-2px]" (click)="setSection('assessments')">
-                  <span class="eyebrow">Assessments</span><span class="block text-[21px] font-semibold text-navy tnum">{{ p()!.assessments.length }}</span>
+                  <span class="eyebrow">Assessments</span><span class="block text-[21px] font-semibold text-coal tnum">{{ p()!.assessments.length }}</span>
                   <span class="text-[12px] text-muted">{{ assessSources() || 'None recorded' }}</span>
                 </button>
                 <button type="button" class="px-4 py-3 text-left hover:bg-canvas/70 focus-visible:outline-offset-[-2px]" (click)="setSection('finance')">
-                  <span class="eyebrow">Outstanding</span><span class="block text-[21px] font-semibold text-navy tnum">{{ inr(fin().outstanding) }}</span>
+                  <span class="eyebrow">Outstanding</span><span class="block text-[21px] font-semibold text-coal tnum">{{ inr(fin().outstanding) }}</span>
                   <span class="text-[12px] text-muted">of {{ inr(fin().billed) }} billed</span>
                 </button>
                 <button type="button" class="px-4 py-3 text-left hover:bg-canvas/70 focus-visible:outline-offset-[-2px]" (click)="setSection('referrals')">
-                  <span class="eyebrow">Referrals</span><span class="block text-[21px] font-semibold text-navy tnum">{{ p()!.referrals.length }}</span>
+                  <span class="eyebrow">Referrals</span><span class="block text-[21px] font-semibold text-coal tnum">{{ p()!.referrals.length }}</span>
                   <span class="text-[12px] text-muted">{{ p()!.linkedActions.length }} linked action{{ p()!.linkedActions.length === 1 ? '' : 's' }}</span>
                 </button>
               </div>
               <pq-panel title="Event timeline" subtitle="Newest first, grouped by month. Badges show which system each record comes from. Facts only — no diagnosis or clinical interpretation.">
                 @for (g of timelineGroups(); track g.key; let gi = $index) {
                 <div [class]="gi ? 'mt-5' : ''">
-                  <button type="button" class="mb-2 flex w-full items-center gap-2 text-left text-[13px] font-semibold text-navy" (click)="toggleMonth(g.key)" [attr.aria-expanded]="monthOpen(g.key, gi)">
+                  <button type="button" class="mb-2 flex w-full items-center gap-2 text-left text-[13px] font-semibold text-coal" (click)="toggleMonth(g.key)" [attr.aria-expanded]="monthOpen(g.key, gi)">
                     <span [class]="'text-muted transition-transform ' + (monthOpen(g.key, gi) ? '' : '-rotate-90')"><pq-icon name="chevron-down" [size]="14" /></span>
                     {{ g.label }} <span class="font-normal text-muted">· {{ g.items.length }} event{{ g.items.length === 1 ? '' : 's' }}</span>
                   </button>
@@ -110,7 +110,7 @@ function addDays(iso: string, n: number) {
                         <pq-source [name]="e.source" />
                         @if (e.highlight) { <pq-badge tone="warning" icon="flag">Selected referral</pq-badge> }
                       </div>
-                      <p class="text-[13px] font-medium text-navy mt-0.5">{{ e.title }}</p>
+                      <p class="text-[13px] font-medium text-coal mt-0.5">{{ e.title }}</p>
                       <p class="text-[12.5px] text-muted">{{ e.detail }}</p>
                     </li>
                   }
@@ -124,7 +124,7 @@ function addDays(iso: string, n: number) {
 
           @case ('visits') {
             <pq-panel title="Visits" subtitle="All appointments in demo history (any status)">
-              <pq-data-table [rows]="p()!.appointments" [columns]="visitCols" caption="Client visits" [defaultSort]="{ key: 'date', dir: 'desc' }" countNoun="appointments">
+              <pq-data-table [rows]="p()!.appointments" [columns]="visitCols" caption="Patient visits" [defaultSort]="{ key: 'date', dir: 'desc' }" countNoun="appointments">
                 <ng-template pqCell="status" let-r><pq-status [status]="r.status" /></ng-template>
                 <ng-template pqCell="source" let-r><pq-source [name]="r.source" /></ng-template>
               </pq-data-table>
@@ -132,7 +132,7 @@ function addDays(iso: string, n: number) {
             <pq-panel class="mt-4 block" title="Programmes">
               @for (pr of p()!.programmes; track pr.id) {
                 <div class="flex flex-wrap items-center gap-3 rounded-lg border border-line p-3 mb-2">
-                  <div class="flex-1 min-w-0"><p class="font-medium text-navy">{{ pr.name }} <span class="text-muted font-normal">· {{ pr.id }}</span></p>
+                  <div class="flex-1 min-w-0"><p class="font-medium text-coal">{{ pr.name }} <span class="text-muted font-normal">· {{ pr.id }}</span></p>
                     <p class="text-[12.5px] text-muted">{{ dn(pr.departmentId) }} · {{ ln(pr.locationId) }} · ended {{ d(pr.endDate) }}</p></div>
                   <pq-status [status]="pr.status" /><pq-source [name]="pr.source" />
                 </div>
@@ -142,7 +142,7 @@ function addDays(iso: string, n: number) {
 
           @case ('assessments') {
             <div class="mb-3 flex items-start gap-2 rounded-lg border border-line bg-white p-3 text-[12.5px] text-muted">
-              <pq-icon name="info" [size]="15" class="text-teal mt-0.5" />
+              <pq-icon name="info" [size]="15" class="text-brand mt-0.5" />
               Illustrative indices / measurements in the demo fixture — not validated device-specific outputs, and no medical conclusion is drawn. Only the same metric, source and unit are compared.
             </div>
             @if (p()!.comparisons.length) {
@@ -152,22 +152,22 @@ function addDays(iso: string, n: number) {
                     <div class="flex items-center justify-between gap-2"><pq-source [name]="c.source" />
                       @if (c.source === delayedSource()) { <pq-status status="Simulated delayed" label="Source sample delayed" /> }
                     </div>
-                    <p class="mt-2 text-[13px] font-semibold text-navy">{{ c.metric }}</p>
+                    <p class="mt-2 text-[13px] font-semibold text-coal">{{ c.metric }}</p>
                     <div class="mt-2 grid grid-cols-2 gap-2 text-center">
                       <div class="rounded-lg bg-canvas p-2">
                         <p class="text-[11.5px] text-muted">{{ c.prior ? d(c.prior.date) : '—' }}</p>
                         <p class="text-[18px] font-semibold tnum text-ink">{{ c.prior?.value ?? '—' }}</p>
                       </div>
-                      <div class="rounded-lg bg-teal-50 p-2">
+                      <div class="rounded-lg bg-brand-50 p-2">
                         <p class="text-[11.5px] text-muted">{{ d(c.latest.date) }}</p>
-                        <p class="text-[18px] font-semibold tnum text-navy">{{ c.latest.value }}</p>
+                        <p class="text-[18px] font-semibold tnum text-coal">{{ c.latest.value }}</p>
                       </div>
                     </div>
                     <p class="mt-2 text-[12.5px] tnum">Absolute change: <strong>{{ c.change === null ? '—' : (c.change > 0 ? '+' : '') + c.change }}</strong> {{ c.unit }}</p>
                   </div>
                 }
               </div>
-            } @else { <pq-empty title="No assessment records for this client" /> }
+            } @else { <pq-empty title="No assessment records for this patient" /> }
             <pq-panel class="mt-4 block" title="Assessment records">
               <pq-info panel-actions title="Assessment comparison" [text]="HOW.assessments" />
               <pq-data-table [rows]="p()!.assessments" [columns]="assessCols" caption="Assessment records" [defaultSort]="{ key: 'date', dir: 'desc' }" countNoun="records">
@@ -178,12 +178,12 @@ function addDays(iso: string, n: number) {
 
           @case ('finance') {
             <div class="grid grid-cols-3 gap-3 mb-4">
-              <div class="card p-4"><p class="eyebrow">Billed (net)</p><p class="text-[20px] font-semibold text-navy tnum">{{ inr(fin().billed) }}</p></div>
+              <div class="card p-4"><p class="eyebrow">Billed (net)</p><p class="text-[20px] font-semibold text-coal tnum">{{ inr(fin().billed) }}</p></div>
               <div class="card p-4"><p class="eyebrow">Collected by period end</p><p class="text-[20px] font-semibold text-ok tnum">{{ inr(fin().paid) }}</p></div>
               <div class="card p-4"><p class="eyebrow">Outstanding</p><p class="text-[20px] font-semibold text-amber-ink tnum">{{ inr(fin().outstanding) }}</p></div>
             </div>
             <pq-panel title="Linked invoices" subtitle="Sample Tally snapshot · read-only — no payment or invoice editing">
-              <pq-data-table [rows]="p()!.invoices" [columns]="invCols" caption="Client invoices" countNoun="invoices">
+              <pq-data-table [rows]="p()!.invoices" [columns]="invCols" caption="Patient invoices" countNoun="invoices">
                 <ng-template pqCell="source" let-r><pq-source [name]="r.source" /></ng-template>
               </pq-data-table>
             </pq-panel>
@@ -195,7 +195,7 @@ function addDays(iso: string, n: number) {
                 @for (r of p()!.referrals; track r.id) {
                   <div [class]="'rounded-lg border p-3 mb-2 ' + (r.id === highlightRef()?.id ? 'border-amber/50 bg-amber-50' : 'border-line')">
                     <div class="flex flex-wrap items-center gap-2">
-                      <span class="font-semibold text-navy"><span class="id-mono">{{ r.id }}</span></span>
+                      <span class="font-semibold text-coal"><span class="id-mono">{{ r.id }}</span></span>
                       <pq-status [status]="r.status" />
                       <pq-source [name]="r.source" />
                     </div>
@@ -207,12 +207,12 @@ function addDays(iso: string, n: number) {
                       <dt class="text-muted">Reason</dt><dd>{{ r.reason ?? '—' }}</dd>
                     </dl>
                   </div>
-                } @empty { <pq-empty title="No referrals for this client" /> }
+                } @empty { <pq-empty title="No referrals for this patient" /> }
               </pq-panel>
               <pq-panel title="Linked management actions" subtitle="Local Action Centre records · a completed follow-up is not a conversion">
                 @for (a of p()!.linkedActions; track a.id) {
-                  <a class="flex flex-wrap items-center gap-2 rounded-lg border border-line p-3 mb-2 hover:border-teal" [routerLink]="['/actions']" [queryParams]="actionLink(a.id)">
-                    <span class="font-semibold text-navy"><span class="id-mono">{{ a.id }}</span></span>
+                  <a class="flex flex-wrap items-center gap-2 rounded-lg border border-line p-3 mb-2 hover:border-brand" [routerLink]="['/actions']" [queryParams]="actionLink(a.id)">
+                    <span class="font-semibold text-coal"><span class="id-mono">{{ a.id }}</span></span>
                     <span class="flex-1 min-w-0 truncate text-[13px]">{{ a.title }}</span>
                     <pq-status [status]="a.status" />
                     <span class="w-full text-[12px] text-muted">{{ staff(a.assigneeId) }} · due {{ d(a.dueDate) }} · {{ a.priority }} priority</span>
@@ -302,7 +302,7 @@ export class Client360Page {
     { key: 'source', label: 'Source', value: r => r.source, sortable: false },
   ];
 
-  /** Return path: Client Journey with the same filters/tab/status/search the user came from. */
+  /** Return path: Patient Journey with the same filters/tab/status/search the user came from. */
   back() {
     const q = { ...this.f.query() };
     delete q['referralId']; delete q['section'];
@@ -330,7 +330,7 @@ export class Client360Page {
       this.ui.openActionDialog({
         clientId: c.id, departmentId: (last?.departmentId ?? 'PHY') as DepartmentId, locationId: last?.locationId ?? null,
         priority: 'Medium', dueDate: due, title: `Follow up with ${c.name}`,
-        context: `Client-level action for ${c.name}. No open referral is linked.`,
+        context: `Patient-level action for ${c.name}. No open referral is linked.`,
       });
     }
   }
@@ -350,7 +350,7 @@ export class Client360Page {
   monthOpen(key: string, index: number) { return this.monthToggles()[key] ?? (index === 0 || this.timelineGroups()[index]?.items.some(e => e.highlight)); }
   toggleMonth(key: string) { const i = this.timelineGroups().findIndex(g => g.key === key); this.monthToggles.update(x => ({ ...x, [key]: !this.monthOpen(key, i) })); }
   dot(kind: string) {
-    return ({ Visit: 'bg-teal', Programme: 'bg-navy', Referral: 'bg-amber', Invoice: 'bg-[#5B7FA3]', Assessment: 'bg-[#6fc6c8]', Lead: 'bg-line-strong', Action: 'bg-critical' } as Record<string, string>)[kind] ?? 'bg-muted';
+    return ({ Visit: 'bg-[#12a5a0]', Programme: 'bg-coal', Referral: 'bg-amber', Invoice: 'bg-[#2f80ed]', Assessment: 'bg-[#d6336c]', Lead: 'bg-line-strong', Action: 'bg-critical' } as Record<string, string>)[kind] ?? 'bg-muted';
   }
   dn(id: string) { return DATA.departmentById.get(id as DepartmentId)?.name ?? id; }
   ln(id: string | null) { return id ? DATA.locationById.get(id)?.name ?? id : '—'; }

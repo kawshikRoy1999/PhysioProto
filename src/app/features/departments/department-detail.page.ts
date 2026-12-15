@@ -7,7 +7,7 @@ import { FilterService } from '../../core/state/filter.service';
 import { UiService } from '../../core/state/ui.service';
 import { formatHours, formatINR, formatLakh, formatNumber, formatPct } from '../../core/utils/format';
 import { locationLabel } from '../../core/utils/scope-label';
-import { ChartSelection, ChartSeries, Column, HOW, PALETTE, SHARED, toneFor, utilColor } from '../../shared';
+import { ChartSelection, ChartSeries, Column, HOW, PALETTE, SHARED, toneFor } from '../../shared';
 
 @Component({
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -38,8 +38,8 @@ import { ChartSelection, ChartSeries, Column, HOW, PALETTE, SHARED, toneFor, uti
           [sub]="fin().gap >= 0 ? 'Shortfall vs plan — not lost revenue' : 'Revenue exceeds target'" [link]="['/reports', 'revenue']" [query]="q({ department: id(), view: 'target' })" linkLabel="Target breakdown" [how]="HOW.target" />
         <pq-kpi label="Operating profit" icon="trending" [value]="lakh(fin().profit)" [valueSuffix]="pct(fin().margin)"
           [sub]="lakh(fin().expenses) + ' allocated costs'" [link]="['/reports', 'profitability']" [query]="q({ department: id() })" linkLabel="Profitability" [how]="HOW.profit" />
-        <pq-kpi label="Active clients" icon="users" [value]="num(active().length)" [sub]="'Distinct clients with attended visits'"
-          [link]="['/journey']" [query]="q({ department: id(), tab: 'active' })" linkLabel="Client list" [how]="HOW.activeClients" />
+        <pq-kpi label="Active patients" icon="users" [value]="num(active().length)" [sub]="'Distinct patients with attended visits'"
+          [link]="['/journey']" [query]="q({ department: id(), tab: 'active' })" linkLabel="Patient list" [how]="HOW.activeClients" />
         <pq-kpi [label]="(id() === 'PER' ? 'Coach' : 'Staff') + ' utilisation'" icon="gauge" [value]="pct(util().utilisation)" [progress]="util().utilisation"
           [tone]="(util().utilisation ?? 1) < 0.65 ? 'warning' : 'normal'" [sub]="hours(util().attendedMinutes) + ' of ' + hours(util().availableMinutes)"
           [link]="['/utilisation']" [query]="q({ department: id() })" linkLabel="Staff & resources" [how]="HOW.staffUtil" />
@@ -53,13 +53,13 @@ import { ChartSelection, ChartSeries, Column, HOW, PALETTE, SHARED, toneFor, uti
           <pq-info panel-actions title="Referral conversion" [text]="HOW.referral" />
           @if (ref().eligible) {
             <div class="grid grid-cols-3 gap-2 text-center">
-              <a class="rounded-lg bg-canvas p-2.5 hover:ring-2 hover:ring-teal/30" [routerLink]="['/journey']" [queryParams]="q({ department: id(), tab: 'referrals', status: 'all' })">
-                <span class="block text-[20px] font-semibold text-navy tnum">{{ ref().eligible }}</span><span class="text-[12px] text-muted">Eligible</span>
+              <a class="rounded-lg bg-canvas p-2.5 hover:ring-2 hover:ring-brand/30" [routerLink]="['/journey']" [queryParams]="q({ department: id(), tab: 'referrals', status: 'all' })">
+                <span class="block text-[20px] font-semibold text-coal tnum">{{ ref().eligible }}</span><span class="text-[12px] text-muted">Eligible</span>
               </a>
-              <a class="rounded-lg bg-ok-50 p-2.5 hover:ring-2 hover:ring-teal/30" [routerLink]="['/journey']" [queryParams]="q({ department: id(), tab: 'referrals', status: 'converted' })">
+              <a class="rounded-lg bg-ok-50 p-2.5 hover:ring-2 hover:ring-brand/30" [routerLink]="['/journey']" [queryParams]="q({ department: id(), tab: 'referrals', status: 'converted' })">
                 <span class="block text-[20px] font-semibold text-ok tnum">{{ ref().converted }}</span><span class="text-[12px] text-muted">Converted · {{ pct(ref().rate) }}</span>
               </a>
-              <a class="rounded-lg bg-amber-50 p-2.5 hover:ring-2 hover:ring-teal/30" [routerLink]="['/journey']" [queryParams]="q({ department: id(), tab: 'referrals', status: 'open' })">
+              <a class="rounded-lg bg-amber-50 p-2.5 hover:ring-2 hover:ring-brand/30" [routerLink]="['/journey']" [queryParams]="q({ department: id(), tab: 'referrals', status: 'open' })">
                 <span class="block text-[20px] font-semibold text-amber-ink tnum">{{ ref().open }}</span><span class="text-[12px] text-muted">Open</span>
               </a>
             </div>
@@ -69,7 +69,7 @@ import { ChartSelection, ChartSeries, Column, HOW, PALETTE, SHARED, toneFor, uti
                 @for (r of ref().byReason; track r.reason) {
                   <li class="grid grid-cols-[1fr_auto] items-center gap-2 text-[13px]">
                     <span>{{ r.reason }}</span><span class="font-semibold tnum">{{ r.count }}</span>
-                    <span class="col-span-2 h-1.5 rounded-full bg-canvas"><span class="block h-full rounded-full bg-amber" data-bar [style.width.%]="(r.count / ref().open) * 100"></span></span>
+                    <span class="col-span-2 h-1.5 rounded-full bg-canvas"><pq-chart [mini]="ref().open" [height]="6" [series]="[{ label: 'Value', data: [r.count], color: PALETTE.amber }]" /></span>
                   </li>
                 }
               </ul>
@@ -98,7 +98,7 @@ import { ChartSelection, ChartSeries, Column, HOW, PALETTE, SHARED, toneFor, uti
         <pq-data-table [rows]="staff()" [columns]="staffCols" [rowKey]="staffKey" [clickable]="true" caption="Employee capacity" [rowLabel]="staffLabel" (rowClick)="openStaff($event)"
           emptyTitle="No staff capacity data" emptyText="No capacity rows for this department in scope.">
           <ng-template pqCell="name" let-r>
-            <span class="block sm:whitespace-nowrap font-medium text-navy">{{ r.name }}</span><span class="block sm:whitespace-nowrap text-[12.5px] text-muted">{{ r.role }} · {{ locName(r.locationId) }}</span>
+            <span class="block sm:whitespace-nowrap font-medium text-coal">{{ r.name }}</span><span class="block sm:whitespace-nowrap text-[12.5px] text-muted">{{ r.role }} · {{ locName(r.locationId) }}</span>
           </ng-template>
           <ng-template pqCell="utilisation" let-r>
             @if ((r.utilisation ?? 1) < 0.65) {
@@ -113,7 +113,7 @@ import { ChartSelection, ChartSeries, Column, HOW, PALETTE, SHARED, toneFor, uti
           <pq-data-table [rows]="sites()" [columns]="siteCols" [rowKey]="siteKey" [clickable]="true" caption="Site breakdown" [rowLabel]="siteLabel" (rowClick)="openSite($event)"
             emptyTitle="No site activity" emptyText="No invoices, targets or capacity for this department at the selected sites.">
             <ng-template pqCell="name" let-r>
-              <span class="sm:whitespace-nowrap font-medium text-navy">{{ r.name }}</span>
+              <span class="sm:whitespace-nowrap font-medium text-coal">{{ r.name }}</span>
               <span class="ml-2 text-[12px] text-muted">{{ r.type === 'Owned' ? 'Owned' : 'Collaboration' }}</span>
             </ng-template>
           </pq-data-table>
@@ -123,8 +123,8 @@ import { ChartSelection, ChartSeries, Column, HOW, PALETTE, SHARED, toneFor, uti
           @if (appt().total) {
             <div class="grid grid-cols-3 gap-2">
               @for (o of outcomes(); track o.label; let i = $index) {
-                <button type="button" class="rounded-lg border border-line px-3 py-2.5 text-left hover:border-teal hover:bg-teal-50/40" (click)="openStatus({ index: i, datasetIndex: 0, label: o.label })">
-                  <span class="block text-[18px] font-semibold tnum text-navy">{{ num(o.n) }}</span>
+                <button type="button" class="rounded-lg border border-line px-3 py-2.5 text-left hover:border-brand hover:bg-brand-50/40" (click)="openStatus({ index: i, datasetIndex: 0, label: o.label })">
+                  <span class="block text-[18px] font-semibold tnum text-coal">{{ num(o.n) }}</span>
                   <span class="flex items-center gap-1.5 text-[12.5px] text-muted"><span [class]="'size-2 rounded-full ' + o.dot" aria-hidden="true"></span>{{ o.label }}</span>
                 </button>
               }
@@ -136,15 +136,15 @@ import { ChartSelection, ChartSeries, Column, HOW, PALETTE, SHARED, toneFor, uti
           @if (prog().total || assess().length) {
             <div class="mt-4 divide-y divide-line border-t border-line text-[13px]">
               @if (prog().total) {
-                <a class="flex items-baseline justify-between gap-3 py-2.5 hover:text-teal-600" [routerLink]="['/journey']" [queryParams]="q({ department: id(), tab: 'programmes' })">
+                <a class="flex items-baseline justify-between gap-3 py-2.5 hover:text-brand-600" [routerLink]="['/journey']" [queryParams]="q({ department: id(), tab: 'programmes' })">
                   <span class="text-muted">Programmes completed</span>
-                  <span class="tnum"><strong class="font-semibold text-navy">{{ prog().completed }}</strong> <span class="text-muted">· {{ prog().discontinued }} discontinued</span></span>
+                  <span class="tnum"><strong class="font-semibold text-coal">{{ prog().completed }}</strong> <span class="text-muted">· {{ prog().discontinued }} discontinued</span></span>
                 </a>
               }
               @if (assess().length) {
-                <a class="flex items-baseline justify-between gap-3 py-2.5 hover:text-teal-600" [routerLink]="['/reports', 'assessments']" [queryParams]="q({ department: id() })">
+                <a class="flex items-baseline justify-between gap-3 py-2.5 hover:text-brand-600" [routerLink]="['/reports', 'assessments']" [queryParams]="q({ department: id() })">
                   <span class="text-muted">Assessment records</span>
-                  <span class="tnum"><strong class="font-semibold text-navy">{{ assess().length }}</strong> <span class="text-muted">· {{ assessSources() }}</span></span>
+                  <span class="tnum"><strong class="font-semibold text-coal">{{ assess().length }}</strong> <span class="text-muted">· {{ assessSources() }}</span></span>
                 </a>
               }
             </div>
@@ -188,20 +188,20 @@ export class DepartmentDetailPage {
     return {
       labels: t.map(x => x.label), periods: t.map(x => x.period),
       series: [
-        { label: 'Billed revenue', data: t.map(x => x.revenue), color: t.map(x => dim(PALETTE.teal, x.selected)) },
+        { label: 'Billed revenue', data: t.map(x => x.revenue), color: t.map(x => dim(PALETTE.brand, x.selected)) },
         { label: 'Target', data: t.map(x => x.target), color: t.map(x => dim(PALETTE.target, x.selected)) },
         { label: 'Allocated costs', data: t.map(x => x.expenses), color: t.map(x => dim(PALETTE.cost, x.selected)) },
-        { label: 'Operating profit', data: t.map(x => x.profit), color: t.map(x => dim(PALETTE.navy, x.selected)) },
+        { label: 'Operating profit', data: t.map(x => x.profit), color: t.map(x => dim(PALETTE.profit, x.selected)) },
       ] as ChartSeries[],
     };
   });
   readonly outcomes = computed(() => [
-    { label: 'Attended', n: this.appt().attended, dot: 'bg-teal' },
+    { label: 'Attended', n: this.appt().attended, dot: 'bg-ok' },
     { label: 'Cancelled', n: this.appt().cancelled, dot: 'bg-amber' },
     { label: 'No-show', n: this.appt().noShow, dot: 'bg-critical' },
   ]);
   readonly apptChart = computed<ChartSeries[]>(() => [{
-    label: 'Appointments', data: [this.appt().attended, this.appt().cancelled, this.appt().noShow], color: [PALETTE.teal, PALETTE.amber, PALETTE.critical],
+    label: 'Appointments', data: [this.appt().attended, this.appt().cancelled, this.appt().noShow], color: [PALETTE.ok, PALETTE.amber, PALETTE.critical],
   }]);
 
   readonly siteCols: Column<A.LocationRow>[] = [
@@ -230,7 +230,7 @@ export class DepartmentDetailPage {
   hours(n: number) { return formatHours(n); }
   tone(s: string) { return toneFor(s); }
   locName(id: string) { return DATA.locationById.get(id)?.name ?? id; }
-  utilColor = utilColor;
+  readonly PALETTE = PALETTE;
 
   openMonth(e: ChartSelection) { this.router.navigate(['/reports', 'revenue'], { queryParams: this.q({ period: this.finChart().periods[e.index] }) }); }
   openSite(r: A.LocationRow) { this.router.navigate(['/reports', 'revenue'], { queryParams: this.q({ location: r.locationId }) }); }

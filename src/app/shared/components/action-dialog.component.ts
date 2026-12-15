@@ -31,7 +31,7 @@ import { DrawerComponent, ModalComponent } from './overlay.components';
         <div class="message-bar" data-intent="success" role="status">
           <span class="mt-0.5 text-ok"><pq-icon name="check-circle" [size]="18" /></span>
           <div>
-            <p class="font-semibold text-navy">{{ a.id }} saved in this browser</p>
+            <p class="font-semibold text-coal">{{ a.id }} saved in this browser</p>
             <p class="text-muted">No notification was sent. The linked referral stays <strong class="font-semibold text-ink">Open</strong> until a conversion is recorded in the source system.</p>
           </div>
         </div>
@@ -45,7 +45,7 @@ import { DrawerComponent, ModalComponent } from './overlay.components';
         <div class="message-bar" data-intent="warning" role="alert">
           <span class="mt-0.5 text-amber-ink"><pq-icon name="alert" [size]="18" /></span>
           <div>
-            <p class="font-semibold text-navy">{{ cfg()?.referralId }} already has a follow-up</p>
+            <p class="font-semibold text-coal">{{ cfg()?.referralId }} already has a follow-up</p>
             <p class="text-muted">To avoid assigning the same work twice, open the existing action instead of creating another.</p>
           </div>
         </div>
@@ -58,15 +58,15 @@ import { DrawerComponent, ModalComponent } from './overlay.components';
         <form id="af-form" (ngSubmit)="submit()" novalidate>
           @if (locked()) {
             <div class="message-bar mb-5" data-intent="info">
-              <span class="mt-0.5 text-teal-600"><pq-icon name="lock" [size]="16" /></span>
+              <span class="mt-0.5 text-brand-600"><pq-icon name="lock" [size]="16" /></span>
               <div class="min-w-0">
-                <p class="font-semibold text-navy">Linked to referral {{ form.referralId }}</p>
+                <p class="font-semibold text-coal">Linked to referral {{ form.referralId }}</p>
                 <p class="text-muted">{{ clientLabel() }} · {{ deptName(form.departmentId) }} · {{ locName(form.locationId) }}. Department and site come from the referral.</p>
               </div>
             </div>
           } @else if (cfg()?.context) {
             <div class="message-bar mb-5" data-intent="info">
-              <span class="mt-0.5 text-teal-600"><pq-icon name="info" [size]="16" /></span>
+              <span class="mt-0.5 text-brand-600"><pq-icon name="info" [size]="16" /></span>
               <p class="text-muted">{{ cfg()?.context }}</p>
             </div>
           }
@@ -109,7 +109,7 @@ import { DrawerComponent, ModalComponent } from './overlay.components';
               </div>
               @if (!locked()) {
                 <div class="field sm:col-span-2">
-                  <label class="field-label" for="af-client">Client<span class="opt">(optional)</span></label>
+                  <label class="field-label" for="af-client">Patient<span class="opt">(optional)</span></label>
                   <pq-select inputId="af-client" name="client" [options]="clientOptions" [(ngModel)]="form.clientId" />
                 </div>
               }
@@ -172,7 +172,7 @@ export class ActionDialogComponent {
   readonly deptOptions: SelectOption<string>[] = DATA.departments.map(d => ({ value: d.id, label: d.name }));
   readonly siteOptions: SelectOption<string | null>[] = [{ value: null, label: 'All sites' }, ...DATA.locations.map(l => ({ value: l.id, label: l.name }))];
   readonly clientOptions: SelectOption<string | null>[] = [
-    { value: null, label: 'No client — department-level action' }, ...DATA.clients.map(c => ({ value: c.id, label: c.name, hint: c.id })),
+    { value: null, label: 'No patient — department-level action' }, ...DATA.clients.map(c => ({ value: c.id, label: c.name, hint: c.id })),
   ];
   readonly assigneeOptions = computed<SelectOption<string>[]>(() =>
     this.assignees().map(x => ({ value: x.id, label: x.name, hint: x.role + ' · ' + this.locName(x.locationId) })));

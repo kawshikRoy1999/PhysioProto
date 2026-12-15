@@ -18,7 +18,7 @@ export const SOURCE_META: Record<string, SourceMeta> = {
     categories: ['Appointments (date, time, staff, room, status)', 'Programme records (end date, status)', 'Source patient reference'],
     ownership: 'GritUp remains system of record for scheduling and clinical workflow; central platform reads a consolidated copy.',
     questions: ['Is an API or scheduled export available on the current subscription?', 'Which fields identify a patient uniquely across units?', 'Can exports run per unit and per collaboration site?', 'Is workflow suitable for Performance Lab / S&C sessions?'],
-    demoCollections: ['appointments', 'programmes', 'clients.sourcePatientId'],
+    demoCollections: ['appointments', 'programmes', 'patients.sourcePatientId'],
   },
   'Tally': {
     purpose: 'Accounting — invoice, payment and expense snapshot.',
@@ -39,7 +39,7 @@ export const SOURCE_META: Record<string, SourceMeta> = {
   'VALD': {
     purpose: 'Strength / force testing results.',
     approach: 'Integrate',
-    categories: ['Test records by client, date, metric, unit and value'],
+    categories: ['Test records by patient, date, metric, unit and value'],
     ownership: 'VALD remains source of truth for raw test data; platform shows summary records with source and date.',
     questions: ['Vendor API permissions and data-sharing terms?', 'Export fields and metric definitions?', 'Device coverage across sites?'],
     demoCollections: ['assessments (source = VALD)'],
@@ -47,7 +47,7 @@ export const SOURCE_META: Record<string, SourceMeta> = {
   'VO2 Master': {
     purpose: 'Aerobic capacity testing results.',
     approach: 'Integrate',
-    categories: ['Test records by client, date, metric, unit and value'],
+    categories: ['Test records by patient, date, metric, unit and value'],
     ownership: 'Device platform owns raw data; platform ingests summary records.',
     questions: ['API vs file export availability?', 'Expected sync latency (sample shown as delayed)?', 'Which sites own devices?'],
     demoCollections: ['assessments (source = VO2 Master)'],
@@ -55,9 +55,9 @@ export const SOURCE_META: Record<string, SourceMeta> = {
   'OVR': {
     purpose: 'Movement / velocity-based training results.',
     approach: 'Integrate',
-    categories: ['Test records by client, date, metric, unit and value'],
+    categories: ['Test records by patient, date, metric, unit and value'],
     ownership: 'OVR app owns raw data; platform ingests file exports.',
-    questions: ['Export format and field stability?', 'Client identifier available in exports?', 'Frequency of manual exports?'],
+    questions: ['Export format and field stability?', 'Patient identifier available in exports?', 'Frequency of manual exports?'],
     demoCollections: ['assessments (source = OVR)'],
   },
   'Sheets / Excel': {

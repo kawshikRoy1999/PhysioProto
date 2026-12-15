@@ -11,7 +11,7 @@ import { downloadCsv, toCsv } from '../../core/utils/csv';
 import { formatChangePct, formatDate, formatHours, formatINR, formatLakh, formatNumber, formatPct } from '../../core/utils/format';
 import { departmentLabel, locationLabel } from '../../core/utils/scope-label';
 import {
-  ChartSelection, ChartSeries, Column, DEPT_SHORT, HOW, PALETTE, SHARED, SelectOption, ValueFormat, achievementColor, toneFor, utilColor,
+  ChartSelection, ChartSeries, Column, DEPT_SHORT, HOW, PALETTE, SHARED, SelectOption, ValueFormat, groupColor, toneFor,
 } from '../../shared';
 import { isReportType, REPORTS, ReportType } from './report-defs';
 
@@ -99,7 +99,7 @@ interface ChartCfg { labels: string[]; series: ChartSeries[]; format: ValueForma
         @if (localChips().length) {
           <div class="flex flex-wrap items-center gap-1.5 lg:ml-auto" aria-label="Extra filters">
             @for (c of localChips(); track c.label) {
-              <button type="button" class="chip bg-teal-50 border-transparent text-teal-600 hover:bg-teal-100" (click)="clearChip(c.clear!)" [attr.aria-label]="'Remove filter ' + c.label">
+              <button type="button" class="chip bg-brand-50 border-transparent text-brand-600 hover:bg-brand-100" (click)="clearChip(c.clear!)" [attr.aria-label]="'Remove filter ' + c.label">
                 {{ c.label }} <pq-icon name="x" [size]="12" />
               </button>
             }
@@ -135,11 +135,11 @@ interface ChartCfg { labels: string[]; series: ChartSeries[]; format: ValueForma
         [pageSize]="table().pageSize" [caption]="def().label + ' report'" [rowLabel]="table().rowLabel" (rowClick)="onRow($event)"
         [defaultSort]="table().sort" [countNoun]="table().noun" [highlight]="table().highlight">
         <ng-template pqCell="group" let-r>
-          <span class="block whitespace-nowrap font-medium text-navy">{{ r.label }}</span>
+          <span class="block whitespace-nowrap font-medium text-coal">{{ r.label }}</span>
           @if (r.sub) { <span class="block whitespace-nowrap text-[12.5px] text-muted" [attr.title]="r.sub">{{ subSummary(r.sub) }}</span> }
         </ng-template>
         <ng-template pqCell="target" let-r>
-          <button type="button" class="inline-flex items-center gap-1 rounded px-1 tnum text-teal-600 underline decoration-dotted underline-offset-4 hover:bg-teal-50" (click)="$event.stopPropagation(); openTarget(r.key)" [attr.aria-label]="'Target breakdown for ' + r.label" title="See how this target is made up">{{ inr(r.target) }}<pq-icon name="info" [size]="13" /></button>
+          <button type="button" class="inline-flex items-center gap-1 rounded px-1 tnum text-brand-600 underline decoration-dotted underline-offset-4 hover:bg-brand-50" (click)="$event.stopPropagation(); openTarget(r.key)" [attr.aria-label]="'Target breakdown for ' + r.label" title="See how this target is made up">{{ inr(r.target) }}<pq-icon name="info" [size]="13" /></button>
         </ng-template>
         <ng-template pqCell="achievement" let-r>
           <span class="inline-flex items-center gap-2 justify-end">
@@ -148,7 +148,7 @@ interface ChartCfg { labels: string[]; series: ChartSeries[]; format: ValueForma
           </span>
         </ng-template>
         <ng-template pqCell="client" let-r>
-          <a class="link" [routerLink]="['/clients', r.clientId]" [queryParams]="clientQ()" (click)="$event.stopPropagation()">{{ cname(r.clientId) }}</a>
+          <a class="link" [routerLink]="['/patients', r.clientId]" [queryParams]="clientQ()" (click)="$event.stopPropagation()">{{ cname(r.clientId) }}</a>
           <span class="block text-[12px] text-muted">{{ r.clientId }}</span>
         </ng-template>
         <ng-template pqCell="status" let-r><pq-status [status]="r.status" /></ng-template>
@@ -178,7 +178,7 @@ interface ChartCfg { labels: string[]; series: ChartSeries[]; format: ValueForma
             <p class="drawer-stat-label"><span class="kpi-mini kpi-revenue"><pq-icon name="wallet" [size]="13" /></span>Billed revenue</p>
             <p class="drawer-stat-value">{{ inr(dg.revenue) }}</p>
             <div class="mt-1.5 h-1 overflow-hidden rounded-full bg-recess" aria-hidden="true">
-              <div data-bar [class]="'h-full rounded-full ' + (dg.achievement === null ? 'bg-teal' : dg.achievement < 0.7 ? 'bg-critical' : dg.achievement < 1 ? 'bg-amber' : 'bg-teal')" [style.width.%]="Math.min(100, (dg.achievement ?? 0) * 100)"></div>
+              <div data-bar [class]="'h-full rounded-full ' + (dg.achievement === null ? 'bg-ok' : dg.achievement < 0.7 ? 'bg-critical' : dg.achievement < 1 ? 'bg-amber' : 'bg-ok')" [style.width.%]="Math.min(100, (dg.achievement ?? 0) * 100)"></div>
             </div>
             <p [class]="'drawer-stat-sub ' + (dg.achievement === null ? '' : dg.achievement < 0.7 ? 'text-critical' : dg.achievement < 1 ? 'text-amber-ink' : 'text-ok')">{{ pct(dg.achievement) }} of target</p>
           </div>
@@ -363,7 +363,7 @@ export class ReportsPage {
       case 'referrals': {
         const s = A.referralSummary(DATA, this.scope());
         return [
-          { label: 'Referred', value: String(s.eligible), sub: `${s.uniqueClients} unique clients`, how: HOW.referral },
+          { label: 'Referred', value: String(s.eligible), sub: `${s.uniqueClients} unique patients`, how: HOW.referral },
           { label: 'Converted', value: String(s.converted) },
           { label: 'Still open', value: String(s.open), tone: s.open ? 'warning' : 'normal' },
           { label: 'Conversion rate', value: formatPct(s.rate) },
@@ -395,7 +395,7 @@ export class ReportsPage {
         const rows = this.assessRows();
         return [
           { label: 'Test results', value: String(rows.length), how: HOW.assessments },
-          { label: 'Clients assessed', value: String(new Set(rows.map(r => r.clientId)).size) },
+          { label: 'Patients assessed', value: String(new Set(rows.map(r => r.clientId)).size) },
           { label: 'Sources', value: String(new Set(rows.map(r => r.source)).size), sub: [...new Set(rows.map(r => r.source))].join(' · ') || '—' },
           { label: 'Metrics', value: String(new Set(rows.map(r => r.metric)).size), sub: 'Compared within the same metric only' },
         ];
@@ -418,7 +418,7 @@ export class ReportsPage {
           labels: gs.map(short), format: 'lakh', height: Math.max(220, gs.length * (this.group() === 'site' ? 34 : 46) + 60), horizontal: true,
           aria: 'Billed revenue versus target by group', hint: 'Click a bar to see its invoices.',
           series: [
-            { label: 'Billed revenue', data: gs.map(g => g.revenue), color: gs.map(g => achievementColor(g.achievement)), legendColor: PALETTE.teal },
+            { label: 'Billed revenue', data: gs.map(g => g.revenue), color: gs.map(g => groupColor(g.key)), legendColor: PALETTE.brand },
             { label: 'Target', data: gs.map(g => g.target), color: PALETTE.target },
           ],
         };
@@ -427,9 +427,9 @@ export class ReportsPage {
           labels: gs.map(short), format: 'lakh', height: Math.max(220, gs.length * (this.group() === 'site' ? 40 : 56) + 60), horizontal: true,
           aria: 'Revenue, allocated costs and operating profit by group', hint: 'Click a bar to see its invoices and costs.',
           series: [
-            { label: 'Billed revenue', data: gs.map(g => g.revenue), color: PALETTE.teal },
+            { label: 'Billed revenue', data: gs.map(g => g.revenue), color: PALETTE.brand },
             { label: 'Allocated costs', data: gs.map(g => g.expenses), color: PALETTE.cost },
-            { label: 'Operating profit', data: gs.map(g => g.profit), color: gs.map(g => (g.profit < 0 ? PALETTE.critical : PALETTE.navy)) },
+            { label: 'Operating profit', data: gs.map(g => g.profit), color: gs.map(g => (g.profit < 0 ? PALETTE.critical : PALETTE.profit)) },
           ],
         };
       case 'outstanding': {
@@ -438,7 +438,7 @@ export class ReportsPage {
         return {
           labels: ids.map(d => DEPT_SHORT[d]), format: 'inr', height: 240, legend: false,
           aria: 'Outstanding by department', hint: 'Click a bar to show only that department.',
-          series: [{ label: 'Outstanding', data: vals, color: PALETTE.amber }],
+          series: [{ label: 'Outstanding', data: vals, color: ids.map(groupColor) }],
         } as ChartCfg;
       }
       case 'referrals': {
@@ -446,15 +446,15 @@ export class ReportsPage {
         return {
           labels: ['Eligible', 'Converted', 'Open'], format: 'number', height: 200, horizontal: true,
           aria: 'Referral stages', hint: 'Click a bar to filter the list below.',
-          series: [{ label: 'Referrals', data: [s.eligible, s.converted, s.open], color: [PALETTE.navy, PALETTE.teal, PALETTE.amber] }],
+          series: [{ label: 'Referrals', data: [s.eligible, s.converted, s.open], color: [PALETTE.total, PALETTE.ok, PALETTE.amber] }],
         };
       }
       case 'staff': {
         const rows = [...this.staffRows()].sort((a, b) => (a.utilisation ?? 0) - (b.utilisation ?? 0));
         return {
           labels: rows.map(r => `${r.name} (${r.locationId})`), format: 'pct', height: Math.max(160, rows.length * 26 + 50), horizontal: true, threshold: 0.65, max: 1,
-          aria: 'Utilisation by employee', hint: 'Amber = under 65%. Click a bar for that person’s details.',
-          series: [{ label: 'Utilisation', data: rows.map(r => r.utilisation), color: rows.map(r => utilColor(r.utilisation)) }],
+          aria: 'Utilisation by employee', hint: 'Colour = department, dashed line = 65%. Click a bar for that person’s details.',
+          series: [{ label: 'Utilisation', data: rows.map(r => r.utilisation), color: rows.map(r => groupColor(r.departmentId)) }],
         };
       }
       case 'appointments': {
@@ -462,7 +462,7 @@ export class ReportsPage {
         return {
           labels: ['Attended', 'Cancelled', 'No-show'], format: 'number', height: 180, horizontal: true,
           aria: 'Appointment outcomes', hint: 'Click a bar to filter the list below.',
-          series: [{ label: 'Appointments', data: [s.attended, s.cancelled, s.noShow], color: [PALETTE.teal, PALETTE.amber, PALETTE.critical] }],
+          series: [{ label: 'Appointments', data: [s.attended, s.cancelled, s.noShow], color: [PALETTE.ok, PALETTE.amber, PALETTE.critical] }],
         };
       }
       case 'assessments': {
@@ -471,7 +471,7 @@ export class ReportsPage {
         return {
           labels: this.assessSources, format: 'number', height: 220, stacked: true,
           aria: 'Count of assessment records by source and month', hint: 'Number of results per source. Click a bar to filter.',
-          series: months.map((m, i) => ({ label: m === '2026-10' ? 'Oct 2026' : m === '2026-11' ? 'Nov 2026' : m, data: this.assessSources.map(s => rows.filter(r => r.source === s && r.date.startsWith(m)).length), color: i === 0 ? PALETTE.tealLight : PALETTE.teal })),
+          series: months.map((m, i) => ({ label: m === '2026-10' ? 'Oct 2026' : m === '2026-11' ? 'Nov 2026' : m, data: this.assessSources.map(s => rows.filter(r => r.source === s && r.date.startsWith(m)).length), color: i === 0 ? PALETTE.assessmentsPrevious : PALETTE.assessments })),
         };
       }
     }
@@ -496,12 +496,12 @@ export class ReportsPage {
   readonly invoiceCols: Column<Invoice>[] = [
     { key: 'id', label: 'Invoice', value: r => r.id },
     { key: 'date', label: 'Date', value: r => r.date, display: r => formatDate(r.date) },
-    { key: 'client', label: 'Client', value: r => r.clientId },
+    { key: 'client', label: 'Patient', value: r => r.clientId },
     { key: 'scope', label: 'Department / site', value: r => `${this.dn(r.departmentId)} · ${this.ln(r.locationId)}`, hideSm: true },
     { key: 'staff', label: 'Staff', value: r => DATA.staffById.get(r.staffId)?.name ?? r.staffId, hideSm: true },
     { key: 'net', label: 'Net billed', align: 'right', value: r => r.netAmount, display: r => formatINR(r.netAmount), total: rows => formatINR(rows.reduce((a, r) => a + r.netAmount, 0)) },
     { key: 'paid', label: 'Paid', align: 'right', value: r => r.paidByPeriodEnd, display: r => formatINR(r.paidByPeriodEnd), total: rows => formatINR(rows.reduce((a, r) => a + r.paidByPeriodEnd, 0)) },
-    { key: 'clientName', label: 'Client name', value: r => this.cname(r.clientId), csvOnly: true },
+    { key: 'clientName', label: 'Patient name', value: r => this.cname(r.clientId), csvOnly: true },
     { key: 'source', label: 'Source', value: r => r.source, csvOnly: true },
   ];
   readonly expenseCols: Column<Expense>[] = [
@@ -517,7 +517,7 @@ export class ReportsPage {
     { key: 'site', label: 'Site', value: r => this.ln(r.locationId) },
     { key: 'amt', label: 'Target', align: 'right', value: r => r.amount, display: r => formatINR(r.amount), total: rows => formatINR(rows.reduce((a, r) => a + r.amount, 0)) },
   ];
-  readonly clientRowLabel = (r: { clientId: string }) => `Open client profile ${r.clientId}`;
+  readonly clientRowLabel = (r: { clientId: string }) => `Open patient profile ${r.clientId}`;
 
   readonly table = computed(() => {
     const sumInr = (f: (r: any) => number) => (rows: any[]) => formatINR(rows.reduce((a, r) => a + f(r), 0));
@@ -553,32 +553,32 @@ export class ReportsPage {
         const cols: Column<Invoice>[] = [
           { key: 'id', label: 'Invoice', value: r => r.id },
           { key: 'date', label: 'Date', value: r => r.date, display: r => formatDate(r.date) },
-          { key: 'client', label: 'Client', value: r => r.clientId },
+          { key: 'client', label: 'Patient', value: r => r.clientId },
           { key: 'scope', label: 'Department / site', value: r => `${this.dn(r.departmentId)} · ${this.ln(r.locationId)}`, hideSm: true },
           { key: 'net', label: 'Billed', align: 'right', value: r => r.netAmount, display: r => formatINR(r.netAmount), total: sumInr(r => r.netAmount) },
           { key: 'paid', label: 'Paid', align: 'right', value: r => r.paidByPeriodEnd, display: r => formatINR(r.paidByPeriodEnd), total: sumInr(r => r.paidByPeriodEnd) },
           { key: 'remaining', label: 'Still due', align: 'right', value: r => r.netAmount - r.paidByPeriodEnd, display: r => formatINR(r.netAmount - r.paidByPeriodEnd), total: sumInr(r => r.netAmount - r.paidByPeriodEnd) },
           { key: 'balance', label: 'Status', value: r => (r.netAmount > r.paidByPeriodEnd ? 'Balance' : 'Paid') },
-          { key: 'clientName', label: 'Client name', value: r => this.cname(r.clientId), csvOnly: true },
+          { key: 'clientName', label: 'Patient name', value: r => this.cname(r.clientId), csvOnly: true },
         ];
-        return { ...base, title: 'Invoices', subtitle: 'Invoices from this period only. Click a row to open the client.', rows: this.outstandingRows(), columns: cols as Column<any>[],
-          searchText: (r: any) => `${r.id} ${r.clientId} ${this.cname(r.clientId)}`, placeholder: 'Search invoice or client…', rowLabel: (r: any) => `Open client ${r.clientId}`, noun: 'invoices',
+        return { ...base, title: 'Invoices', subtitle: 'Invoices from this period only. Click a row to open the patient.', rows: this.outstandingRows(), columns: cols as Column<any>[],
+          searchText: (r: any) => `${r.id} ${r.clientId} ${this.cname(r.clientId)}`, placeholder: 'Search invoice or patient…', rowLabel: (r: any) => `Open patient ${r.clientId}`, noun: 'invoices',
           sort: { key: 'remaining', dir: 'desc' as const } };
       }
       case 'referrals': {
         const cols: Column<A.ReferralRow>[] = [
           { key: 'id', label: 'Referral', value: r => r.id },
-          { key: 'client', label: 'Client', value: r => r.clientId },
+          { key: 'client', label: 'Patient', value: r => r.clientId },
           { key: 'origin', label: 'Origin', value: r => `${this.dn(r.originDepartmentId)} · ${this.ln(r.originLocationId)}`, hideSm: true },
           { key: 'dest', label: 'Destination', value: r => `${this.dn(r.departmentId)} · ${this.ln(r.locationId)}` },
           { key: 'eligible', label: 'Eligible', value: r => r.eligibleDate, display: r => formatDate(r.eligibleDate) },
           { key: 'status', label: 'Status', value: r => r.status },
           { key: 'reason', label: 'Reason', value: r => r.reason ?? '—', hideSm: true },
           { key: 'converted', label: 'Converted date', value: r => r.convertedDate, csvOnly: true },
-          { key: 'clientName', label: 'Client name', value: r => r.clientName, csvOnly: true },
+          { key: 'clientName', label: 'Patient name', value: r => r.clientName, csvOnly: true },
         ];
-        return { ...base, title: 'Referrals', subtitle: 'Click a row to open the client.', rows: this.referralRows(), columns: cols as Column<any>[],
-          searchText: (r: any) => `${r.id} ${r.clientId} ${r.clientName}`, placeholder: 'Search client or referral…', rowLabel: (r: any) => `Open client ${r.clientName}`, noun: 'referrals',
+        return { ...base, title: 'Referrals', subtitle: 'Click a row to open the patient.', rows: this.referralRows(), columns: cols as Column<any>[],
+          searchText: (r: any) => `${r.id} ${r.clientId} ${r.clientName}`, placeholder: 'Search patient or referral…', rowLabel: (r: any) => `Open patient ${r.clientName}`, noun: 'referrals',
           sort: { key: 'client', dir: 'asc' as const } };
       }
       case 'staff': {
@@ -602,7 +602,7 @@ export class ReportsPage {
           { key: 'date', label: 'Date', value: r => `${r.date} ${String(r.startHour).padStart(2, '0')}`, display: r => formatDate(r.date) },
           { key: 'time', label: 'Time', value: r => r.startHour, display: r => `${String(r.startHour).padStart(2, '0')}:00` },
           { key: 'staff', label: 'Staff', value: r => DATA.staffById.get(r.staffId)?.name ?? r.staffId, hideSm: true },
-          { key: 'client', label: 'Client', value: r => r.clientId },
+          { key: 'client', label: 'Patient', value: r => r.clientId },
           { key: 'site', label: 'Department / site', value: r => `${this.dn(r.departmentId)} · ${this.ln(r.locationId)}`, hideSm: true },
           { key: 'status', label: 'Status', value: r => r.status },
           { key: 'dur', label: 'Duration', align: 'right', value: r => r.durationMinutes, display: r => `${r.durationMinutes} min`, total: rows => formatHours(rows.reduce((a, r) => a + r.durationMinutes, 0)) },
@@ -610,14 +610,14 @@ export class ReportsPage {
           { key: 'room', label: 'Room', value: r => r.roomId, csvOnly: true },
           { key: 'equipment', label: 'Equipment', value: r => r.equipmentId, csvOnly: true },
         ];
-        return { ...base, title: 'Appointments', subtitle: 'Read-only sample from the scheduling system. Click a row to open the client.', rows: this.apptRows(), columns: cols as Column<any>[],
-          searchText: (r: any) => `${r.clientId} ${this.cname(r.clientId)} ${DATA.staffById.get(r.staffId)?.name ?? ''}`, placeholder: 'Search client or staff…',
-          rowLabel: (r: any) => `Open client ${r.clientId}`, noun: 'appointments', pageSize: 15, sort: { key: 'date', dir: 'asc' as const } };
+        return { ...base, title: 'Appointments', subtitle: 'Read-only sample from the scheduling system. Click a row to open the patient.', rows: this.apptRows(), columns: cols as Column<any>[],
+          searchText: (r: any) => `${r.clientId} ${this.cname(r.clientId)} ${DATA.staffById.get(r.staffId)?.name ?? ''}`, placeholder: 'Search patient or staff…',
+          rowLabel: (r: any) => `Open patient ${r.clientId}`, noun: 'appointments', pageSize: 15, sort: { key: 'date', dir: 'asc' as const } };
       }
       case 'assessments': {
         const cols: Column<A.AssessmentRow>[] = [
           { key: 'date', label: 'Date', value: r => r.date, display: r => formatDate(r.date) },
-          { key: 'client', label: 'Client', value: r => r.clientId },
+          { key: 'client', label: 'Patient', value: r => r.clientId },
           { key: 'source', label: 'Source', value: r => r.source },
           { key: 'metric', label: 'Metric', value: r => r.metric },
           { key: 'value', label: 'Value', align: 'right', value: r => r.value, display: r => `${r.value}` },
@@ -625,8 +625,8 @@ export class ReportsPage {
           { key: 'scope', label: 'Recorded at', value: r => `${this.dn(r.departmentId)} · ${this.ln(r.locationId)}`, hideSm: true },
           { key: 'id', label: 'Record ID', value: r => r.id, csvOnly: true },
         ];
-        return { ...base, title: 'Test results', subtitle: 'Click a row to open the client.', rows: this.assessRows(), columns: cols as Column<any>[],
-          searchText: (r: any) => `${r.clientId} ${r.clientName}`, placeholder: 'Search client…', rowLabel: (r: any) => `Open client ${r.clientName}`, noun: 'records',
+        return { ...base, title: 'Test results', subtitle: 'Click a row to open the patient.', rows: this.assessRows(), columns: cols as Column<any>[],
+          searchText: (r: any) => `${r.clientId} ${r.clientName}`, placeholder: 'Search patient…', rowLabel: (r: any) => `Open patient ${r.clientName}`, noun: 'records',
           sort: { key: 'client', dir: 'asc' as const } };
       }
     }
@@ -709,7 +709,7 @@ export class ReportsPage {
   clientQ() { return this.f.query(); }
   setLocal(p: Record<string, string | null>, replace = true) { this.f.setLocal(p, replace); }
   setGlobal(p: Record<string, string>) { this.f.set(p); }
-  openClient(id: string) { this.router.navigate(['/clients', id], { queryParams: this.f.query() }); }
+  openClient(id: string) { this.router.navigate(['/patients', id], { queryParams: this.f.query() }); }
   openStaff(r: A.StaffUtilRow) { this.router.navigate(['/utilisation'], { queryParams: this.f.params({ staffId: r.staffId }) }); }
 
   groupLabel() { return ({ department: 'Department', location: 'Site', site: 'Department × site' } as const)[this.group()]; }

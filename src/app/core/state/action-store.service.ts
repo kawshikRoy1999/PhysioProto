@@ -84,7 +84,7 @@ export class ActionStore {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(input.dueDate)) errors.dueDate = 'Choose a due date.';
     else if (input.dueDate < this.referenceDate) errors.dueDate = 'Due date must be on or after the demo reference date (30 Nov 2026).';
     if (!['High', 'Medium', 'Low'].includes(input.priority)) errors.priority = 'Choose a priority.';
-    if (input.clientId && !DATA.clientById.has(input.clientId)) errors.clientId = 'Unknown client.';
+    if (input.clientId && !DATA.clientById.has(input.clientId)) errors.clientId = 'Unknown patient.';
     if (input.referralId) {
       if (!DATA.referrals.some(r => r.id === input.referralId)) errors.referralId = 'Unknown referral.';
       else if (this.activeForReferral(input.referralId)) errors.form = 'An open action already exists for this referral.';
