@@ -5,10 +5,12 @@ import { Scope } from './scope';
 /** Front desk: the lead board and the appointment board. Pure functions over the demo records and what was changed in this browser. */
 
 export const HOURS = [9, 10, 11, 12, 13];
-/** 30 Nov, the demo date, has no clinic hours, so the first day that can be booked is the next one. */
-export const FIRST_BOOKING_DAY = '2026-12-01';
-export const LAST_BOOKING_DAY = '2026-12-31';
+/** The demo date. It is about 9:30 in the morning, so the 9:00 hour can no longer be booked. */
+export const TODAY = '2026-11-30';
+const NOW_HOUR = 9;
+/** The sample records start here. Earlier days can be opened, and are empty in the demo. */
 export const FIRST_RECORDED_DAY = '2026-10-01';
+export const isDate = (s: string) => { const t = /^\d{4}-\d{2}-\d{2}$/.test(s) ? Date.parse(s + 'T00:00:00Z') : NaN; return !Number.isNaN(t) && new Date(t).toISOString().startsWith(s); };
 
 export type LeadStage = 'new' | 'contacted' | 'assessment' | 'sold' | 'lost';
 export const LEAD_STAGES: { id: LeadStage; label: string }[] = [
@@ -23,8 +25,8 @@ export interface LocalEnquiry { id: string; date: string; time: string | null; n
 export interface LeadChange { stage: LeadStage; nextDate: string | null; reason: string | null; visitId: string | null; log: string[]; }
 export interface Booking { id: string; name: string; clientId: string | null; leadId: string | null; date: string; startHour: number; departmentId: DepartmentId; locationId: string; staffId: string; roomId: string; purpose: string; }
 export interface VisitChange { cancelled: boolean; date: string; startHour: number; departmentId: DepartmentId; locationId: string; staffId: string; roomId: string; }
-export interface FrontDeskState { enquiries: LocalEnquiry[]; leads: Record<string, LeadChange>; bookings: Booking[]; visits: Record<string, VisitChange>; }
-export const emptyState = (): FrontDeskState => ({ enquiries: [], leads: {}, bookings: [], visits: {} });
+export interface FrontDeskState { enquiries: LocalEnquiry[]; leads: Record<string, LeadChange>; bookings: Booking[]; visits: Record<string, VisitChange>; /** Marked on the appointment screen: did the patient come? */ outcomes: Record<string, 'Attended' | 'No-show'>; }
+export const emptyState = (): FrontDeskState => ({ enquiries: [], leads: {}, bookings: [], visits: {}, outcomes: {} });
 
 export type VisitStatus = AppointmentStatus | 'Booked';
 export interface Visit extends Booking { status: VisitStatus; changedHere: boolean; }
@@ -46,26 +48,46 @@ export const roomName = (d: Dataset, roomId: string) => { const p = roomPlace(d,
 /** Rooms at a site. Every department room can be lent to another department there. */
 export const roomsAt = (d: Dataset, locationId: string) => d.staff.filter(s => s.locationId === locationId).map(s => ownRoom(s.id));
 
-/** Planned visits from today on: the demo records with local moves applied, then bookings made here. */
+/** Visits from today on: the demo records with local moves and outcomes applied, then bookings made here. */
 export function plannedVisits(d: Dataset, st: FrontDeskState): Visit[] {
   const leadByVisit = new Map(d.x.leadFollowUps.filter(l => l.visitId).map(l => [l.visitId!, l.leadId]));
   const base: Booking[] = [
-    ...d.x.upcoming.map(u => ({
+    ...[...d.x.todayVisits, ...d.x.upcoming].map(u => ({
       id: u.id, name: d.clientById.get(u.clientId)?.name ?? u.clientId, clientId: u.clientId, leadId: leadByVisit.get(u.id) ?? null, date: u.date, startHour: u.startHour,
       departmentId: u.departmentId, locationId: u.locationId, staffId: u.staffId, roomId: ownRoom(u.staffId), purpose: u.purpose,
     })), ...st.bookings];
+  const came = new Set(d.x.todayVisits.filter(v => v.attended).map(v => v.id));
   return base.map(b => {
-    const c = st.visits[b.id];
-    if (!c) return { ...b, status: 'Booked' as const, changedHere: !b.id.startsWith('UPC-') };
+    const c = st.visits[b.id], done: VisitStatus = st.outcomes[b.id] ?? (came.has(b.id) ? 'Attended' : 'Booked');
+    if (!c) return { ...b, status: done, changedHere: b.id.startsWith('BKG-') || b.id in st.outcomes };
     const { cancelled, ...place } = c;
-    return { ...b, ...place, status: cancelled ? 'Cancelled' as const : 'Booked' as const, changedHere: true };
+    return { ...b, ...place, status: cancelled ? 'Cancelled' as const : done, changedHere: true };
   });
 }
 
-const recorded = (d: Dataset, a: Appointment): Visit => ({
+const recorded = (d: Dataset, st: FrontDeskState, a: Appointment): Visit => ({
   id: a.id, name: d.clientById.get(a.clientId)?.name ?? a.clientId, clientId: a.clientId, leadId: null, date: a.date, startHour: a.startHour, departmentId: a.departmentId, locationId: a.locationId,
-  staffId: a.staffId, roomId: a.roomId, purpose: 'Visit', status: a.status, changedHere: false,
+  staffId: a.staffId, roomId: a.roomId, purpose: 'Visit', status: st.outcomes[a.id] ?? a.status, changedHere: a.id in st.outcomes,
 });
+export function findVisit(d: Dataset, st: FrontDeskState, id: string): Visit | null {
+  const a = d.appointments.find(x => x.id === id);
+  return a ? recorded(d, st, a) : plannedVisits(d, st).find(v => v.id === id) ?? null;
+}
+/** The visits of one patient in one department, oldest first. */
+export function visitsOfPatient(d: Dataset, st: FrontDeskState, clientId: string, departmentId: DepartmentId): Visit[] {
+  return [...d.appointments.filter(a => a.clientId === clientId && a.departmentId === departmentId).map(a => recorded(d, st, a)), ...plannedVisits(d, st).filter(v => v.clientId === clientId && v.departmentId === departmentId)]
+    .sort((a, b) => a.date.localeCompare(b.date) || a.startHour - b.startHour);
+}
+/** What can be done with a visit. Only a visit that has started can be marked; one that GritUp has as attended or cancelled stays as it is. */
+export function visitOptions(v: Visit) {
+  const started = v.date < TODAY || (v.date === TODAY && v.startHour <= NOW_HOUR), source = v.id.startsWith('APP-');
+  return {
+    attend: v.status === 'No-show' || (v.status === 'Booked' && v.date <= TODAY),
+    miss: v.status === 'Booked' && started,
+    undo: v.changedHere && (v.status === 'Attended' || (v.status === 'No-show' && !source)),
+    change: v.status === 'Booked', again: v.status === 'No-show' || v.status === 'Cancelled',
+  };
+}
 
 /* ------------------------------------------------------------------ */
 /* Lead board                                                           */
@@ -112,19 +134,19 @@ export interface BoardCell { hour: number; open: boolean; visits: Visit[]; clash
 export interface BoardRow { id: string; name: string; departmentId: DepartmentId; locationId: string; cells: BoardCell[]; booked: number; free: number; }
 export interface DayBoard { date: string; past: boolean; closed: boolean; sites: { id: string; name: string; rows: BoardRow[] }[]; booked: number; free: number; attended: number; noShow: number; cancelled: number; clashes: number; }
 
-/** Hours a person or room is open on a date. Past days follow the recorded rota; from 1 December every demo hour is open. */
+/** Hours a person or room is open on a date. Past days follow the recorded rota; from today on every demo hour is open. */
 function openHours(d: Dataset, date: string, staffId: string, by: BoardBy): number[] {
-  if (date >= FIRST_BOOKING_DAY) return HOURS;
+  if (date >= TODAY) return date === TODAY ? HOURS.filter(h => h > NOW_HOUR) : HOURS;
   const r = d.x.roster.find(x => x.staffId === staffId && x.month === date.slice(0, 7));
   const mask = r ? (by === 'room' ? r.roomHours : r.staffHours).split(' ')[+date.slice(8) - 1] ?? '' : '';
   return HOURS.filter((_, i) => mask[i] === '1');
 }
 
 const visitsOn = (d: Dataset, st: FrontDeskState, date: string): Visit[] =>
-  date >= FIRST_BOOKING_DAY ? plannedVisits(d, st).filter(v => v.date === date) : d.appointments.filter(a => a.date === date).map(a => recorded(d, a));
+  date >= TODAY ? plannedVisits(d, st).filter(v => v.date === date) : d.appointments.filter(a => a.date === date).map(a => recorded(d, st, a));
 
 export function dayBoard(d: Dataset, s: Scope, st: FrontDeskState, date: string, by: BoardBy): DayBoard {
-  const past = date < FIRST_BOOKING_DAY, visits = visitsOn(d, st, date).filter(v => past || v.status !== 'Cancelled');
+  const past = date < TODAY, visits = visitsOn(d, st, date).filter(v => past || v.status !== 'Cancelled');
   const rows: BoardRow[] = d.staff.filter(x => inScope(s, x)).map(x => {
     const id = by === 'room' ? ownRoom(x.id) : x.id, open = openHours(d, date, x.id, by);
     const cells = HOURS.map(hour => {
@@ -146,16 +168,19 @@ export function dayBoard(d: Dataset, s: Scope, st: FrontDeskState, date: string,
 }
 
 export interface NoShow { visit: Visit; next: { date: string; came: boolean } | null; }
-/** No-shows of the last seven days, and the next visit in the same department: one that took place, one that is planned, or none yet. Those with none come first. */
-export function recentNoShows(d: Dataset, s: Scope, st: FrontDeskState): NoShow[] {
-  const from = new Date(Date.parse(d.meta.referenceDate + 'T00:00:00Z') - 7 * 864e5).toISOString().slice(0, 10);
-  const planned = plannedVisits(d, st).filter(v => v.status === 'Booked'), rank = (n: NoShow) => (!n.next ? 0 : n.next.came ? 2 : 1);
-  return d.appointments.filter(a => a.status === 'No-show' && a.date >= from && inScope(s, a)).map(a => {
-    const same = (v: { clientId: string | null; departmentId: DepartmentId }) => v.clientId === a.clientId && v.departmentId === a.departmentId;
-    const first = (dates: string[]) => dates.sort()[0];
-    const came = first(d.appointments.filter(v => v.status === 'Attended' && v.date > a.date && same(v)).map(v => v.date)), plan = first(planned.filter(same).map(v => v.date));
-    return { visit: recorded(d, a), next: came ? { date: came, came: true } : plan ? { date: plan, came: false } : null };
-  }).sort((a, b) => rank(a) - rank(b) || b.visit.date.localeCompare(a.visit.date) || a.visit.id.localeCompare(b.visit.id));
+/**
+ * Every visit the patient did not come to, latest first, with the next visit in the same department: one that took place, one that is planned, or none yet.
+ * A visit marked as attended here is no longer missed. A cancelled visit was not missed: somebody called.
+ */
+export function missedAppointments(d: Dataset, s: Scope, st: FrontDeskState): NoShow[] {
+  const all = [...d.appointments.map(a => recorded(d, st, a)), ...plannedVisits(d, st)];
+  const later = new Map<string, Visit[]>();
+  for (const v of all) if (v.clientId && (v.status === 'Attended' || v.status === 'Booked')) { const k = `${v.clientId}|${v.departmentId}`; later.set(k, [...(later.get(k) ?? []), v]); }
+  return all.filter(v => v.status === 'No-show' && inScope(s, v)).map(visit => {
+    const rest = (later.get(`${visit.clientId}|${visit.departmentId}`) ?? []).filter(v => v.date > visit.date).sort((a, b) => a.date.localeCompare(b.date));
+    const next = rest.find(v => v.status === 'Attended') ?? rest[0];
+    return { visit, next: next ? { date: next.date, came: next.status === 'Attended' } : null };
+  }).sort((a, b) => b.visit.date.localeCompare(a.visit.date) || a.visit.startHour - b.visit.startHour || a.visit.id.localeCompare(b.visit.id));
 }
 
 export interface BookingInput { name: string; clientId: string | null; leadId: string | null; departmentId: DepartmentId; staffId: string; roomId: string; date: string; startHour: number | null; purpose: string; }
@@ -163,7 +188,8 @@ export type BookingErrors = Partial<Record<'name' | 'staffId' | 'roomId' | 'date
 
 /** What stands in the way of an hour, or null when it can be booked. `ignore` is the visit being moved. */
 export function hourTaken(d: Dataset, st: FrontDeskState, i: Pick<BookingInput, 'staffId' | 'roomId' | 'clientId'>, date: string, hour: number, ignore: string | null = null): string | null {
-  const there = plannedVisits(d, st).filter(v => v.status === 'Booked' && v.id !== ignore && v.date === date && v.startHour === hour);
+  if (date === TODAY && hour <= NOW_HOUR) return 'This hour has passed';
+  const there = plannedVisits(d, st).filter(v => v.status !== 'Cancelled' && v.id !== ignore && v.date === date && v.startHour === hour);
   if (i.staffId && there.some(v => v.staffId === i.staffId)) return `${d.staffById.get(i.staffId)?.name} already has a visit`;
   if (i.roomId && there.some(v => v.roomId === i.roomId)) return 'The room is taken';
   if (i.clientId && there.some(v => v.clientId === i.clientId)) return 'The patient has another visit';
@@ -175,7 +201,7 @@ export function checkBooking(d: Dataset, st: FrontDeskState, i: BookingInput, ig
   if (!i.name.trim()) e.name = 'Enter the patient’s name.';
   if (!staff || staff.departmentId !== i.departmentId) e.staffId = 'Choose who will see the patient.';
   else if (!roomsAt(d, staff.locationId).includes(i.roomId)) e.roomId = 'Choose a room at this site.';
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(i.date) || i.date < FIRST_BOOKING_DAY || i.date > LAST_BOOKING_DAY) e.date = 'Choose a date from 1 to 31 December 2026.';
+  if (!isDate(i.date) || i.date < TODAY) e.date = 'Choose today or a later date.';
   if (i.startHour === null || !HOURS.includes(i.startHour)) e.startHour = 'Choose a time.';
   else if (!e.date) { const t = hourTaken(d, st, i, i.date, i.startHour, ignore); if (t) e.startHour = `${t} at ${i.startHour}:00. Choose another time.`; }
   return e;

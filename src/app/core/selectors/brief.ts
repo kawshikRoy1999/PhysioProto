@@ -105,7 +105,7 @@ export function businessOutlook(d: Dataset, s: Scope, actions: ManagementAction[
 
   const mine = actions.filter(a => isActive(a) && s.departmentIds.includes(a.departmentId) && (a.locationId === null || s.locationIds.includes(a.locationId)));
   const overdue = mine.filter(a => isLate(a, d.meta.referenceDate)).length;
-  const visits = d.x.upcoming.filter(v => s.departmentIds.includes(v.departmentId) && s.locationIds.includes(v.locationId));
+  const visits = [...d.x.todayVisits.filter(v => !v.attended), ...d.x.upcoming].filter(v => s.departmentIds.includes(v.departmentId) && s.locationIds.includes(v.locationId));
   const commitments: OutlookItem[] = [
     { title: 'Actions in progress', text: `${mine.length} active${overdue ? ` · ${overdue} overdue` : ''}`, link: ['/actions'], query: base },
     { title: 'Booked visits', text: visits.length ? `${visits.length} planned up to ${formatDate(visits.map(v => v.date).sort().pop()!)}` : 'None planned in this selection', link: ['/appointments'], query: base },

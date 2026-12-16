@@ -4,7 +4,7 @@ import { Router } from '@angular/router';
 import { DATA } from '../../core/data/dataset';
 import { DepartmentId } from '../../core/data/models';
 import {
-  BookingErrors, BookingInput, checkBooking, FIRST_BOOKING_DAY, HOURS, hourTaken, LAST_BOOKING_DAY, leadRows, ownRoom, roomName, roomsAt, Visit,
+  BookingErrors, BookingInput, checkBooking, HOURS, hourTaken, leadRows, ownRoom, roomName, roomsAt, TODAY, Visit,
 } from '../../core/selectors/front-desk';
 import { FilterService } from '../../core/state/filter.service';
 import { BookingDraft, FrontDeskStore } from '../../core/state/front-desk.service';
@@ -31,7 +31,7 @@ import { SelectOption, SHARED } from '../../shared';
       } @else if (draft()) {
         <form id="bf-form" (ngSubmit)="submit()" novalidate class="grid gap-4">
           @if (draft()!.move || draft()!.leadId || draft()!.clientId) {
-            <div class="border-l-[3px] border-brand pl-3">
+            <div class="border-b border-line pb-3">
               <p class="text-[14px] font-semibold text-coal">{{ form().name }}</p>
               <p class="text-[12.5px] text-muted">@if (draft()!.move; as m) { {{ m.purpose }}, now {{ day(m.date) }} at {{ m.startHour }}:00 with {{ staffName(m.staffId) }} } @else if (draft()!.leadId) { Enquiry {{ draft()!.leadId }} } @else { Patient {{ draft()!.clientId }} }</p>
             </div>
@@ -71,7 +71,7 @@ import { SelectOption, SHARED } from '../../shared';
             </div>
             <div class="field">
               <label class="field-label" for="bf-date">Date<span class="req" aria-hidden="true">*</span></label>
-              <pq-date-picker inputId="bf-date" name="date" [ngModel]="form().date" (ngModelChange)="set({ date: $event })" [min]="first" [max]="last" [today]="first" [required]="true" [invalid]="!!err().date" />
+              <pq-date-picker inputId="bf-date" name="date" [ngModel]="form().date" (ngModelChange)="set({ date: $event })" [min]="first" [today]="first" [required]="true" [invalid]="!!err().date" />
               @if (err().date) { <p class="field-error"><pq-icon name="critical" [size]="14" /> {{ err().date }}</p> }
             </div>
           </div>
@@ -79,7 +79,7 @@ import { SelectOption, SHARED } from '../../shared';
             <legend class="field-label">Time<span class="req" aria-hidden="true">*</span></legend>
             <div class="fd-times">
               @for (h of times(); track h.hour) {
-                <button type="button" [attr.aria-pressed]="form().startHour === h.hour" [disabled]="!!h.taken" [attr.title]="h.taken" (click)="set({ startHour: h.hour })">{{ h.hour }}:00@if (h.taken) { <span>Taken</span> }</button>
+                <button type="button" [attr.aria-pressed]="form().startHour === h.hour" [disabled]="!!h.taken" [attr.title]="h.taken" (click)="set({ startHour: h.hour })">{{ h.hour }}:00@if (h.taken) { <span>{{ h.taken === 'This hour has passed' ? 'Passed' : 'Taken' }}</span> }</button>
               }
             </div>
             @if (err().startHour) { <p class="field-error" role="alert"><pq-icon name="critical" [size]="14" /> {{ err().startHour }}</p> }
@@ -104,8 +104,7 @@ export class BookingFormComponent {
   private f = inject(FilterService);
   private router = inject(Router);
   readonly draft = this.store.draft;
-  readonly first = FIRST_BOOKING_DAY;
-  readonly last = LAST_BOOKING_DAY;
+  readonly first = TODAY;
   readonly departments: SelectOption<string>[] = DATA.departments.map(d => ({ value: d.id, label: d.name }));
   readonly patients: SelectOption<string | null>[] = [{ value: null, label: 'Someone new' }, ...DATA.clients.map(c => ({ value: c.id, label: c.name, hint: c.id }))];
 
@@ -134,7 +133,7 @@ export class BookingFormComponent {
     const m = d?.move, departmentId = m?.departmentId ?? d?.departmentId ?? 'PHY', staffId = m?.staffId ?? d?.staffId ?? '';
     return {
       name: m?.name ?? d?.name ?? '', clientId: m?.clientId ?? d?.clientId ?? null, leadId: m?.leadId ?? d?.leadId ?? null, departmentId, staffId,
-      roomId: m?.roomId ?? d?.roomId ?? (staffId ? ownRoom(staffId) : ''), date: m?.date ?? d?.date ?? FIRST_BOOKING_DAY, startHour: m?.startHour ?? d?.startHour ?? null, purpose: m?.purpose ?? d?.purpose ?? 'Assessment',
+      roomId: m?.roomId ?? d?.roomId ?? (staffId ? ownRoom(staffId) : ''), date: m?.date ?? d?.date ?? TODAY, startHour: m?.startHour ?? d?.startHour ?? null, purpose: m?.purpose ?? d?.purpose ?? 'Assessment',
     };
   }
   set(p: Partial<BookingInput>) {

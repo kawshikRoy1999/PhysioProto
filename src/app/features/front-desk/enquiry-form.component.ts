@@ -43,7 +43,7 @@ import { SelectOption, SHARED } from '../../shared';
           </div>
           <div class="field">
             <label class="field-label" for="ef-next">Call back on<span class="opt">(optional)</span></label>
-            <pq-date-picker inputId="ef-next" name="next" [ngModel]="form().nextDate ?? ''" (ngModelChange)="set({ nextDate: $event || null })" [min]="ref" [max]="'2026-12-31'" [today]="ref" />
+            <pq-date-picker inputId="ef-next" name="next" [ngModel]="form().nextDate ?? ''" (ngModelChange)="set({ nextDate: $event || null })" [min]="ref" [today]="ref" />
           </div>
         </div>
         <div class="field">

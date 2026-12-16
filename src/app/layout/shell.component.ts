@@ -181,6 +181,9 @@ export class ShellComponent {
   readonly snapshot = formatDate(DATA.meta.referenceDate);
   readonly openActions = computed(() => this.store.counts().open + this.store.counts().inProgress);
 
+  /** The missed list, or an appointment opened from it. */
+  private onMissed() { return this.filters.path() === '/appointments/missed' || (this.filters.path().startsWith('/appointments/') && this.filters.param('from') === 'missed'); }
+
   readonly nav: NavGroup[] = [
     { label: 'Monitor', items: [
       { label: 'Business Overview', icon: 'nav-overview', link: '/dashboard', match: ['/dashboard'] },
@@ -208,7 +211,10 @@ export class ShellComponent {
     ] },
     { label: 'Front desk', items: [
       { label: 'Lead board', icon: 'nav-leads', link: '/leads', match: ['/leads'] },
-      { label: 'Appointments', icon: 'nav-appointments', link: '/appointments', match: ['/appointments'] },
+      { label: 'Appointments', icon: 'nav-appointments', link: '/appointments', match: ['/appointments'], children: [
+        { label: 'Day board', link: ['/appointments'], query: {}, active: () => this.filters.path().startsWith('/appointments') && !this.onMissed() },
+        { label: 'Missed appointments', link: ['/appointments/missed'], query: {}, active: () => this.onMissed() },
+      ] },
     ] },
     { label: 'Act', items: [
       { label: 'Opportunities', icon: 'nav-opportunities', link: '/opportunities', match: ['/opportunities'] },

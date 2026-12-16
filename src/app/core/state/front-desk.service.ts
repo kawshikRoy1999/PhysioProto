@@ -27,7 +27,7 @@ export class FrontDeskStore {
   private load(): FrontDeskState {
     try {
       const x = JSON.parse(localStorage.getItem(KEY) ?? 'null');
-      if (x && Array.isArray(x.enquiries) && Array.isArray(x.bookings) && x.leads && x.visits) return x;
+      if (x && Array.isArray(x.enquiries) && Array.isArray(x.bookings) && x.leads && x.visits) return { ...emptyState(), ...x }; // states saved before outcomes existed
     } catch { /* storage blocked or corrupt → start empty */ }
     return emptyState();
   }
@@ -77,6 +77,12 @@ export class FrontDeskStore {
       if (lead) this.setLead(lead, { stage: 'assessment', visitId: id });
     }
     return plannedVisits(DATA, this._state()).find(v => v.id === id)!;
+  }
+
+  /** Mark whether the patient came. `null` takes the mark back. GritUp and the reports are not changed. */
+  mark(v: Visit, outcome: 'Attended' | 'No-show' | null) {
+    const { [v.id]: _, ...rest } = this._state().outcomes;
+    this.save({ outcomes: outcome ? { ...rest, [v.id]: outcome } : rest });
   }
 
   /** Cancel a planned visit. Its lead goes back to "Contacted", due today, so it is not forgotten. */

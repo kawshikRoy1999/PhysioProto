@@ -23,6 +23,12 @@ export const routes: Routes = [
       { path: 'appointments', title: 'Appointment board · PhysioQinesis',
         data: d({ title: 'Appointment board', screen: 'S15', filters: 'no-period', filterNote: 'The board shows one day at a time, so the period does not apply. Location and department still filter it.' }),
         loadComponent: () => import('./features/front-desk/appointment-board.page').then(m => m.AppointmentBoardPage) },
+      { path: 'appointments/missed', title: 'Missed appointments · PhysioQinesis',
+        data: d({ title: 'Missed appointments', screen: 'S16', filters: 'no-period', filterNote: 'Missed appointments of all dates are shown, so the period does not apply. Location and department still filter the list.' }),
+        loadComponent: () => import('./features/front-desk/missed-appointments.page').then(m => m.MissedAppointmentsPage) },
+      { path: 'appointments/:id', title: 'Appointment · PhysioQinesis',
+        data: d({ title: 'Appointment', screen: 'S17', filters: 'profile', filterNote: 'One appointment. Your filters are kept for when you go back.' }),
+        loadComponent: () => import('./features/front-desk/appointment.page').then(m => m.AppointmentPage) },
       { path: 'experiences', redirectTo: 'later-phases' }, // earlier address
       { path: 'later-phases', title: 'Later phases · PhysioQinesis',
         data: d({ title: 'Later phases', screen: 'S13', filters: 'none', filterNote: 'A proposal for later. Filters do not apply to this screen.' }),

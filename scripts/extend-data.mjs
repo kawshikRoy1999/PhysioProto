@@ -287,6 +287,15 @@ d.leads.forEach((l, i) => {
     }
   }
 });
+/** The diary of the demo date itself. It is about 9:30, so the 9:00 visits have started and most are marked as attended. Not in the reports yet. */
+const todayVisits = [];
+d.staff.forEach((s, i) => {
+  const theirs = [...new Set([...enrolments.filter(e => e.departmentId === s.departmentId && e.locationId === s.locationId).map(e => e.clientId), ...attended.filter(a => a.staffId === s.id).map(a => a.clientId)])];
+  [...new Set([HOURS[i % 5], HOURS[(i + 2) % 5]])].slice(0, i % 4 === 3 ? 1 : 2).forEach((startHour, n) => {
+    const clientId = theirs.filter(c => !todayVisits.some(v => v.clientId === c))[n + (i % 2)];
+    if (clientId) todayVisits.push({ id: `TDY-${pad(todayVisits.length + 1)}`, clientId, date: REF, startHour, departmentId: s.departmentId, locationId: s.locationId, staffId: s.id, purpose: 'Programme session', attended: startHour === 9 && i % 3 !== 2 });
+  });
+});
 /** Arrived on the demo date, after the last report. Invented people; the numbers start with 00000 so they can never be called. */
 const enq = (n, time, name, departmentId, locationId, source, note) => ({ id: `ENQ-${pad(n)}`, date: REF, time, name, phone: `00000 ${pad(10400 + n * 37, 5)}`, departmentId, locationId, source, note });
 const newEnquiries = [
@@ -364,7 +373,7 @@ const actions = [
 const out = {
   meta: { version: 2, builtFrom: 'mock-data.json', notice: 'Synthetic extension for the prototype. Every row links to the original demo records by ID. Targets, prices and thresholds are illustrative.' },
   rules, services, invoiceLines, costSplits, enrolments, visitBilling, roster, marketingSpend, teamMembers, enquiries, feedback, discontinuations,
-  referralReviews, recommendations, assessments, deviceMetrics, deviceTests, upcoming, partnerConsents, careNotes, leadFollowUps, newEnquiries,
+  referralReviews, recommendations, assessments, deviceMetrics, deviceTests, upcoming, partnerConsents, careNotes, leadFollowUps, newEnquiries, todayVisits,
   previewPersonas: { transition: d.meta.heroClientId, rehab: rehab.clientId, sport: sport.clientId }, roleTargets, dataIssues, actions,
 };
 // One record per line: small file, readable diffs.

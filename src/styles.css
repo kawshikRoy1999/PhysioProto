@@ -278,6 +278,22 @@ fluent-dropdown.pq-dropdown { width: 100%; min-width: 0; }
 fluent-dropdown.pq-dropdown > [slot="control"] { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 fluent-listbox.pq-listbox { max-height: 320px; overflow-y: auto; }
 .pq-optgroup { padding: 8px 8px 4px; font-size: var(--fontSizeBase200); line-height: var(--lineHeightBase200); font-weight: var(--fontWeightSemibold); color: var(--colorNeutralForeground3); }
+/* Search in long lists: the field stays on top while the options scroll under it. */
+.pq-off { display: none !important; }
+fluent-listbox.has-search { padding-top: 0; }
+fluent-listbox.has-search fluent-option { scroll-margin-top: 48px; }
+.pq-search { position: sticky; top: 0; z-index: 2; flex: none; display: flex; align-items: center; gap: 8px; margin: 0 -4px 2px; padding: 0 12px; height: 42px; background: #fff; border-bottom: 1px solid var(--color-line); color: var(--color-muted); }
+.pq-search:focus-within { border-bottom-color: var(--color-brand); }
+.pq-search input { flex: 1; min-width: 0; height: 100%; border: 0; background: none; font: inherit; font-size: 13px; color: var(--color-coal); outline: none !important; box-shadow: none !important; }
+.pq-search input::placeholder { color: var(--color-muted); }
+.pq-search button { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 4px; cursor: pointer; }
+.pq-search button:hover { background: var(--color-recess); color: var(--color-coal); }
+.pq-nomatch { display: none; padding: 10px 8px; font-size: 13px; color: var(--color-muted); overflow-wrap: anywhere; }
+.pq-nomatch.is-on { display: block; }
+@media (pointer: coarse) { .pq-search input { font-size: 16px; } } /* smaller text makes phones zoom in */
+/* Label first, hint under it; the option the keyboard is on gets the brand tint instead of a black box. */
+fluent-option:has(> [slot="description"]) { grid-template-areas: "indicator start content" "indicator start description"; }
+fluent-option[active] { border: 0; background: var(--color-brand-50); }
 fluent-option [slot="description"] { font-size: var(--fontSizeBase200); color: var(--colorNeutralForeground3); }
 fluent-text-input.w-full, fluent-textarea.w-full { width: 100%; max-width: none; --inline-size: 100%; display: block; }
 fluent-textarea { min-height: 76px; }
@@ -634,7 +650,6 @@ a.pq-msgbar:hover .pq-msgbar-action { text-decoration: underline; text-underline
   .fd-stage { display: block; }
   .fd-stage + .fd-stage { border-left: 1px solid var(--color-line); }
   .fd-stage-head { display: flex; align-items: baseline; justify-content: space-between; padding: 9px 14px 8px; border-bottom: 1px solid var(--color-line); font-size: 13px; font-weight: 600; color: var(--color-coal); }
-  .fd-stage[data-stage="new"] > .fd-stage-head { box-shadow: inset 0 3px 0 var(--color-brand); }
   .fd-stage-head b { font: 600 15px/1 var(--font-sans); font-variant-numeric: tabular-nums; }
 }
 .fd-lead { border-bottom: 1px solid var(--color-line); transition: background-color var(--dur-fast); }
@@ -655,6 +670,9 @@ a.pq-msgbar:hover .pq-msgbar-action { text-decoration: underline; text-underline
 
 .fd-day { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
 @media (min-width: 1500px) { .fd-day { grid-template-columns: minmax(0, 1fr) 320px; } }
+.fd-missed { display: grid; gap: 1px; padding-top: 1px; background: var(--color-line); }
+.fd-missed > li { background: #fff; }
+@media (min-width: 700px) and (max-width: 1499px) { .fd-missed:has(> li:nth-child(3)) { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .fd-step { display: grid; place-items: center; width: 32px; height: 36px; border-radius: 4px; color: var(--color-coal); cursor: pointer; }
 .fd-step:hover:not(:disabled) { background: var(--color-recess); }
 .fd-step:disabled { opacity: 0.35; }
@@ -668,20 +686,24 @@ a.pq-msgbar:hover .pq-msgbar-action { text-decoration: underline; text-underline
 .fd-grid td { height: 42px; padding: 3px; border-bottom: 1px solid var(--color-line); border-left: 1px solid var(--color-line); vertical-align: middle; }
 .fd-grid td.is-closed { background: repeating-linear-gradient(135deg, transparent 0 5px, rgb(35 31 32 / 0.07) 5px 6px); }
 .fd-grid td.is-clash { box-shadow: inset 0 0 0 2px var(--color-critical); }
-.fd-visit { display: flex; align-items: center; gap: 6px; width: 100%; min-height: 34px; padding: 3px 8px; border-left: 3px solid #a9a3a1; border-radius: 2px; background: var(--color-recess); text-align: left; font-size: 12.5px; color: var(--color-coal); cursor: pointer; }
+.fd-visit { display: flex; align-items: center; gap: 6px; width: 100%; min-height: 34px; padding: 3px 9px; border: 1px solid transparent; border-radius: 3px; background: var(--color-recess); text-align: left; font-size: 12.5px; color: var(--color-coal); cursor: pointer; }
 .fd-visit + .fd-visit { margin-top: 2px; }
 .fd-visit > span { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .fd-visit > small { flex: none; font-size: 11px; color: var(--color-muted); }
-.fd-visit:hover, .fd-visit.is-picked { background: #e6e3e2; }
+.fd-visit:hover { background: #e6e3e2; }
+/* Outline: still to come. Grey: took place. Red: the patient did not come. */
+.fd-visit[data-kind="booked"], .fd-visit[data-kind="first"] { border-color: #bdb7b5; background: #fff; }
+.fd-visit[data-kind="booked"]:hover, .fd-visit[data-kind="first"]:hover { border-color: var(--color-coal); background: #fff; }
+.fd-visit[data-kind="first"] > small { color: var(--color-brand-600); }
+.fd-visit.is-picked { outline: 2px solid var(--color-coal); outline-offset: -1px; }
+.fd-visit[data-kind="missed"] { background: var(--color-critical); color: #fff; }
+.fd-visit[data-kind="missed"]:hover { background: #8f1c13; }
+.fd-visit[data-kind="missed"] > small { color: #fff; }
+.fd-visit[data-kind="cancelled"] { background: transparent; }
+.fd-visit[data-kind="cancelled"] > span { text-decoration: line-through; color: var(--color-muted); }
 /* In the narrow columns of the grid the label sits under the name, so neither is cut off. */
 .fd-grid .fd-visit { flex-wrap: wrap; gap: 0; line-height: 1.25; }
 .fd-grid .fd-visit > span { flex: 1 0 100%; }
-.fd-visit[data-kind="first"] { border-color: var(--color-brand); background: var(--color-brand-50); }
-.fd-visit[data-kind="first"] > small { color: var(--color-brand-600); }
-.fd-visit[data-kind="missed"] { border-color: var(--color-critical); background: #fff; }
-.fd-visit[data-kind="missed"] > small { font-weight: 600; color: var(--color-critical); }
-.fd-visit[data-kind="cancelled"] { border-color: transparent; background: transparent; }
-.fd-visit[data-kind="cancelled"] > span { text-decoration: line-through; color: var(--color-muted); }
 .fd-open { display: grid; place-items: center; width: 100%; height: 34px; border-radius: 2px; color: #b5b0ae; cursor: pointer; }
 .fd-open:hover, .fd-open:focus-visible { background: var(--color-brand-50); color: var(--color-brand-600); }
 .fd-unused { padding-left: 8px; font-size: 12px; color: var(--color-muted); }
@@ -693,3 +715,18 @@ a.pq-msgbar:hover .pq-msgbar-action { text-decoration: underline; text-underline
 .fd-person .fd-visit.is-clash > small { font-weight: 600; color: var(--color-critical); }
 .fd-free { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; font-size: 12.5px; color: var(--color-muted); }
 .fd-free button { min-height: 32px; padding: 0 9px; border: 1px dashed #bdb7b5; border-radius: 4px; font-variant-numeric: tabular-nums; color: var(--color-ink); cursor: pointer; }
+.fd-quick { display: flex; flex-wrap: wrap; gap: 2px 14px; min-height: 36px; align-items: center; font-size: 13px; }
+.fd-quick button { padding: 4px 0; color: var(--color-ink); cursor: pointer; text-decoration: underline; text-decoration-color: var(--color-line-strong); text-underline-offset: 4px; }
+.fd-quick button:hover { text-decoration-color: currentColor; }
+.fd-quick button[aria-pressed="true"] { font-weight: 600; color: var(--color-coal); text-decoration: none; }
+/* One appointment: a record sheet, facts in lines, earlier and later visits beside them. */
+.fd-record { max-width: 1120px; }
+.fd-facts { border-block: 1px solid var(--color-line); }
+.fd-facts > div { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 12px; padding: 9px 20px; font-size: 13.5px; }
+.fd-facts > div + div { border-top: 1px solid var(--color-line); }
+.fd-facts dt { color: var(--color-muted); }
+.fd-facts dd { color: var(--color-coal); }
+.fd-others { border-top: 1px solid var(--color-line); padding-bottom: 12px; }
+@media (min-width: 1024px) { .fd-record { display: grid; grid-template-columns: minmax(0, 1fr) 300px; } .fd-others { border-top: 0; border-left: 1px solid var(--color-line); } .fd-facts:last-child { border-bottom: 0; } }
+/* Three columns fit a phone without scrolling sideways. */
+@media (max-width: 639px) { .fd-missed-table :is(th, td) { padding-inline: 8px !important; } }

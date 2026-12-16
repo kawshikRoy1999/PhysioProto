@@ -149,7 +149,7 @@ export interface RawExtension {
   discontinuations: { programmeId: string; reason: string | null }[];
   referralReviews: ReferralReview[]; recommendations: Recommendation[]; assessments: Assessment[];
   deviceMetrics: DeviceMetric[]; deviceTests: DeviceTest[]; upcoming: UpcomingVisit[]; partnerConsents: PartnerConsent[]; careNotes: CareNote[];
-  leadFollowUps: LeadFollowUp[]; newEnquiries: NewEnquiry[];
+  leadFollowUps: LeadFollowUp[]; newEnquiries: NewEnquiry[]; todayVisits: (UpcomingVisit & { attended: boolean })[];
   previewPersonas: { transition: string; rehab: string; sport: string };
   roleTargets: RoleTarget[]; dataIssues: DataIssue[]; actions: ManagementAction[];
 }

@@ -94,7 +94,7 @@ const SHORT = 8;
         } @else if (l.stage === 'new' || l.stage === 'contacted') {
           <div class="field mt-6 sm:max-w-[260px]">
             <label class="field-label" for="lb-next">{{ l.stage === 'new' ? 'After the call, follow up on' : 'Change the follow-up to' }}</label>
-            <pq-date-picker inputId="lb-next" [(value)]="next" [min]="ref" [max]="'2026-12-31'" [today]="ref" />
+            <pq-date-picker inputId="lb-next" [(value)]="next" [min]="ref" [today]="ref" />
           </div>
         }
 
