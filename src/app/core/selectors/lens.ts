@@ -144,7 +144,7 @@ export function answerQuestion(d: Dataset, s: Scope, id: LensQuestionId, actions
         question: q, canAnswer: true,
         summary: `Start with “${top[0].title}”. ${top[0].priority} priority${top[0].value ? `, ${formatLakh(top[0].value)} (${top[0].type === 'overdue' ? 'already billed' : 'at list price'})` : ''}.`,
         metrics: top.map(o => ({ label: o.title, value: o.value !== null ? formatLakh(o.value) : `${Math.round(o.hours ?? 0)} h` })),
-        observed: [...top.map(o => `${o.title}: ${o.evidence}.`), `${assigned} of these ${top.length} already ha${assigned === 1 ? 's' : 've'} an action.`],
+        observed: [...top.map(o => `${o.title}: ${o.evidence}.`), assigned ? `${assigned} of these ${top.length} already ha${assigned === 1 ? 's' : 've'} an action.` : 'None of these has an action yet.'],
         actions: top.map(o => to(o.nextStep, ['/opportunities'], { type: o.type, department: o.departmentId })),
         references: [to('All opportunities', ['/opportunities']), to('Action Centre', ['/actions'])],
         note: 'Order: priority first, then value. Collection, operational and growth values are different things, so they are not added together.',
