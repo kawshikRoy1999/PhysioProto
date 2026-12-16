@@ -263,6 +263,42 @@ enrolments.forEach((e, i) => {
   plan(e, 4 + (i % 6), HOURS[(i + 2) % 5]);
 });
 
+/* ---------- 12b. Lead board: stage of each lead that has not converted, and the enquiries of the demo morning ---------- */
+const LOST = ['Too far to travel', 'Chose another clinic', 'Price', 'Will call back next month', 'No answer after three calls'];
+const leadFollowUps = [];
+d.leads.forEach((l, i) => {
+  if (l.converted) return;
+  const e = enquiries[i], n = leadFollowUps.length, row = { leadId: l.id, stage: 'contacted', nextDate: null, reason: null, visitId: null };
+  leadFollowUps.push(row);
+  if (e.followUpDue && !e.followUpDone) { row.nextDate = addDays(l.date, 14 + (n % 5)); return; } // missed follow-up: the date has passed
+  const turn = nov(l.date) ? n % 3 : 2;
+  if (turn === 1) row.nextDate = addDays(REF, 1 + (n % 5));
+  else if (turn === 2) { row.stage = 'lost'; row.reason = LOST[n % LOST.length]; }
+  else {
+    const staffId = staffAt(l.departmentId, l.locationId);
+    for (let step = 1 + (n % 4); !row.visitId; step++) {
+      const date = addDays(REF, step);
+      if (upcoming.some(u => u.clientId === l.clientId && u.date === date)) continue;
+      const startHour = HOURS.find((_, h) => !upcoming.some(u => u.staffId === staffId && u.date === date && u.startHour === HOURS[(h + n) % 5]));
+      if (startHour === undefined) continue;
+      const hour = HOURS[(HOURS.indexOf(startHour) + n) % 5];
+      row.stage = 'assessment'; row.visitId = `UPC-${pad(upcoming.length + 1)}`;
+      upcoming.push({ id: row.visitId, clientId: l.clientId, date, startHour: hour, departmentId: l.departmentId, locationId: l.locationId, staffId, purpose: 'Assessment' });
+    }
+  }
+});
+/** Arrived on the demo date, after the last report. Invented people; the numbers start with 00000 so they can never be called. */
+const enq = (n, time, name, departmentId, locationId, source, note) => ({ id: `ENQ-${pad(n)}`, date: REF, time, name, phone: `00000 ${pad(10400 + n * 37, 5)}`, departmentId, locationId, source, note });
+const newEnquiries = [
+  enq(1, '8:40', 'Sanjana Kulkarni', 'PHY', 'L1', 'Main building phone', 'Lower back pain for three weeks. Prefers the first slot of the day.'),
+  enq(2, '8:55', 'Omkar Patil', 'PER', 'L2', 'Instagram messages', 'Runs half marathons. Asked what the aerobic capacity test includes.'),
+  enq(3, '9:05', 'Farah Shaikh', 'REH', 'L4', 'Charai phone', 'Knee surgery in October. Has the surgeon’s letter.'),
+  enq(4, '9:10', 'Vivaan Nair', 'SNC', 'L5', 'Nerul phone', 'Wants strength sessions twice a week alongside badminton.'),
+  enq(5, '9:20', 'Leela Thomas', 'BIO', 'L3', 'WhatsApp', 'Heel pain when running. Asked about gait analysis.'),
+  enq(6, '9:25', 'Rohan Gaikwad', 'PER', 'L6', 'Academy phone', 'Coach suggested a stability test before the state trials.'),
+  enq(7, '9:30', 'Ishita Rane', 'PHY', 'L1', 'Email', 'Neck stiffness from desk work. Asked for prices.'),
+];
+
 /* ---------- 13. Preview personas and practitioner-approved next steps ---------- */
 const careNotes = [
   { clientId: d.meta.heroClientId, staffId: 'S-PHY-L1', date: '2026-11-06', text: 'Rehabilitation programme finished. Your physiotherapist has approved a Performance Lab consultation as the next step.' },
@@ -328,7 +364,7 @@ const actions = [
 const out = {
   meta: { version: 2, builtFrom: 'mock-data.json', notice: 'Synthetic extension for the prototype. Every row links to the original demo records by ID. Targets, prices and thresholds are illustrative.' },
   rules, services, invoiceLines, costSplits, enrolments, visitBilling, roster, marketingSpend, teamMembers, enquiries, feedback, discontinuations,
-  referralReviews, recommendations, assessments, deviceMetrics, deviceTests, upcoming, partnerConsents, careNotes,
+  referralReviews, recommendations, assessments, deviceMetrics, deviceTests, upcoming, partnerConsents, careNotes, leadFollowUps, newEnquiries,
   previewPersonas: { transition: d.meta.heroClientId, rehab: rehab.clientId, sport: sport.clientId }, roleTargets, dataIssues, actions,
 };
 // One record per line: small file, readable diffs.

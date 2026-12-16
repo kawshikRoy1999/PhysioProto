@@ -80,7 +80,7 @@ export function buildDataset(base: RawDataset, x: RawExtension): Dataset {
     'assessments', 'programmes', 'actions', 'staff', 'clients'] as const)
     .forEach(k => check(k, d[k] as unknown as Array<Record<string, unknown>>));
 
-  (['enrolments', 'marketingSpend', 'feedback', 'recommendations', 'deviceTests', 'upcoming', 'careNotes', 'partnerConsents'] as const)
+  (['enrolments', 'marketingSpend', 'feedback', 'recommendations', 'deviceTests', 'upcoming', 'careNotes', 'partnerConsents', 'newEnquiries'] as const)
     .forEach(k => check(k, x[k] as unknown as Array<Record<string, unknown>>));
 
   // Links between the extension and the original records.

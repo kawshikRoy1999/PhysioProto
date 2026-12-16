@@ -5,6 +5,8 @@ import { Appointment, DepartmentId, Invoice } from '../../core/data/models';
 import * as A from '../../core/selectors/analytics';
 import { ActionStore } from '../../core/state/action-store.service';
 import { FilterService } from '../../core/state/filter.service';
+import { FrontDeskStore } from '../../core/state/front-desk.service';
+import { plannedVisits } from '../../core/selectors/front-desk';
 import { UiService } from '../../core/state/ui.service';
 import { formatDate, formatINR } from '../../core/utils/format';
 import { Column, HOW, SHARED, TabDef, toneFor } from '../../shared';
@@ -293,7 +295,9 @@ export class Client360Page {
     const refs = this.openRefs().map(r => { const v = DATA.reviewByReferral.get(r.id); return line(r.id, r.departmentId, v?.review ?? 'Awaiting practitioner review', v?.reviewerId ?? null); });
     return refs.length ? refs : DATA.x.recommendations.filter(r => r.clientId === this.id()).map(r => line(r.id, r.departmentId, r.review, r.reviewerId));
   });
-  readonly next = computed(() => DATA.x.upcoming.filter(v => v.clientId === this.id()).sort((a, b) => a.date.localeCompare(b.date)).slice(0, 2));
+  private desk = inject(FrontDeskStore);
+  /** Planned visits, with bookings and changes made on the appointment board. */
+  readonly next = computed(() => plannedVisits(DATA, this.desk.state()).filter(v => v.clientId === this.id() && v.status === 'Booked').sort((a, b) => a.date.localeCompare(b.date)).slice(0, 2));
   readonly hasDevice = computed(() => DATA.x.deviceTests.some(t => t.clientId === this.id()));
   readonly initials = computed(() => this.p()!.client.name.split(' ').map(x => x[0]).join('').slice(0, 2));
 

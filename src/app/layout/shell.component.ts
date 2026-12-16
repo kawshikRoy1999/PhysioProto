@@ -3,6 +3,7 @@ import { ActivatedRoute, ActivatedRouteSnapshot, NavigationEnd, Router, RouterLi
 import { filter } from 'rxjs';
 import { DATA } from '../core/data/dataset';
 import { ActionStore } from '../core/state/action-store.service';
+import { FrontDeskStore } from '../core/state/front-desk.service';
 import { DEFAULT_FILTERS, FilterService } from '../core/state/filter.service';
 import { ScreenData, UiService } from '../core/state/ui.service';
 import { formatDate } from '../core/utils/format';
@@ -175,6 +176,7 @@ export class ShellComponent {
   private router = inject(Router);
   private route = inject(ActivatedRoute);
   private store = inject(ActionStore);
+  private desk = inject(FrontDeskStore);
 
   readonly snapshot = formatDate(DATA.meta.referenceDate);
   readonly openActions = computed(() => this.store.counts().open + this.store.counts().inProgress);
@@ -203,6 +205,10 @@ export class ShellComponent {
       { label: 'Reports', icon: 'nav-reports', link: '/reports', match: ['/reports'], children: REPORTS.map(r => ({
         label: r.menuLabel, link: ['/reports', r.type], query: {}, active: () => this.filters.path() === '/reports/' + r.type,
       })) },
+    ] },
+    { label: 'Front desk', items: [
+      { label: 'Lead board', icon: 'nav-leads', link: '/leads', match: ['/leads'] },
+      { label: 'Appointments', icon: 'nav-appointments', link: '/appointments', match: ['/appointments'] },
     ] },
     { label: 'Act', items: [
       { label: 'Opportunities', icon: 'nav-opportunities', link: '/opportunities', match: ['/opportunities'] },
@@ -278,12 +284,13 @@ export class ShellComponent {
   async resetDemo() {
     const ok = await this.ui.ask({
       title: 'Reset demo?',
-      message: 'This removes all locally created actions and status changes, restores the sample actions, clears filters and returns to the dashboard.',
+      message: 'This removes the actions, enquiries and bookings made in this browser, restores the sample records, clears filters and returns to the dashboard.',
       confirmLabel: 'Reset demo', danger: true,
     });
     if (!ok) return;
     this.ui.closeActionDialog();
     this.store.reset();
+    this.desk.reset();
     this.router.navigate(['/dashboard'], { queryParams: { ...DEFAULT_FILTERS } });
   }
 

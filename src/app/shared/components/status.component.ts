@@ -23,7 +23,7 @@ const STATUS_KIND: Record<string, StatusKind> = {
   // Referrals and leads
   'Converted': 'positive', 'Not converted': 'neutral', 'All referrals converted': 'positive', 'No referrals': 'neutral',
   // Programmes and appointments
-  'Discontinued': 'negative', 'Attended': 'positive', 'Cancelled': 'attention', 'No-show': 'negative', 'Scheduled': 'progress',
+  'Discontinued': 'negative', 'Attended': 'positive', 'Cancelled': 'attention', 'No-show': 'negative', 'Scheduled': 'progress', 'Booked': 'progress',
   // Invoices
   'Paid': 'positive', 'Part-paid': 'attention', 'Unpaid': 'negative', 'Balance': 'attention', 'Past due': 'negative', 'Not due yet': 'neutral',
   // Scorecards, reassessments and reviews

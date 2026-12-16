@@ -125,6 +125,10 @@ export interface Recommendation extends Scoped { id: string; clientId: string; o
 export interface DeviceMetric { source: string; metric: string; unit: string; typicalVariation: number; }
 export interface DeviceTest extends Scoped { id: string; clientId: string; assessmentId: string | null; date: string; source: string; metric: string; unit: string; value: number; }
 export interface UpcomingVisit extends Scoped { id: string; clientId: string; date: string; startHour: number; staffId: string; purpose: string; }
+/** Where a lead that has not converted stands. Converted leads are "Package sold" by definition. */
+export interface LeadFollowUp { leadId: string; stage: 'contacted' | 'assessment' | 'lost'; nextDate: string | null; reason: string | null; visitId: string | null; }
+/** An enquiry of the demo morning, not in the reports yet. */
+export interface NewEnquiry extends Scoped { id: string; date: string; time: string; name: string; phone: string; source: string; note: string; }
 export interface PartnerConsent { clientId: string; partnerLocationId: string; consent: boolean; date: string; }
 export interface CareNote { clientId: string; staffId: string; date: string; text: string; }
 export interface RoleTarget { role: 'Physiotherapist' | 'Performance coach' | 'Reception' | 'Manager'; key: string; label: string; target: number; unit: 'pct' | 'score' | 'count' | 'minutes'; better: 'higher' | 'lower'; }
@@ -145,6 +149,7 @@ export interface RawExtension {
   discontinuations: { programmeId: string; reason: string | null }[];
   referralReviews: ReferralReview[]; recommendations: Recommendation[]; assessments: Assessment[];
   deviceMetrics: DeviceMetric[]; deviceTests: DeviceTest[]; upcoming: UpcomingVisit[]; partnerConsents: PartnerConsent[]; careNotes: CareNote[];
+  leadFollowUps: LeadFollowUp[]; newEnquiries: NewEnquiry[];
   previewPersonas: { transition: string; rehab: string; sport: string };
   roleTargets: RoleTarget[]; dataIssues: DataIssue[]; actions: ManagementAction[];
 }

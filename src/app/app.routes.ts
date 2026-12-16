@@ -18,6 +18,11 @@ export const routes: Routes = [
         loadComponent: () => import('./features/opportunities/opportunities.page').then(m => m.OpportunitiesPage) },
       { path: 'planning', title: 'Growth Planning · PhysioQinesis', data: d({ title: 'Growth Planning', screen: 'S12' }),
         loadComponent: () => import('./features/planning/planning.page').then(m => m.PlanningPage) },
+      { path: 'leads', title: 'Lead board · PhysioQinesis', data: d({ title: 'Lead board', screen: 'S14' }),
+        loadComponent: () => import('./features/front-desk/lead-board.page').then(m => m.LeadBoardPage) },
+      { path: 'appointments', title: 'Appointment board · PhysioQinesis',
+        data: d({ title: 'Appointment board', screen: 'S15', filters: 'no-period', filterNote: 'The board shows one day at a time, so the period does not apply. Location and department still filter it.' }),
+        loadComponent: () => import('./features/front-desk/appointment-board.page').then(m => m.AppointmentBoardPage) },
       { path: 'experiences', redirectTo: 'later-phases' }, // earlier address
       { path: 'later-phases', title: 'Later phases · PhysioQinesis',
         data: d({ title: 'Later phases', screen: 'S13', filters: 'none', filterNote: 'A proposal for later. Filters do not apply to this screen.' }),

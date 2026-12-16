@@ -59,6 +59,13 @@ export function formatDate(iso: string | null | undefined): string {
   return `${d} ${MONTHS[m - 1]} ${y}${rest}`;
 }
 
+const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+/** ISO date → “Tue, 1 Dec”. */
+export function formatDay(iso: string): string {
+  const d = new Date(iso + 'T00:00:00Z');
+  return `${WEEKDAYS[d.getUTCDay()]}, ${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}`;
+}
+
 /** Days between two ISO dates (b − a). */
 export function daysBetween(a: string, b: string): number {
   const pa = a.slice(0, 10).split('-').map(Number);

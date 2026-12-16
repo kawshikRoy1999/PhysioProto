@@ -15,6 +15,8 @@ import * as LAB from '../src/app/core/selectors/performance-lab';
 import { partnerSummary } from '../src/app/core/selectors/partner';
 import { reconciliation } from '../src/app/core/selectors/trust';
 import { answerQuestion, LensQuestionId, matchQuestion, unanswered } from '../src/app/core/selectors/lens';
+import * as F from '../src/app/core/selectors/front-desk';
+import { FrontDeskStore } from '../src/app/core/state/front-desk.service';
 import { ActionStore } from '../src/app/core/state/action-store.service';
 
 let pass = 0, fail = 0;
@@ -172,6 +174,49 @@ ok('no patient is named', !/PQ-\d|Demo Patient/.test(JSON.stringify(partner)));
 
 console.log('\nRevenue detail');
 for (const dim of ['service', 'staff'] as const) eq(`by ${dim} adds up to billed revenue`, R.revenueMix(DATA, nov, dim).reduce((a, x) => a + x.revenue, 0), A.finance(DATA, nov).revenue);
+
+console.log('\nLead board');
+const E0 = F.emptyState(), both = S('2026-10..2026-11'), leads = F.leadRows(DATA, nov, E0), stages = F.leadsByStage(leads);
+eq('November leads in the reports match the lead report', leads.filter(l => l.inReports).length, A.leadSummary(DATA, nov).total);
+eq('package sold is the converted leads', stages.sold.length, A.leadSummary(DATA, nov).converted);
+eq('people by stage', F.LEAD_STAGES.map(s => stages[s.id].length), [7, 18, 9, 72, 9]);
+ok('every booked assessment has a planned visit', stages.assessment.every(l => l.visit?.status === 'Booked'));
+ok('late follow-ups come first', stages.contacted.slice(0, 9).every(l => l.late) && !stages.contacted[9].late);
+eq('enquiries of 30 Nov are not in October', F.leadRows(DATA, S('2026-10'), E0).filter(l => !l.inReports).length, 0);
+const desk = new FrontDeskStore();
+const find = (id: string) => F.leadRows(DATA, both, desk.state()).find(l => l.id === id)!;
+eq('an empty enquiry is refused', Object.keys(desk.checkEnquiry({ name: ' ', phone: '123', departmentId: 'PHY', locationId: 'L1', source: '', nextDate: null, note: '' })), ['name', 'phone', 'source']);
+const fresh = desk.addEnquiry({ name: 'Test Person', phone: '00000 99999', departmentId: 'PHY', locationId: 'L1', source: 'Email', nextDate: null, note: '' });
+eq('a new enquiry gets the next number and the first stage', [fresh.id, find(fresh.id).stage], ['ENQ-0008', 'new']);
+ok('the same mobile is not added twice', !!desk.checkEnquiry({ name: 'Again', phone: '0000099999', departmentId: 'PHY', locationId: 'L1', source: 'Email', nextDate: null, note: '' }).phone);
+
+console.log('\nAppointment board');
+const board = (date: string, by: F.BoardBy = 'staff', s = nov) => F.dayBoard(DATA, s, desk.state(), date, by);
+for (const day of ['2026-11-27', '2026-11-29', '2026-10-07']) for (const by of ['staff', 'room'] as const) {
+  const b = board(day, by), real = DATA.appointments.filter(a => a.date === day);
+  eq(`${day} by ${by}: every recorded visit is shown once`, [b.attended, b.noShow, b.cancelled], ['Attended', 'No-show', 'Cancelled'].map(x => real.filter(a => a.status === x).length));
+}
+ok('30 Nov has no clinic hours', board('2026-11-30').closed);
+eq('4 Dec shows the hour booked twice', board('2026-12-04').clashes, 1);
+const free0 = board('2026-12-01').free, input = { name: 'Test Person', clientId: null, leadId: fresh.id, departmentId: 'PHY' as const, staffId: 'S-PHY-L1', roomId: 'ROOM-PHY-L1', date: '2026-12-01', startHour: 11, purpose: 'Assessment' };
+ok('a taken hour is refused', !!F.checkBooking(DATA, desk.state(), { ...input, startHour: 9 }).startHour);
+ok('a past date is refused', !!F.checkBooking(DATA, desk.state(), { ...input, date: '2026-11-27' }).date);
+ok('a room at another site is refused', !!F.checkBooking(DATA, desk.state(), { ...input, roomId: 'ROOM-PHY-L4' }).roomId);
+const visit = desk.book(input, find(fresh.id));
+eq('booking moves the lead and fills one hour', [find(fresh.id).stage, find(fresh.id).visit?.id, free0 - board('2026-12-01').free], ['assessment', visit.id, 1]);
+ok('the same hour cannot be booked again', !!F.checkBooking(DATA, desk.state(), { ...input, leadId: null }).startHour);
+const moved = desk.book({ ...input, date: '2026-12-02', startHour: 13 }, null, visit);
+eq('moving keeps the visit and frees the old hour', [moved.id, moved.date, moved.startHour, board('2026-12-01').free], [visit.id, '2026-12-02', 13, free0]);
+desk.cancelVisit(moved, find(fresh.id));
+eq('cancelling sends the lead back to contacted', [find(fresh.id).stage, find(fresh.id).nextDate], ['contacted', '2026-11-30']);
+const sold = stages.sold[0];
+desk.setLead(sold, { stage: 'lost' });
+eq('a lead converted in the records cannot be changed', find(sold.id).stage, 'sold');
+const missed = F.recentNoShows(DATA, nov, desk.state());
+eq('no-shows of the last seven days', [missed.length, missed.filter(m => m.next?.came).length, missed.filter(m => m.next && !m.next.came).length], [15, 12, 3]);
+eq('reports do not change', A.leadSummary(DATA, nov).total, leads.filter(l => l.inReports).length);
+desk.reset();
+eq('reset removes everything', desk.state(), F.emptyState());
 
 console.log(`\n${pass} passed, ${fail} failed`);
 if (fail) process.exit(1);

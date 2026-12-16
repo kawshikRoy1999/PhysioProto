@@ -13,6 +13,8 @@ Every route opens directly and after a refresh. Add `?period=2026-11|2026-10|202
 | S06 | Investigate | Staff & Resources, goals by role, busy and free hours | `#/utilisation` | `tab=staff\|rooms\|equipment\|goals\|hours`, `staffId`, `role`, `kind`, `day`, `hour` |
 | S07 | Investigate | Eight reports | `#/reports/:type` | `revenue`, `mix`, `profitability`, `outstanding`, `referrals`, `staff`, `appointments`, `assessments` |
 | S11 | Act | Revenue and opportunity intelligence | `#/opportunities` | `type`, `category`, `priority`, `view=issues\|records` |
+| S14 | Front desk | Lead board: enquiries by stage, new enquiry form | `#/leads` | `leadId`, `source`, `stage` (phones), `more` |
+| S15 | Front desk | Appointment board: one day by therapist or room, booking form, no-shows | `#/appointments` | `date`, `by=room`, `visitId` |
 | S09 | Act | Action Centre | `#/actions` | `view=attention\|overdue\|done\|cancelled\|all`, `by=department\|employee`, `actionId` |
 | S12 | Plan | Growth Planning | `#/planning` | `plan=capacity`, `conv`, `value`, `slots`, `weeks`, `cost` |
 | S08 | Connect | Connected Systems | `#/integrations` | `tab=options\|quality\|checks`, `source`, `issue` |
