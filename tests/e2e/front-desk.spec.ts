@@ -18,7 +18,7 @@ test('lead board: add an enquiry, book the assessment, see it on the day board',
   await expect(page.getByTestId('lead-headline')).toHaveText('8 people are waiting for a first reply');
 
   await page.getByRole('button', { name: 'Book an assessment for Test Person' }).click();
-  await expect(page.getByTestId('booking-times').getByRole('button', { name: /9:00/ })).toBeDisabled(); // it is 9:30
+  await expect(page.getByTestId('booking-times').getByRole('button', { name: /^9:00/ })).toBeDisabled(); // it is 9:30
   await page.getByTestId('booking-times').getByRole('button', { name: '10:00' }).click();
   await btn(page, 'Book').click();
   await expect(page.getByTestId('booking-done')).toContainText('Mon, 30 Nov, 10:00');

@@ -1,10 +1,12 @@
 import { Dataset } from '../data/dataset';
 import { Appointment, AppointmentStatus, DepartmentId } from '../data/models';
+import { HOURS as RECORDED_HOURS } from './people';
 import { Scope } from './scope';
 
 /** Front desk: the lead board and the appointment board. Pure functions over the demo records and what was changed in this browser. */
 
-export const HOURS = [9, 10, 11, 12, 13];
+/** Bookings start from 8:00 to 19:00, so the last visit ends at 20:00. The clinic still has to confirm its hours. */
+export const HOURS = [8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19];
 /** The demo date. It is about 9:30 in the morning, so the 9:00 hour can no longer be booked. */
 export const TODAY = '2026-11-30';
 const NOW_HOUR = 9;
@@ -134,12 +136,12 @@ export interface BoardCell { hour: number; open: boolean; visits: Visit[]; clash
 export interface BoardRow { id: string; name: string; departmentId: DepartmentId; locationId: string; cells: BoardCell[]; booked: number; free: number; }
 export interface DayBoard { date: string; past: boolean; closed: boolean; sites: { id: string; name: string; rows: BoardRow[] }[]; booked: number; free: number; attended: number; noShow: number; cancelled: number; clashes: number; }
 
-/** Hours a person or room is open on a date. Past days follow the recorded rota; from today on every demo hour is open. */
+/** Hours a person or room is open on a date. Past days follow the recorded rota, which covers 9:00 to 14:00 only; from today on every demo hour is open. */
 function openHours(d: Dataset, date: string, staffId: string, by: BoardBy): number[] {
   if (date >= TODAY) return date === TODAY ? HOURS.filter(h => h > NOW_HOUR) : HOURS;
   const r = d.x.roster.find(x => x.staffId === staffId && x.month === date.slice(0, 7));
   const mask = r ? (by === 'room' ? r.roomHours : r.staffHours).split(' ')[+date.slice(8) - 1] ?? '' : '';
-  return HOURS.filter((_, i) => mask[i] === '1');
+  return RECORDED_HOURS.filter((_, i) => mask[i] === '1');
 }
 
 const visitsOn = (d: Dataset, st: FrontDeskState, date: string): Visit[] =>

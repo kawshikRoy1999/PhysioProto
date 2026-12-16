@@ -9,6 +9,7 @@
 | Share, on Today's Priorities | WhatsApp and Email previews, Copy text | Copy works. The previews only show the text; nothing is sent |
 | Action Centre | Assign, progress, history | Saved in this browser only. Nobody is notified; other devices do not see it |
 | Busy and free hours | Used and free hours per day and hour | The hourly roster is an assumption. The HRMS sample holds monthly hours only. The demo day runs from 9:00 to 14:00 because the sample appointments do. These are not the clinic's opening hours |
+| Appointment hours | Bookings from 8:00 to 20:00 | Our assumption, the clinic has to confirm it. Every therapist is open all day. Past days show the sample visits, 9:00 to 14:00 only. Reports do not use these hours |
 | Lead board and appointments | New enquiries, bookings, moves, cancellations, attended or missed | Saved in this browser only. GritUp and the reports do not change, and nobody is notified |
 | Goals by role, payment terms, list prices, shared costs | Targets and rules | Illustrative, to be agreed |
 | Device results | VALD, VO2 Master, OVR values | Invented values in realistic units. Not real device output |

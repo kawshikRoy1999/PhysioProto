@@ -18,7 +18,7 @@ const shift = (iso: string, n: number) => new Date(Date.parse(iso + 'T00:00:00Z'
   imports: [RouterLink, BookingFormComponent, ...SHARED],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <pq-page-header title="Appointment board" subtitle="One day at a time, by therapist or by room. Past days are the GritUp sample; bookings made here are saved in this browser only."
+    <pq-page-header title="Appointment board" subtitle="One day at a time, by therapist or by room. Past days are the GritUp sample, which has visits from 9:00 to 14:00 only; bookings made here are saved in this browser only."
       [crumbs]="[{ label: 'Business Overview', link: ['/dashboard'], query: f.params() }, { label: 'Appointments' }]">
       <fluent-button type="button" appearance="primary" (click)="store.draft.set({ date: bookable() })"><pq-icon slot="start" name="plus" [size]="16" /> New booking</fluent-button>
     </pq-page-header>
@@ -44,12 +44,13 @@ const shift = (iso: string, n: number) => new Date(Date.parse(iso + 'T00:00:00Z'
         @if (board().closed) {
           <div class="border-t border-line p-5"><pq-empty icon="calendar" title="No appointments stored for this day" [message]="date() < firstDay ? 'The sample records start on 1 October 2026. In the live product, older days come from GritUp.' : 'Nobody was on the rota.'"><fluent-button type="button" appearance="secondary" class="mt-3" (click)="pick(date() < firstDay ? firstDay : today)">{{ date() < firstDay ? 'Go to 1 October 2026' : 'Go to today' }}</fluent-button></pq-empty></div>
         } @else {
+          <div class="fd-scroll" tabindex="0" role="region" aria-label="Day board, 8:00 to 20:00">
           <table class="fd-grid" data-testid="day-grid">
             <caption class="sr-only">Appointments on {{ day(date()) }} by {{ by() === 'staff' ? 'therapist' : 'room' }}</caption>
             <thead><tr><th scope="col"><span class="sr-only">{{ by() === 'staff' ? 'Therapist' : 'Room' }}</span></th>@for (h of hours; track h) { <th scope="col">{{ h }}:00</th> }</tr></thead>
             @for (s of board().sites; track s.id) {
               <tbody>
-                <tr class="fd-site"><th scope="colgroup" [attr.colspan]="hours.length + 1">{{ s.name }}<span>{{ siteNote(s.rows) }}</span></th></tr>
+                <tr class="fd-site"><th scope="colgroup" [attr.colspan]="hours.length + 1"><div>{{ s.name }}<span>{{ siteNote(s.rows) }}</span></div></th></tr>
                 @for (r of s.rows; track r.id) {
                   <tr [attr.data-row]="r.id">
                     <th scope="row"><span class="block">{{ r.name }}</span>@if (by() === 'staff') { <span class="block truncate text-[11.5px] font-normal text-muted">{{ dn(r.departmentId) }}</span> }</th>
@@ -70,8 +71,9 @@ const shift = (iso: string, n: number) => new Date(Date.parse(iso + 'T00:00:00Z'
               </tbody>
             }
           </table>
+          </div>
 
-          <!-- Phones: the same day as a list, because five hour columns do not fit. -->
+          <!-- Phones: the same day as a list, because the hour columns do not fit. -->
           <div class="fd-list" data-testid="day-list">
             @for (s of board().sites; track s.id) {
               <h3>{{ s.name }}<span>{{ siteNote(s.rows) }}</span></h3>
@@ -82,7 +84,7 @@ const shift = (iso: string, n: number) => new Date(Date.parse(iso + 'T00:00:00Z'
                     <button type="button" class="fd-visit" [class.is-clash]="c.clash" [attr.data-kind]="kind(v)" (click)="open(v)"><b class="tnum">{{ c.hour }}:00</b><span>{{ v.name }}</span>@if (c.clash) { <small>Booked twice</small> } @else if (tag(v)) { <small>{{ tag(v) }}</small> }</button>
                   } }
                   @if (!board().past && r.free) {
-                    <p class="fd-free"><span>Open</span>@for (c of r.cells; track c.hour) { @if (c.open && !c.visits.length) { <button type="button" [attr.aria-label]="'Book ' + r.name + ' at ' + c.hour + ':00'" (click)="book(r, c.hour)">{{ c.hour }}:00</button> } }</p>
+                    <button type="button" class="pq-more -ml-2 mt-1" [attr.aria-label]="'Book ' + r.name + ', ' + r.free + ' hours open'" (click)="book(r)">Book, {{ r.free }} {{ r.free === 1 ? 'hour' : 'hours' }} open</button>
                   }
                 </div>
               }
@@ -149,7 +151,7 @@ export class AppointmentBoardPage {
   }
   pick(date: string) { if (date) this.f.setLocal({ date, visitId: null }); }
   go(n: number) { this.pick(shift(this.date(), n)); }
-  book(r: BoardRow, startHour: number) {
+  book(r: BoardRow, startHour?: number) {
     const staffId = this.by() === 'staff' ? r.id : r.id.replace(/^ROOM-/, 'S-');
     this.store.draft.set({ departmentId: r.departmentId, staffId, date: this.date(), startHour });
   }

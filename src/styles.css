@@ -662,27 +662,32 @@ a.pq-msgbar:hover .pq-msgbar-action { text-decoration: underline; text-underline
 .fd-book:hover { text-decoration: underline; text-underline-offset: 2px; }
 .fd-reasons, .fd-times { display: flex; flex-wrap: wrap; gap: 6px; }
 .fd-reasons button, .fd-times button { min-height: 36px; padding: 4px 12px; border: 1px solid var(--color-line-strong); border-radius: 4px; background: #fff; font-size: 13px; color: var(--color-ink); cursor: pointer; }
-.fd-times button { min-width: 78px; font-variant-numeric: tabular-nums; }
+.fd-times { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); }
+.fd-times button { padding-inline: 4px; font-variant-numeric: tabular-nums; }
 .fd-reasons button:hover, .fd-times button:hover:not(:disabled) { border-color: var(--color-brand); }
 .fd-reasons button[aria-pressed="true"], .fd-times button[aria-pressed="true"] { border-color: var(--color-brand-600); background: var(--color-brand-600); color: #fff; font-weight: 600; }
 .fd-times button:disabled { background: var(--color-recess); color: var(--color-muted); cursor: not-allowed; }
 .fd-times button span { display: block; font-size: 11px; line-height: 12px; }
 
 .fd-day { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
-@media (min-width: 1500px) { .fd-day { grid-template-columns: minmax(0, 1fr) 320px; } }
+@media (min-width: 1860px) { .fd-day { grid-template-columns: minmax(0, 1fr) 320px; } }
 .fd-missed { display: grid; gap: 1px; padding-top: 1px; background: var(--color-line); }
 .fd-missed > li { background: #fff; }
-@media (min-width: 700px) and (max-width: 1499px) { .fd-missed:has(> li:nth-child(3)) { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 700px) and (max-width: 1859px) { .fd-missed:has(> li:nth-child(3)) { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .fd-step { display: grid; place-items: center; width: 32px; height: 36px; border-radius: 4px; color: var(--color-coal); cursor: pointer; }
 .fd-step:hover:not(:disabled) { background: var(--color-recess); }
 .fd-step:disabled { opacity: 0.35; }
-.fd-grid { display: none; width: 100%; table-layout: fixed; border-collapse: collapse; }
-@media (min-width: 900px) { .fd-grid { display: table; } .fd-list { display: none; } }
+/* Twelve hours: when they do not fit, the hours scroll and the names stay in view. */
+.fd-scroll { display: none; overflow-x: auto; }
+.fd-grid { width: 100%; min-width: 1230px; table-layout: fixed; border-collapse: separate; border-spacing: 0; }
+.fd-grid tr:not(.fd-site) > th:first-child { position: sticky; left: 0; z-index: 1; background: #fff; box-shadow: 1px 0 0 var(--color-line); }
+.fd-site th > div { position: sticky; left: 20px; width: max-content; }
+@media (min-width: 900px) { .fd-scroll { display: block; } .fd-list { display: none; } }
 .fd-grid thead th { padding: 6px 10px; border-top: 1px solid var(--color-line); border-left: 1px solid var(--color-line); text-align: left; font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--color-muted); }
-.fd-grid thead th:first-child { width: 200px; border-left: 0; }
+.fd-grid thead th:first-child { width: 186px; border-left: 0; }
 .fd-site th { padding: 7px 10px 6px 20px; background: var(--color-canvas); border-block: 1px solid var(--color-line); text-align: left; font-size: 12.5px; font-weight: 600; color: var(--color-coal); }
 .fd-site th span, .fd-list h3 span { margin-left: 8px; font-weight: 400; color: var(--color-muted); }
-.fd-grid tbody tr:not(.fd-site) > th { padding: 4px 10px 4px 20px; border-bottom: 1px solid var(--color-line); text-align: left; font-size: 13px; font-weight: 500; line-height: 1.35; color: var(--color-coal); }
+.fd-grid tbody tr:not(.fd-site) > th { padding: 4px 4px 4px 20px; border-bottom: 1px solid var(--color-line); text-align: left; font-size: 13px; font-weight: 500; line-height: 1.35; color: var(--color-coal); }
 .fd-grid td { height: 42px; padding: 3px; border-bottom: 1px solid var(--color-line); border-left: 1px solid var(--color-line); vertical-align: middle; }
 .fd-grid td.is-closed { background: repeating-linear-gradient(135deg, transparent 0 5px, rgb(35 31 32 / 0.07) 5px 6px); }
 .fd-grid td.is-clash { box-shadow: inset 0 0 0 2px var(--color-critical); }
@@ -702,8 +707,8 @@ a.pq-msgbar:hover .pq-msgbar-action { text-decoration: underline; text-underline
 .fd-visit[data-kind="cancelled"] { background: transparent; }
 .fd-visit[data-kind="cancelled"] > span { text-decoration: line-through; color: var(--color-muted); }
 /* In the narrow columns of the grid the label sits under the name, so neither is cut off. */
-.fd-grid .fd-visit { flex-wrap: wrap; gap: 0; line-height: 1.25; }
-.fd-grid .fd-visit > span { flex: 1 0 100%; }
+.fd-grid .fd-visit { flex-wrap: wrap; gap: 0; padding-inline: 4px; font-size: 12px; line-height: 1.25; }
+.fd-grid .fd-visit > span { flex: 1 0 100%; white-space: normal; overflow-wrap: anywhere; }
 .fd-open { display: grid; place-items: center; width: 100%; height: 34px; border-radius: 2px; color: #b5b0ae; cursor: pointer; }
 .fd-open:hover, .fd-open:focus-visible { background: var(--color-brand-50); color: var(--color-brand-600); }
 .fd-unused { padding-left: 8px; font-size: 12px; color: var(--color-muted); }
@@ -713,8 +718,6 @@ a.pq-msgbar:hover .pq-msgbar-action { text-decoration: underline; text-underline
 .fd-person .fd-visit { margin-top: 6px; min-height: 40px; font-size: 13px; }
 .fd-person .fd-visit.is-clash { box-shadow: inset 0 0 0 2px var(--color-critical); }
 .fd-person .fd-visit.is-clash > small { font-weight: 600; color: var(--color-critical); }
-.fd-free { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; font-size: 12.5px; color: var(--color-muted); }
-.fd-free button { min-height: 32px; padding: 0 9px; border: 1px dashed #bdb7b5; border-radius: 4px; font-variant-numeric: tabular-nums; color: var(--color-ink); cursor: pointer; }
 .fd-quick { display: flex; flex-wrap: wrap; gap: 2px 14px; min-height: 36px; align-items: center; font-size: 13px; }
 .fd-quick button { padding: 4px 0; color: var(--color-ink); cursor: pointer; text-decoration: underline; text-decoration-color: var(--color-line-strong); text-underline-offset: 4px; }
 .fd-quick button:hover { text-decoration-color: currentColor; }

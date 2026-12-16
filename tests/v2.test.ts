@@ -198,9 +198,11 @@ for (const day of ['2026-11-27', '2026-11-29', '2026-10-07']) for (const by of [
 }
 const today = board(F.TODAY);
 eq('today: every visit of the diary is shown', today.booked, DATA.x.todayVisits.length);
-ok('today: the 9:00 hour can no longer be booked', !!F.hourTaken(DATA, desk.state(), { staffId: '', roomId: '', clientId: null }, F.TODAY, 9) && today.sites.every(x => x.rows.every(y => !y.cells[0].open)));
+ok('today: the 9:00 hour can no longer be booked', !!F.hourTaken(DATA, desk.state(), { staffId: '', roomId: '', clientId: null }, F.TODAY, 9) && today.sites.every(x => x.rows.every(y => y.cells.every(c => !c.open || c.hour > 9))));
 ok('a day before the records is empty, not an error', board('2019-03-05').closed && board('2026-09-30').closed);
-eq('a day years ahead is open for booking', board('2028-02-29').free, DATA.staff.length * 5);
+eq('a day years ahead is open for booking', board('2028-02-29').free, DATA.staff.length * 12);
+ok('bookings start from 8:00 to 19:00', F.HOURS[0] === 8 && F.HOURS.at(-1) === 19 && F.plannedVisits(DATA, desk.state()).every(v => F.HOURS.includes(v.startHour)) && new Set(F.plannedVisits(DATA, desk.state()).map(v => v.startHour)).size === 12);
+eq('past days keep the recorded hours', [...new Set(board('2026-11-27').sites.flatMap(x => x.rows.flatMap(y => y.cells.filter(c => c.visits.length).map(c => c.hour))))].sort((a, b) => a - b), [9, 10, 11, 12]);
 eq('dates are checked', ['2028-02-29', '2027-02-29', '2026-13-01', '', 'x'].map(F.isDate), [true, false, false, false, false]);
 eq('4 Dec shows the hour booked twice', board('2026-12-04').clashes, 1);
 const free0 = board('2026-12-01').free, want = { name: 'Test Person', clientId: null, leadId: fresh.id, departmentId: 'PHY' as const, staffId: 'S-PHY-L1', roomId: 'ROOM-PHY-L1', date: '2026-12-01', startHour: 11, purpose: 'Assessment' };

@@ -296,6 +296,13 @@ d.staff.forEach((s, i) => {
     if (clientId) todayVisits.push({ id: `TDY-${pad(todayVisits.length + 1)}`, clientId, date: REF, startHour, departmentId: s.departmentId, locationId: s.locationId, staffId: s.id, purpose: 'Programme session', attended: startHour === 9 && i % 3 !== 2 });
   });
 });
+/**
+ * The records use five start hours, but bookings run from 8:00 to 20:00, so planned visits are spread over the day.
+ * Each set gives five different hours: visits of one therapist on one day stay apart, and the one intended double booking stays.
+ */
+const SPREAD = [[8, 10, 12, 15, 17], [9, 11, 14, 16, 18], [10, 13, 15, 17, 19]];
+for (const u of upcoming) u.startHour = SPREAD[(+u.date.slice(8) + d.staff.findIndex(s => s.id === u.staffId)) % 3][HOURS.indexOf(u.startHour)];
+todayVisits.forEach((v, i) => { v.startHour = v.attended ? 8 + (i % 2) : v.startHour === 9 ? 9 : SPREAD[2][HOURS.indexOf(v.startHour)]; });
 /** Arrived on the demo date, after the last report. Invented people; the numbers start with 00000 so they can never be called. */
 const enq = (n, time, name, departmentId, locationId, source, note) => ({ id: `ENQ-${pad(n)}`, date: REF, time, name, phone: `00000 ${pad(10400 + n * 37, 5)}`, departmentId, locationId, source, note });
 const newEnquiries = [

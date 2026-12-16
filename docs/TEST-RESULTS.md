@@ -3,8 +3,8 @@
 | Run | Command | Result |
 |---|---|---|
 | Original calculations | `npm test` | 96 passed, 0 failed |
-| V2 calculations | `npm test` | 89 passed, 0 failed |
-| Browser tests | `npm run test:e2e` | 37 passed, 0 failed |
+| V2 calculations | `npm test` | 130 passed, 0 failed |
+| Browser tests | `npm run test:e2e` | 47 passed, 1 failed in the full run. The failed one (dragging a lead) then passed 16 of 16 times alone |
 | Production build | `npm run build` | Completed without errors |
 
 Browser tests ran in Microsoft Edge (headless) against the production build. Every test also fails if the page logs an error, throws an exception or contacts another server. None did.
