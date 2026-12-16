@@ -131,7 +131,7 @@ ok(`${answers.length} answers: no invalid values`, answers.every(a => !/NaN|unde
 ok('an answer always has evidence links; otherwise it says it cannot answer', answers.every(a => (a.canAnswer ? a.summary.length > 10 : a.metrics.length === 0 && a.summary.length > 10)));
 ok('the lens follows the filters', answerQuestion(DATA, nov, 'attention', []).summary.includes('Performance Lab') && !answerQuestion(DATA, per, 'attention', []).canAnswer);
 ok('it does not claim a cause', !answers.some(a => /\b(because of|caused by|due to|led to)\b/i.test(JSON.stringify(a))));
-eq('typed questions', ['Why is Performance Lab below target?', 'where do we have spare capacity', 'what if we convert more referrals', 'who owes us money, unpaid bills?', 'forecast next month', 'diagnose this injury', 'hi'].map(matchQuestion), ['why', 'capacity', 'whatif', 'collections', null, null, null]);
+eq('typed questions', ['Why is Performance Lab below target?', 'where do we have spare capacity', 'what if we convert more referrals', 'who owes us money, unpaid bills?', 'forecast next month', 'diagnose this injury', 'hi', 'which opportunity should we do first', 'best unit'].map(matchQuestion), ['why', 'capacity', 'whatif', 'collections', null, null, null, 'priorities', 'location']);
 eq('unknown question is refused', unanswered('x').canAnswer, false);
 
 console.log('\nActions');

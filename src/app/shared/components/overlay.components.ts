@@ -38,10 +38,13 @@ function bindOverlay(host: () => FluentOverlay | undefined, open: () => boolean,
     <fluent-drawer #el type="modal" position="end" [attr.size]="wide() ? 'large' : 'medium'" [attr.aria-labelledby]="id + '-t'"
       (toggle)="onToggle($event)" class="pq-drawer">
       <fluent-drawer-body>
-        <div slot="title" class="min-w-0">
-          @if (eyebrow()) { <p class="pq-eyebrow">{{ eyebrow() }}</p> }
-          <h2 [id]="id + '-t'" class="pq-overlay-title">{{ title() }}</h2>
-          @if (subtitle()) { <p class="pq-overlay-desc">{{ subtitle() }}</p> }
+        <div slot="title" class="flex min-w-0 gap-3">
+          <ng-content select="[drawer-mark]" />
+          <div class="min-w-0">
+            @if (eyebrow()) { <p class="pq-eyebrow">{{ eyebrow() }}</p> }
+            <h2 [id]="id + '-t'" class="pq-overlay-title">{{ title() }}</h2>
+            @if (subtitle()) { <p class="pq-overlay-desc">{{ subtitle() }}</p> }
+          </div>
         </div>
         <fluent-button slot="close" appearance="transparent" icon-only aria-label="Close panel" (click)="closed.emit()"><pq-icon name="x" [size]="20" /></fluent-button>
         <ng-content />

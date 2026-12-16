@@ -18,6 +18,6 @@ Every route opens directly and after a refresh. Add `?period=2026-11|2026-10|202
 | S08 | Connect | Connected Systems | `#/integrations` | `tab=options\|quality\|checks`, `source`, `issue` |
 | S13 | Connect | Later phases | `#/later-phases` | `view=patient\|academy` |
 
-**Business Lens** is a side drawer, opened from the top bar on every screen. It keeps the filters of the screen behind it.
+**Business Lens** is a conversation in a side drawer, opened from the top bar on every screen. It keeps the filters of the screen behind it.
 
 The earlier addresses `#/brief` and `#/experiences` still open the right screens.

@@ -120,3 +120,23 @@ test('choosing a tab never moves the tabs', async ({ page }) => {
   }
   expect(bad).toEqual([]);
 });
+
+test('Business Lens keeps the conversation, and its title and question box stay in view', async ({ page }) => {
+  for (const width of [390, 1366]) {
+    await page.setViewportSize({ width, height: 700 });
+    await open(page, 'dashboard');
+    await page.getByRole('button', { name: 'Open Business Lens' }).click();
+    await page.locator('[data-question]').first().click();
+    await expect(page.getByTestId('lens-answer')).toBeVisible();
+    await page.getByTestId('lens-input').fill('which opportunity should we do first');
+    await page.keyboard.press('Enter');
+    await expect(page.getByTestId('lens-answer')).toContainText('Which opportunities should I prioritise?');
+    await expect(page.locator('.lens-turn')).toHaveCount(2);
+    await page.locator('.lens-next').scrollIntoViewIfNeeded();
+    await expect(page.getByTestId('lens-ask')).toBeInViewport({ ratio: 1 });
+    await expect(page.getByRole('heading', { name: 'Business Lens' })).toBeInViewport({ ratio: 1 });
+    await page.getByRole('button', { name: 'Start again' }).click();
+    await expect(page.locator('.lens-turn')).toHaveCount(0);
+    await page.keyboard.press('Escape');
+  }
+});

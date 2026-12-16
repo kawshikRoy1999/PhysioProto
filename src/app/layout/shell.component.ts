@@ -12,6 +12,7 @@ import { FilterBarComponent } from '../shared/components/filter-bar.component';
 import { ActionDialogComponent, ConfirmDialogComponent } from '../shared/components/action-dialog.component';
 import { TooltipHostComponent } from '../shared/components/tooltip.component';
 import { LensDrawerComponent } from '../features/lens/lens-drawer.component';
+import { LensMarkComponent } from '../features/lens/lens-mark.component';
 
 export type { ScreenData } from '../core/state/ui.service';
 
@@ -22,7 +23,7 @@ interface NavGroup { label: string; items: NavItem[]; }
 @Component({
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   selector: 'pq-shell',
-  imports: [RouterOutlet, RouterLink, IconComponent, FilterBarComponent, ActionDialogComponent, ConfirmDialogComponent, TooltipHostComponent, LensDrawerComponent],
+  imports: [RouterOutlet, RouterLink, IconComponent, FilterBarComponent, ActionDialogComponent, ConfirmDialogComponent, TooltipHostComponent, LensDrawerComponent, LensMarkComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <a href="#main" (click)="skip($event)" class="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[100] focus:rounded-lg focus:bg-white focus:px-3 focus:py-2 focus:shadow">Skip to content</a>
@@ -114,7 +115,7 @@ interface NavGroup { label: string; items: NavItem[]; }
             <pq-icon name="clock" [size]="14" /> Data as of {{ snapshot }}
           </span>
           <button type="button" class="lens-btn" (click)="ui.openLens()" aria-haspopup="dialog" aria-label="Open Business Lens" data-tip="Ask a question about this screen">
-            <pq-icon name="lens" [size]="18" /> <span class="hidden lg:inline">Business Lens</span>
+            <pq-lens-mark [size]="18" /> <span class="hidden lg:inline">Business Lens</span>
           </button>
           <div class="relative shrink-0">
             <button type="button" class="group flex items-center gap-2 rounded-full py-0.5 pl-0.5 pr-2 hover:bg-canvas" [class.bg-canvas]="menuOpen()" (click)="menuOpen.set(!menuOpen())"

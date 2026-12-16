@@ -64,7 +64,7 @@ const KEYWORDS: [LensQuestionId, RegExp][] = [
   ['collections', /unpaid|outstanding|collect|overdue|past due|owed|balance|payment/i],
   ['retention', /retention|retain|keep patients|drop ?out|discontinu|stopp?ed|renew|come back|return/i],
   ['capacity', /capacity|underus|utili[sz]|free (time|hours)|idle|busy|timetable|staff time/i],
-  ['location', /location|site|unit|branch|centre|clinic perform/i],
+  ['location', /\b(location|site|unit|branch|centre)|clinic perform/i],
   ['priorities', /opportunit|priorit|focus on|referral|growth|sell/i],
   ['why', /^why|below target|short(fall)?|behind|underperform/i],
   ['attention', /attention|behind|department|worst|problem|wrong|concern/i],
@@ -153,13 +153,14 @@ export function answerQuestion(d: Dataset, s: Scope, id: LensQuestionId, actions
     case 'location': {
       const l = locationRows(d, s).filter(x => x.target > 0).sort((a, b) => b.achievement! - a.achievement!);
       if (l.length < 2) return none(q, 'Only one location is in this selection. Choose all locations to compare them.');
+      const same = l[0].achievement! - l[l.length - 1].achievement! < 0.0005;
       const best = l[0], last = l[l.length - 1], byRev = [...l].sort((a, b) => b.revenue - a.revenue)[0];
       return {
         question: q, canAnswer: true,
-        summary: `${best.name} is closest to its target at ${formatPct(best.achievement)}.${byRev.locationId !== best.locationId ? ` ${byRev.name} billed the most, ${formatLakh(byRev.revenue)}.` : ' It also billed the most.'}`,
+        summary: same ? `All ${l.length} locations are at the same level: ${formatPct(best.achievement)} of target.` : `${best.name} is closest to its target at ${formatPct(best.achievement)}.${byRev.locationId !== best.locationId ? ` ${byRev.name} billed the most, ${formatLakh(byRev.revenue)}.` : ' It also billed the most.'}`,
         metrics: l.slice(0, 4).map(x => ({ label: x.name, value: `${formatPct(x.achievement)} · ${formatLakh(x.revenue)}` })),
-        observed: [`${last.name} is furthest from its target at ${formatPct(last.achievement)}.`, 'Locations offer different departments, so a direct comparison of billed revenue favours units with more services.'],
-        actions: [to(`Look at ${last.name}`, ['/dashboard'], { location: last.locationId })],
+        observed: [...(same ? [] : [`${last.name} is furthest from its target at ${formatPct(last.achievement)}.`]), 'Locations offer different departments, so a direct comparison of billed revenue favours units with more services.'],
+        actions: same ? [] : [to(`Look at ${last.name}`, ['/dashboard'], { location: last.locationId })],
         references: [to('Revenue by location', ['/reports', 'revenue'], { group: 'location' })], note: null,
       };
     }

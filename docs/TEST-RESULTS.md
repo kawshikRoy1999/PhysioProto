@@ -4,7 +4,7 @@
 |---|---|---|
 | Original calculations | `npm test` | 96 passed, 0 failed |
 | V2 calculations | `npm test` | 89 passed, 0 failed |
-| Browser tests | `npm run test:e2e` | 36 passed, 0 failed |
+| Browser tests | `npm run test:e2e` | 37 passed, 0 failed |
 | Production build | `npm run build` | Completed without errors |
 
 Browser tests ran in Microsoft Edge (headless) against the production build. Every test also fails if the page logs an error, throws an exception or contacts another server. None did.
