@@ -19,7 +19,7 @@ import { IconComponent } from './icon.component';
     <div #pop popover="manual" role="dialog" [attr.aria-label]="title()" class="pq-pop fixed inset-auto m-0 w-72 max-w-[calc(100vw-16px)] cursor-default rounded-lg border border-line bg-white p-3 text-left text-[12.5px] leading-relaxed text-ink shadow-[var(--shadow-pop)]">
       <p class="font-semibold text-coal mb-1">How calculated · {{ title() }}</p>
       <p class="text-muted">{{ text() }}</p>
-      <p class="mt-2 text-[11px] text-muted/90">Simplified demo rule on synthetic data — not a final accounting or clinical KPI definition.</p>
+      <p class="mt-2 text-[11px] text-muted/90">Simplified rule for this demo. The final definition is agreed with the team.</p>
     </div>
   `,
 })
