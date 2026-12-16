@@ -13,7 +13,7 @@ const shots = [
   ['06-action-centre', 'actions', desk], ['06b-action-detail', 'actions?actionId=ACT-0002', desk], ['07-growth-planning', 'planning', desk], ['08-revenue-and-opportunities', 'opportunities', desk], ['08b-revenue-detail', 'reports/mix', desk],
   ['09-todays-priorities-phone', 'priorities', phone], ['09a-todays-priorities', 'priorities', desk], ['09b-business-overview-phone', 'dashboard', phone], ['10-connected-systems', 'integrations', desk], ['10b-options-for-each-system', 'integrations?tab=options', desk],
   ['11-later-phases', 'later-phases', desk], ['11b-patient-idea', 'later-phases?view=patient', desk], ['11c-academy-idea', 'later-phases?view=academy', desk], ['12-busy-and-free-hours', 'utilisation?tab=hours', desk], ['12b-one-day', 'utilisation?tab=hours&day=1', desk], ['13-goals-by-role', 'utilisation?tab=goals', desk], ['14-lifecycle-and-retention', 'journey?tab=lifecycle', desk],
-  ['15-lead-board', 'leads', desk], ['15b-book-assessment', 'leads', desk, async p => p.locator('.fd-book').first().click()], ['16-appointment-board', 'appointments?date=2026-12-04', desk], ['16b-past-day-with-no-shows', 'appointments?date=2026-11-27', desk],
+  ['15-lead-board', 'leads', desk], ['15b-book-assessment', 'leads', desk, async p => p.locator('.fd-book').first().click()], ['16-appointment-board', 'appointments?date=2026-12-04', desk], ['16b-past-day-with-missed', 'appointments?date=2026-11-27', desk], ['16c-missed-appointments', 'appointments/missed', desk], ['16d-mark-as-attended', 'appointments/TDY-0002', desk],
 ];
 
 mkdirSync(out, { recursive: true });
