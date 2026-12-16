@@ -14,6 +14,7 @@
 | 10:30 | 8. The decisions | Today's Priorities on a phone (or a 390 px window). Assign one of the three decisions | "Three decisions, each with its value and a person. This is where the founder starts." |
 
 **If asked**
+- *Can we see an old day?* Open Appointments and pick 27 Nov 2026. Click a red appointment, open it from the missed list, then **Mark as attended**. It leaves the list and is no longer red.
 - *Can patients or academies use it?* Open Later phases. Both are ideas only, after consent and sign-in are settled.
 - *Is this our data?* No. Every person and figure is invented.
 - *Is it connected?* No. All connections are simulated. Each system lists the questions to settle first.

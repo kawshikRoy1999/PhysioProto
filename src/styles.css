@@ -729,4 +729,4 @@ a.pq-msgbar:hover .pq-msgbar-action { text-decoration: underline; text-underline
 .fd-others { border-top: 1px solid var(--color-line); padding-bottom: 12px; }
 @media (min-width: 1024px) { .fd-record { display: grid; grid-template-columns: minmax(0, 1fr) 300px; } .fd-others { border-top: 0; border-left: 1px solid var(--color-line); } .fd-facts:last-child { border-bottom: 0; } }
 /* Three columns fit a phone without scrolling sideways. */
-@media (max-width: 639px) { .fd-missed-table :is(th, td) { padding-inline: 8px !important; } }
+@media (max-width: 639px) { .fd-missed-table :is(th, td) { min-width: 0 !important; padding-inline: 8px !important; } }
