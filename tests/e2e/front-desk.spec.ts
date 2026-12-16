@@ -45,11 +45,21 @@ test('lead board: a reason is needed for Not now, and reset brings everything ba
   await expect(page.getByTestId('lead-headline')).toHaveText('7 people are waiting for a first reply');
 });
 
+/** Moves in small steps, as a hand does. With one jump, a busy Edge sometimes never starts the drag. */
+async function drag(page: Page, lead: string, stage: string) {
+  const from = (await page.locator(`[data-lead="${lead}"]`).boundingBox())!, to = (await page.locator(`[data-stage="${stage}"] .fd-stage-head`).boundingBox())!;
+  await page.mouse.move(from.x + from.width / 2, from.y + 20);
+  await page.mouse.down();
+  await page.mouse.move(from.x + from.width / 2 + 12, from.y + 26, { steps: 4 });
+  await page.mouse.move(to.x + to.width / 2, to.y + to.height / 2, { steps: 12 });
+  await page.mouse.up();
+}
+
 test('lead board: dragging a lead to another stage', async ({ page }) => {
   await open(page, 'leads');
-  await page.locator('[data-lead="ENQ-0001"]').dragTo(page.locator('[data-stage="contacted"] .fd-stage-head'));
+  await drag(page, 'ENQ-0001', 'contacted');
   await expect(page.getByTestId('lead-headline')).toHaveText('6 people are waiting for a first reply');
-  await page.locator('[data-lead="ENQ-0002"]').dragTo(page.locator('[data-stage="assessment"] .fd-stage-head'));
+  await drag(page, 'ENQ-0002', 'assessment');
   await expect(page.getByRole('heading', { name: 'Book assessment' })).toBeVisible();
 });
 
