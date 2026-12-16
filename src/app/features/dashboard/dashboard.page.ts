@@ -20,8 +20,8 @@ type Metric = 'revenue' | 'achievement' | 'profit' | 'active' | 'leads' | 'util'
   imports: [RouterLink, NgTemplateOutlet, OpportunityFeedComponent, ...SHARED],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <pq-page-header title="Executive Command Centre" [subtitle]="'What needs a decision, what is going well and what to do next. ' + scopeText()">
-      <a class="btn-secondary" [routerLink]="['/brief']" [queryParams]="q()"><pq-icon name="nav-brief" [size]="16" /> Daily brief</a>
+    <pq-page-header title="Business Overview" [subtitle]="'What needs a decision, what is going well and what to do next. ' + scopeText()">
+      <a class="btn-secondary" [routerLink]="['/priorities']" [queryParams]="q()"><pq-icon name="nav-brief" [size]="16" /> Today’s priorities</a>
       @if (topAlert(); as t) {
         <a class="btn-primary" [routerLink]="t.link" [queryParams]="t.query">{{ t.linkLabel }} <pq-icon name="arrow-right" [size]="16" /></a>
       }
@@ -234,7 +234,7 @@ export class DashboardPage {
     const s = this.summary();
     return [
       { title: 'What changed', lines: s.changes, empty: this.before() ? 'No change worth noting.' : 'No earlier month to compare with.' },
-      { title: 'Needs attention', lines: s.attention, empty: 'Nothing is below the demo thresholds.' },
+      { title: 'Look into', lines: s.attention, empty: 'Nothing is below the demo thresholds.' },
       { title: 'Going well and possible', lines: [...s.strengths, ...s.opportunities].slice(0, 4), empty: 'Nothing to show for this selection.' },
     ];
   });

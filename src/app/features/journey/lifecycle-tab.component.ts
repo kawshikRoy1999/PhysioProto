@@ -52,7 +52,7 @@ const KIND_GROUP: Record<PatientOpportunityRow['kind'], string> = { Referral: 'r
           }
         </dl>
       </pq-panel>
-      <pq-panel class="xl:col-span-5" title="Why programmes stopped" [subtitle]="ret().discontinued + ' of ' + ret().total + ' programmes that ended were stopped early'">
+      <pq-panel class="xl:col-span-5" title="Reasons for leaving early" [subtitle]="ret().discontinued + ' of ' + ret().total + ' programmes that ended were stopped early'">
         @if (ret().reasons.length) {
           <pq-chart [labels]="reasonLabels()" [series]="reasonSeries()" [horizontal]="true" [legend]="false" format="number" [clickable]="false" [height]="ret().reasons.length * 38 + 40" ariaLabel="Reasons recorded for stopped programmes" />
           <p class="mt-2 text-[12px] text-muted">Recorded reasons only. Small numbers: one case changes the picture.</p>

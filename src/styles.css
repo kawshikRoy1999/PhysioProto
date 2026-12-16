@@ -39,7 +39,8 @@
   --shadow-pop: 0 12px 32px rgb(20 20 20 / 0.18);
 }
 
-html { -webkit-text-size-adjust: 100%; overflow-x: clip; }
+/* The scrollbar's room is always kept, so a shorter list does not shift the page sideways. */
+html { -webkit-text-size-adjust: 100%; overflow-x: clip; scrollbar-gutter: stable; }
 body {
   @apply bg-canvas text-ink antialiased;
   font-family: var(--fontFamilyBase);
@@ -514,7 +515,7 @@ a.pq-msgbar:hover .pq-msgbar-action { text-decoration: underline; text-underline
 .pq-logo-pair > .pq-logo-tile:first-child { left: 0; top: 0; }
 .pq-logo-pair > .pq-logo-tile:last-child { right: 0; bottom: 0; box-shadow: 0 0 0 2px #fff, inset 0 0 0 1px var(--color-line); }
 
-/* ---------- V2: Business Lens, opportunity feed, planning, heatmap ---------- */
+/* ---------- V2: Business Lens, opportunity feed, planning ---------- */
 .lens-btn { display: inline-flex; align-items: center; gap: 6px; height: 32px; flex: none; padding: 0 10px; border-radius: 6px; font-size: 13px; font-weight: 600; white-space: nowrap;
   color: #fff; background: var(--color-coal); transition: background-color var(--dur-normal) var(--ease-standard); }
 .lens-btn:hover { background: #3b3533; }
@@ -573,7 +574,3 @@ a.pq-msgbar:hover .pq-msgbar-action { text-decoration: underline; text-underline
 .plan-num span { padding: 0 8px; font-size: 12px; color: var(--color-muted); white-space: nowrap; }
 .plan-num input { width: 100%; min-width: 0; height: 100%; padding: 0 8px; text-align: right; font-size: 13.5px; font-weight: 600; color: var(--color-coal); background: transparent; outline: none; font-variant-numeric: tabular-nums; }
 
-.heat { display: grid; gap: 3px; }
-.heat-cell { min-height: 40px; border-radius: 4px; font-size: 12.5px; font-weight: 600; font-variant-numeric: tabular-nums; transition: box-shadow var(--dur-normal); }
-button.heat-cell:hover { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--color-coal); }
-.heat-head { font-size: 12px; color: var(--color-muted); }

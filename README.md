@@ -2,7 +2,7 @@
 
 A clickable, frontend-only prototype for the founder of PhysioQinesis. **Understand your business. Act with confidence. Grow with clarity.**
 
-It supports four activities: **Monitor** (Command Centre, Daily Brief), **Investigate** (departments, patients, people, reports, Business Lens), **Act** (opportunities, Action Centre) and **Plan** (Growth Planning).
+It supports four activities: **Monitor** (Business Overview, Today's Priorities), **Investigate** (departments, patients, people, reports, Business Lens), **Act** (opportunities, Action Centre) and **Plan** (Growth Planning).
 
 > **Illustrative demo · synthetic data · integrations simulated.** There is no backend, sign-in, AI model or real connection. Every person and figure is invented.
 
@@ -65,7 +65,7 @@ src/app/
 │   ├── kpi-definitions.ts  (How-calculated texts), palette.ts, index.ts (SHARED import bundle)
 ├── layout/shell.component.ts     # sidebar (Monitor/Investigate/Act/Plan/Connect groups, submenus, collapse-to-icons rail), one-row sticky top bar (filters, data timestamp, founder menu with Reset demo), footer
 └── features/                     # one lazy-loaded folder per screen
-    dashboard/ brief/ departments/ journey/ clients/ utilisation/ reports/ opportunities/ planning/ lens/ actions/ integrations/ experiences/ not-found/
+    dashboard/ priorities/ departments/ journey/ clients/ utilisation/ reports/ opportunities/ planning/ lens/ actions/ integrations/ later-phases/ not-found/
 tests/                            # acceptance.test.ts and v2.test.ts (calculations), e2e/ (Playwright)
 scripts/serve-dist.mjs            # static server for the production build
 docs/                             # metrics, screens, demo script, test results, limits, original brief
@@ -82,7 +82,7 @@ docs/                             # metrics, screens, demo script, test results,
   - There is a skip link. Layouts were checked in the browser at 1440 × 900, 1280 × 720, 768 px tablet and 375 px mobile, with no page-level horizontal scrolling.
 - **Navigation:** the sidebar is grouped under Monitor, Investigate, Act, Plan and Connect. Rows with a chevron open a submenu when clicked (the whole row toggles); rows without one go straight to the page. Every selected item uses one style: an orange-tinted pill with bold white text. The submenus are:
   - Patient Journey: referrals, new leads, active patients, programmes or lifecycle and retention.
-  - Staff & Resources: staff, rooms, equipment, scorecards or week by hour.
+  - Staff & Resources: staff, rooms, equipment, goals by role, or busy and free hours.
   - Reports: each of the eight reports.
 
   Departments has no submenu: the Departments page lists all six.

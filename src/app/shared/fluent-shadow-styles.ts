@@ -41,6 +41,7 @@ const FIELD_CSS = `
 /* Dropdown: Fluent draws its 1px outline as an inset shadow on .control (no border), so keep that single
    line — adding a border on top doubled it — and drop the darker bottom stroke and brand underline. */
 :host(fluent-dropdown) .control {
+  min-width: 0 !important; /* the field follows its column, also below Fluent's 160px */
   border: 0 !important;
   box-shadow: inset 0 0 0 1px var(--colorNeutralStroke1) !important;
   transition: box-shadow 120ms ease;

@@ -141,7 +141,7 @@ export class KpiTileComponent {
   /** Ring arc length: circumference of r=15 is 94.25. */
   readonly ringDash = computed(() => `${(this.progressPct() / 100) * 94.25} 94.25`);
   readonly progressPct = computed(() => Math.min(100, Math.max(0, (this.progress() ?? 0) * 100)));
-  readonly statusText = computed(() => (this.tone() === 'normal' ? null : this.status() ?? (this.tone() === 'critical' ? 'Needs attention' : 'Watch')));
+  readonly statusText = computed(() => (this.tone() === 'normal' ? null : this.status() ?? (this.tone() === 'critical' ? 'Below plan' : 'Watch')));
   readonly statusCls = computed(() => ({ normal: '', warning: 'text-amber-ink', critical: 'text-critical' })[this.tone()]);
   readonly barCls = computed(() => ({ normal: 'bg-brand', warning: 'bg-amber', critical: 'bg-critical' })[this.tone()]);
   /** What the metric is about → chip colour + icon, so colour tells the user the kind of number at a glance. */

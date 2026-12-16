@@ -1,10 +1,10 @@
-# Test results, 15 December 2026
+# Test results, 16 December 2026
 
 | Run | Command | Result |
 |---|---|---|
 | Original calculations | `npm test` | 96 passed, 0 failed |
-| V2 calculations | `npm test` | 78 passed, 0 failed |
-| Browser tests | `npm run test:e2e` | 32 passed, 0 failed |
+| V2 calculations | `npm test` | 89 passed, 0 failed |
+| Browser tests | `npm run test:e2e` | 36 passed, 0 failed |
 | Production build | `npm run build` | Completed without errors |
 
 Browser tests ran in Microsoft Edge (headless) against the production build. Every test also fails if the page logs an error, throws an exception or contacts another server. None did.
@@ -13,7 +13,7 @@ Browser tests ran in Microsoft Edge (headless) against the production build. Eve
 
 | ID | Result | Evidence |
 |---|---|---|
-| AC01 | Pass | 36 addresses open directly at five screen sizes; original calculation tests still pass |
+| AC01 | Pass | 38 addresses open directly at five screen sizes; original calculation tests still pass |
 | AC02 | Pass | Dashboard totals equal the dataset; eight figures agree when calculated in two ways |
 | AC03 | Pass, sampled | The Billed revenue tile and the Performance Lab row were clicked through. Other tiles were not clicked one by one |
 | AC04 | Pass | Location, department and type stay after opening a patient, Back and refresh |
@@ -28,11 +28,11 @@ Browser tests ran in Microsoft Edge (headless) against the production build. Eve
 | AC13 | Pass | The action is still there after a refresh |
 | AC14 | Pass | The referral stays open after its action is completed |
 | AC15 | Pass | Measures change with the role |
-| AC16 | Pass | A cell with 3 of 3 hours lists 3 visits |
+| AC16 | Pass | An hour with 3 of 3 hours used lists 3 visits |
 | AC17 | Pass | Seven measures, each with one unit |
 | AC18 | Pass | All seven systems are marked simulated |
-| AC19 | Pass | No sideways scrolling at 390 and 360 px; copying the brief works. Sizes were emulated |
-| AC20 | Pass | Both previews carry "Preview only, not built" |
+| AC19 | Pass | No sideways scrolling at 390 and 360 px; three decisions are shown and copying them works. Sizes were emulated |
+| AC20 | Pass | Both ideas carry "Idea only, not built" |
 | AC21 | Pass | All eight CSV exports download; the four financial files add up to ₹13,80,000 |
 | AC22 | Pass | Reset returns to the five sample actions |
 | AC23 | Pass | All menu links open a screen; no console errors or placeholder text. Not every button was clicked |

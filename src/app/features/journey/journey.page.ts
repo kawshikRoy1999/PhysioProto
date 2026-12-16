@@ -19,7 +19,7 @@ type Tab = 'referrals' | 'leads' | 'active' | 'programmes' | 'lifecycle';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <pq-page-header title="Patient Journey" [subtitle]="'Referrals, new leads, active patients and programmes · ' + scopeText()"
-      [crumbs]="[{ label: 'Command Centre', link: ['/dashboard'], query: base() }, { label: 'Patient Journey' }]">
+      [crumbs]="[{ label: 'Business Overview', link: ['/dashboard'], query: base() }, { label: 'Patient Journey' }]">
       <a class="btn-secondary" [routerLink]="['/reports', 'referrals']" [queryParams]="base({ status: tab() === 'referrals' ? status() : null })"><pq-icon name="report" [size]="16" /> Referral report</a>
     </pq-page-header>
 

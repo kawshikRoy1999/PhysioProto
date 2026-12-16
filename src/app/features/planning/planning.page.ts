@@ -21,7 +21,7 @@ interface Field { key: string; label: string; hint: string; value: number; initi
   template: `
     <pq-page-header title="Growth planning"
       subtitle="Change the assumptions and see the result at once. This is scenario-based planning: plain arithmetic on your assumptions, not a statistical forecast."
-      [crumbs]="[{ label: 'Command Centre', link: ['/dashboard'], query: f.params() }, { label: 'Growth Planning' }]">
+      [crumbs]="[{ label: 'Business Overview', link: ['/dashboard'], query: f.params() }, { label: 'Growth Planning' }]">
       <button type="button" class="btn-secondary" (click)="reset()" [disabled]="!changed()" data-testid="plan-reset"><pq-icon name="refresh" [size]="16" /> Reset assumptions</button>
       <button type="button" class="btn-primary" (click)="assign()"><pq-icon name="plus" [size]="16" /> Assign the next step</button>
     </pq-page-header>

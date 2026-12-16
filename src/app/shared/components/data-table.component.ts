@@ -227,7 +227,7 @@ export class DataTableComponent<T> {
   readonly rangeEnd = computed(() => Math.min(this.filtered().length, (this.page() + 1) * this.pageSize()));
   readonly countText = computed(() => {
     const total = this.rows().length, shown = this.filtered().length;
-    return shown === total ? `${formatNumber(total)} ${this.countNoun()}` : `${formatNumber(shown)} of ${formatNumber(total)} ${this.countNoun()} match search`;
+    return shown === total ? `${formatNumber(total)} ${total === 1 ? this.countNoun().replace(/s$/, '') : this.countNoun()}` : `${formatNumber(shown)} of ${formatNumber(total)} ${this.countNoun()} match search`;
   });
 
   onSearch(v: string) { this.search.set(v); }

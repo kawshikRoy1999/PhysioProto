@@ -2,7 +2,7 @@ import { Dataset } from '../data/dataset';
 import { DepartmentId, ManagementAction } from '../data/models';
 import { formatChangePct, formatDate, formatINR, formatLakh, formatPct, formatPp, formatNumber } from '../utils/format';
 import { departmentRows, DepartmentRow, finance, leadSummary, priorPeriodKey, programmeSummary, referralSummary, staffUtilTotals, THRESHOLDS } from './analytics';
-import { managementOpportunities, opportunityRecords, summariseOpportunities } from './opportunities';
+import { actionsForOpportunity, managementOpportunities, ManagementOpportunity, OPPORTUNITY_TYPES, opportunityRecords, summariseOpportunities } from './opportunities';
 import { Scope, withScope } from './scope';
 
 /** Every sentence below is written from the selected data. No figure is typed in by hand. */
@@ -108,13 +108,13 @@ export function businessOutlook(d: Dataset, s: Scope, actions: ManagementAction[
   const visits = d.x.upcoming.filter(v => s.departmentIds.includes(v.departmentId) && s.locationIds.includes(v.locationId));
   const commitments: OutlookItem[] = [
     { title: 'Actions in progress', text: `${mine.length} active${overdue ? ` · ${overdue} overdue` : ''}`, link: ['/actions'], query: base },
-    { title: 'Booked visits', text: visits.length ? `${visits.length} planned up to ${formatDate(visits.map(v => v.date).sort().pop()!)}` : 'None planned in this selection', link: ['/experiences'], query: base },
+    { title: 'Booked visits', text: visits.length ? `${visits.length} planned up to ${formatDate(visits.map(v => v.date).sort().pop()!)}` : 'None planned in this selection', link: ['/journey'], query: { ...base, tab: 'active' } },
   ];
   return { growth, limits, risks, commitments };
 }
 
 /* ------------------------------------------------------------------ */
-/* Founder daily brief                                                  */
+/* Today's Priorities                                                   */
 /* ------------------------------------------------------------------ */
 
 export function dailyBrief(d: Dataset, s: Scope, actions: ManagementAction[]) {
@@ -125,19 +125,39 @@ export function dailyBrief(d: Dataset, s: Scope, actions: ManagementAction[]) {
   return { summary: sum, finance: f, utilisation: u, previous: prev, departments: departmentRows(d, s).filter(r => r.target > 0), opportunities: opps.slice(0, 4), urgent };
 }
 
-/** Plain text for copying or for the message preview. */
+/** One thing to decide: a late action to settle, or an opportunity that nobody has yet. */
+export interface Decision { id: string; title: string; why: string; value: number | null; valueNote: string; personId: string; action: ManagementAction | null; opportunity: ManagementOpportunity | null; }
+
+/** At most three decisions: the oldest late action first, then the most important unassigned opportunities, each of a different type. */
+export function todaysDecisions(d: Dataset, s: Scope, actions: ManagementAction[], max = 3): Decision[] {
+  const opps = managementOpportunities(d, s), out: Decision[] = [], types = new Set<string>();
+  const late = dailyBrief(d, s, actions).urgent.filter(a => isLate(a, d.meta.referenceDate))[0];
+  if (late) {
+    const o = opps.find(x => x.id === late.opportunityId) ?? null;
+    if (o) types.add(o.type);
+    out.push({ id: late.id, title: late.title, why: `Was due ${formatDate(late.dueDate)} and is not finished.`, value: o?.value ?? null, valueNote: o ? OPPORTUNITY_TYPES[o.type].valueBasis ?? '' : '', personId: late.assigneeId, action: late, opportunity: o });
+  }
+  for (const o of opps) {
+    if (out.length >= max) break;
+    if (types.has(o.type) || actionsForOpportunity(o, actions).whole) continue;
+    types.add(o.type);
+    out.push({ id: o.id, title: o.title, why: `${o.evidence}. ${o.nextStep}.`, value: o.value, valueNote: OPPORTUNITY_TYPES[o.type].valueBasis ?? 'Free hours, not valued', personId: o.ownerId, action: null, opportunity: o });
+  }
+  return out;
+}
+
+/** Plain text for sharing. */
 export function briefText(d: Dataset, s: Scope, actions: ManagementAction[], scopeText: string): string {
-  const b = dailyBrief(d, s, actions);
+  const b = dailyBrief(d, s, actions), decisions = todaysDecisions(d, s, actions);
   const change = b.previous?.finance.revenue ? ` (${formatChangePct((b.finance.revenue - b.previous.finance.revenue) / b.previous.finance.revenue)} vs ${b.previous.label})` : '';
   const low = [...b.departments].sort((x: DepartmentRow, y: DepartmentRow) => (x.achievement ?? 1) - (y.achievement ?? 1))[0];
   return [
-    `PhysioQinesis daily brief · ${formatDate(d.meta.referenceDate)}`, scopeText, '',
-    b.summary.headline,
+    `PhysioQinesis priorities · ${formatDate(d.meta.referenceDate)}`, scopeText,
+    ...(decisions.length ? ['', 'To decide:', ...decisions.map((x, i) => `${i + 1}. ${x.title}${x.value ? ` (${formatLakh(x.value)})` : ''}, ${d.staffById.get(x.personId)?.name ?? x.personId}`)] : []),
+    '', b.summary.headline,
     `Billed: ${formatLakh(b.finance.revenue)}${change}`, `Target: ${formatPct(b.finance.achievement)} of ${formatLakh(b.finance.target)}`,
     `Still unpaid: ${formatINR(b.finance.outstanding)}`, `Staff time used: ${formatPct(b.utilisation.utilisation)}`,
     ...(low ? ['', `Look at: ${low.name}, ${formatPct(low.achievement)} of target`] : []),
-    ...(b.opportunities.length ? ['', 'Opportunities:', ...b.opportunities.slice(0, 3).map(o => `- ${o.title}${o.value ? ` (${formatLakh(o.value)})` : ''}`)] : []),
-    ...(b.urgent.length ? ['', 'Actions:', ...b.urgent.slice(0, 3).map(a => `- ${a.title}, due ${formatDate(a.dueDate)}${isLate(a, d.meta.referenceDate) ? ' (overdue)' : ''}`)] : []),
     '', 'Demo data. Not a live report.',
   ].join('\n');
 }

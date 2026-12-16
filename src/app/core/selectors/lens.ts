@@ -6,7 +6,7 @@ import { comparison, isActive } from './brief';
 import { conversionScenario, planningDefaults } from './growth';
 import { retention } from './lifecycle';
 import { managementOpportunities, opportunityRecords, summariseOpportunities } from './opportunities';
-import { DAYS, heatmap, quietSlots } from './people';
+import { DAYS, hoursByDay, quietSlots } from './people';
 import { Scope, withScope } from './scope';
 
 /**
@@ -39,7 +39,7 @@ export function focusDepartment(d: Dataset, s: Scope): DepartmentId | null {
 export function lensQuestion(d: Dataset, s: Scope, id: LensQuestionId): string {
   const dep = focusDepartment(d, s), name = dep ? d.departmentById.get(dep)!.name : 'this department';
   switch (id) {
-    case 'attention': return 'Which department needs the most attention?';
+    case 'attention': return 'Which department is furthest behind its target?';
     case 'why': return `Why is ${name} below target?`;
     case 'priorities': return 'Which opportunities should I prioritise?';
     case 'location': return 'Which location performs best?';
@@ -67,7 +67,7 @@ const KEYWORDS: [LensQuestionId, RegExp][] = [
   ['location', /location|site|unit|branch|centre|clinic perform/i],
   ['priorities', /opportunit|priorit|focus on|referral|growth|sell/i],
   ['why', /^why|below target|short(fall)?|behind|underperform/i],
-  ['attention', /attention|department|worst|problem|wrong|concern/i],
+  ['attention', /attention|behind|department|worst|problem|wrong|concern/i],
 ];
 /** Matches a typed question to a prepared one. Null when nothing fits. */
 export function matchQuestion(text: string): LensQuestionId | null {
@@ -105,7 +105,7 @@ export function answerQuestion(d: Dataset, s: Scope, id: LensQuestionId, actions
       const mine = opps.filter(o => o.departmentId === r.departmentId);
       return {
         question: q, canAnswer: true, note: null,
-        summary: `${r.name} needs the most attention. It reached ${formatPct(r.achievement)} of its target and is ${formatLakh(r.gap)} short.`,
+        summary: `${r.name} is furthest behind. It reached ${formatPct(r.achievement)} of its target and is ${formatLakh(r.gap)} short.`,
         metrics: [{ label: 'Billed', value: formatLakh(r.revenue) }, { label: 'Target', value: formatLakh(r.target) }, { label: 'Margin', value: formatPct(r.margin) }, { label: 'Staff time used', value: formatPct(r.utilisation) }],
         observed: [
           `It is the lowest of ${ranked.length} departments. The next lowest is ${next.name} at ${formatPct(next.achievement)}.`,
@@ -165,14 +165,14 @@ export function answerQuestion(d: Dataset, s: Scope, id: LensQuestionId, actions
     }
     case 'capacity': {
       const staff = staffUtilisation(d, s).filter(x => x.availableMinutes > 0).sort((a, b) => a.utilisation! - b.utilisation!), low = staff.filter(x => x.utilisation! < THRESHOLDS.staffUtilisation);
-      const quiet = quietSlots(heatmap(d, s, 'staff'));
+      const quiet = quietSlots(hoursByDay(d, s, 'staff'));
       const deps = [...rows].filter(r => r.utilisation !== null).sort((a, b) => a.utilisation! - b.utilisation!);
       return {
         question: q, canAnswer: true,
         summary: low.length ? `${deps[0].name} has the most free time: ${formatPct(deps[0].utilisation)} used, ${Math.round((deps[0].availableMinutes - deps[0].attendedMinutes) / 60)} hours free.` : `No employee is below ${formatPct(THRESHOLDS.staffUtilisation)}. The lowest is ${staff[0].name} at ${formatPct(staff[0].utilisation)}.`,
         metrics: deps.slice(0, 4).map(r => ({ label: r.name, value: formatPct(r.utilisation) })),
         observed: [`${low.length} of ${staff.length} employees are below ${formatPct(THRESHOLDS.staffUtilisation)} of available time.`, ...(quiet.length ? [`Quietest times: ${quiet.map(c => `${DAYS[c.day]} ${c.hour}:00 (${formatPct(c.rate)})`).join(', ')}.`] : [])],
-        actions: [to('See the week hour by hour', ['/utilisation'], { tab: 'heatmap', department: deps.length > 1 ? deps[0].departmentId : s.department }), to('Test a better-filled timetable', ['/planning'], { department: deps[0].departmentId, plan: 'capacity' })],
+        actions: [to('See busy and free hours', ['/utilisation'], { tab: 'hours', department: deps.length > 1 ? deps[0].departmentId : s.department }), to('Test a better-filled timetable', ['/planning'], { department: deps[0].departmentId, plan: 'capacity' })],
         references: [to('Staff and resources', ['/utilisation'])], note: 'Free time is not lost revenue. It only becomes sales if patients want the extra visits.',
       };
     }

@@ -101,12 +101,21 @@ const cards = P.scorecards(DATA, nov, DATA.actions);
 eq('four roles with their own measures', P.ROLES.map(r => new Set(cards.filter(x => x.role === r.id).map(x => x.kpis.map(k => k.key).join())).size), [1, 1, 1, 1]);
 eq('18 employees, 3 reception, 6 managers', [cards.filter(x => x.role === 'Physiotherapist' || x.role === 'Performance coach').length, cards.filter(x => x.role === 'Reception').length, cards.filter(x => x.role === 'Manager').length], [18, 3, 6]);
 for (const kind of ['staff', 'room', 'equipment'] as const) {
-  const cells = P.heatmap(DATA, nov, kind), t = kind === 'staff' ? A.staffUtilTotals(DATA, nov) : A.utilisationTotals(A.resourceUtilisation(DATA, nov, kind));
-  eq(`${kind} heatmap totals match`, [sum(cells, x => x.available) * 60, sum(cells, x => x.used) * 60], [t.availableMinutes, t.attendedMinutes]);
-  ok(`${kind} heatmap never exceeds open hours`, cells.every(x => x.used <= x.available));
+  const cells = P.hoursByDay(DATA, nov, kind), t = kind === 'staff' ? A.staffUtilTotals(DATA, nov) : A.utilisationTotals(A.resourceUtilisation(DATA, nov, kind));
+  eq(`${kind} weekday hours match the monthly totals`, [sum(cells, x => x.available) * 60, sum(cells, x => x.used) * 60], [t.availableMinutes, t.attendedMinutes]);
+  ok(`${kind} use never exceeds open hours`, cells.every(x => x.used <= x.available));
 }
-const busy = P.heatmap(DATA, nov, 'staff')[1], cell = P.heatmapCell(DATA, nov, 'staff', busy.day, busy.hour);
+const busy = P.hoursByDay(DATA, nov, 'staff')[1], cell = P.hoursDetail(DATA, nov, 'staff', busy.day, busy.hour);
 eq('cell detail matches the cell', [cell.visits.length, sum(cell.resources, r => r.available)], [busy.used, busy.available]);
+
+for (const x of P.byWeekday(P.hoursByDay(DATA, nov, 'staff'))) { const all = P.hoursDetail(DATA, nov, 'staff', x.day, null); eq(`${x.name}: visits and hours behind the bar match`, [sum(all.visits, v => v.durationMinutes / 60), sum(all.resources, r => r.available), x.used + x.free], [x.used, x.available, x.available]); }
+
+console.log('\nToday’s Priorities');
+const dec = B.todaysDecisions(DATA, nov, DATA.actions);
+eq('three decisions, the late action first', [dec.length, dec[0].action?.id], [3, 'ACT-0002']);
+ok('each decision has a person', dec.every(x => DATA.staffById.has(x.personId)));
+ok('opportunities shown are not assigned yet', dec.every(x => x.action || !O.actionsForOpportunity(x.opportunity!, DATA.actions).whole));
+ok('no more than three decisions in any selection', ALL.every(s => B.todaysDecisions(DATA, s, DATA.actions).length <= 3));
 
 console.log('\nPerformance Lab');
 const lab = LAB.labSummary(DATA, nov);
@@ -150,7 +159,7 @@ if (process.argv.includes('--show')) {
   console.log(JSON.stringify(B.businessOutlook(DATA, nov, DATA.actions), (k, v) => (k === 'query' || k === 'link' ? undefined : v), 1));
   console.log(JSON.stringify([st(nov), ret, acq], null, 0));
   console.log(cards.map(x => `${x.name}: ${x.kpis.map(k => `${k.key} ${k.value === null ? '-' : Math.round(k.value * 100) / 100} ${k.state}`).join(', ')}`).join('\n'));
-  console.log(P.heatmap(DATA, per, 'staff').map(x => `${P.DAYS[x.day].slice(0, 3)}${x.hour} ${x.used}/${x.available}`).join(' '));
+  console.log(P.hoursByDay(DATA, per, 'staff').map(x => `${P.DAYS[x.day].slice(0, 3)}${x.hour} ${x.used}/${x.available}`).join(' '));
   for (const id of IDS) console.log(JSON.stringify(answerQuestion(DATA, nov, id, DATA.actions), (k, v) => (k === 'query' || k === 'link' ? undefined : v)));
   console.log(B.briefText(DATA, nov, DATA.actions, 'All locations'));
 }

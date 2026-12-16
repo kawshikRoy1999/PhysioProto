@@ -22,14 +22,14 @@ type Group = 'none' | 'department' | 'employee';
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <pq-page-header title="Action Centre" subtitle="Follow-up tasks you have assigned. Saved in this browser only; nobody is notified."
-      [crumbs]="[{ label: 'Command Centre', link: ['/dashboard'], query: f.params() }, { label: 'Action Centre' }]">
+      [crumbs]="[{ label: 'Business Overview', link: ['/dashboard'], query: f.params() }, { label: 'Action Centre' }]">
       <fluent-button type="button" appearance="primary" (click)="newAction()"><pq-icon slot="start" name="plus" [size]="16" /> New action</fluent-button>
     </pq-page-header>
 
     <section class="card" aria-labelledby="ac-h">
-      <header class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-line px-5 py-3">
-        <div class="min-w-0"><h2 id="ac-h" class="section-title">{{ viewLabel() }}</h2><p class="text-[12.5px] text-muted">{{ viewNote() }}</p></div>
-        <div class="flex min-w-0 max-w-full flex-wrap items-center gap-2">
+      <header class="border-b border-line px-5 py-3">
+        <!-- The tabs come first and have their own row: the text below changes length, and must not move them. -->
+        <div class="flex min-w-0 flex-wrap items-center gap-2">
           <div class="pq-seg min-w-0 max-w-full overflow-x-auto" role="group" aria-label="View">
             @for (v of views(); track v.id) {
               <fluent-button type="button" size="small" [attr.appearance]="view() === v.id ? 'primary' : 'subtle'" [attr.aria-pressed]="view() === v.id" [attr.data-view]="v.id" (click)="f.setLocal({ view: v.id, status: null })">{{ v.label }} {{ v.n }}</fluent-button>
@@ -39,8 +39,9 @@ type Group = 'none' | 'department' | 'employee';
             <fluent-button type="button" size="small" [attr.appearance]="group() === 'department' ? 'primary' : 'subtle'" [attr.aria-pressed]="group() === 'department'" (click)="setGroup('department')">By department</fluent-button>
             <fluent-button type="button" size="small" [attr.appearance]="group() === 'employee' ? 'primary' : 'subtle'" [attr.aria-pressed]="group() === 'employee'" (click)="setGroup('employee')">By employee</fluent-button>
           </div>
-          <pq-info title="Action counts" [text]="HOW.actions" />
+          <pq-info class="sm:ml-auto" title="Action counts" [text]="HOW.actions" />
         </div>
+        <h2 id="ac-h" class="section-title mt-3">{{ viewLabel() }}</h2><p class="text-[12.5px] text-muted">{{ viewNote() }}</p>
       </header>
 
       @if (group() !== 'none') {

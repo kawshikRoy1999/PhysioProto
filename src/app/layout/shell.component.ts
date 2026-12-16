@@ -180,8 +180,8 @@ export class ShellComponent {
 
   readonly nav: NavGroup[] = [
     { label: 'Monitor', items: [
-      { label: 'Command Centre', icon: 'nav-overview', link: '/dashboard', match: ['/dashboard'] },
-      { label: 'Daily Brief', icon: 'nav-brief', link: '/brief', match: ['/brief'] },
+      { label: 'Business Overview', icon: 'nav-overview', link: '/dashboard', match: ['/dashboard'] },
+      { label: 'Today’s Priorities', icon: 'nav-brief', link: '/priorities', match: ['/priorities'] },
     ] },
     { label: 'Investigate', items: [
       { label: 'Departments', icon: 'nav-departments', link: '/departments', match: ['/departments'] },
@@ -196,8 +196,8 @@ export class ShellComponent {
         this.tabChild('Staff', '/utilisation', null, 'staff'),
         this.tabChild('Rooms', '/utilisation', 'rooms'),
         this.tabChild('Equipment', '/utilisation', 'equipment'),
-        this.tabChild('Scorecards', '/utilisation', 'scorecards'),
-        this.tabChild('Week by hour', '/utilisation', 'heatmap'),
+        this.tabChild('Goals by role', '/utilisation', 'goals'),
+        this.tabChild('Busy and free hours', '/utilisation', 'hours'),
       ] },
       { label: 'Reports', icon: 'nav-reports', link: '/reports', match: ['/reports'], children: REPORTS.map(r => ({
         label: r.menuLabel, link: ['/reports', r.type], query: {}, active: () => this.filters.path() === '/reports/' + r.type,
@@ -212,7 +212,7 @@ export class ShellComponent {
     ] },
     { label: 'Connect', items: [
       { label: 'Connected Systems', icon: 'nav-systems', link: '/integrations', match: ['/integrations'] },
-      { label: 'Future previews', icon: 'nav-experiences', link: '/experiences', match: ['/experiences'] },
+      { label: 'Later phases', icon: 'nav-experiences', link: '/later-phases', match: ['/later-phases'] },
     ] },
   ];
 

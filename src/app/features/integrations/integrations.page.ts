@@ -4,7 +4,7 @@ import { reconciliation, ReconciliationRow } from '../../core/selectors/trust';
 import { FilterService } from '../../core/state/filter.service';
 import { formatDate, formatINR, formatNumber } from '../../core/utils/format';
 import { Column, SHARED, TabDef } from '../../shared';
-import { Option, OPTIONS, SOURCE_META } from './source-catalogue';
+import { SOURCE_META } from './source-catalogue';
 
 type Tab = 'systems' | 'options' | 'quality' | 'checks';
 type Issue = (typeof DATA.x.dataIssues)[number];
@@ -16,7 +16,7 @@ type Issue = (typeof DATA.x.dataIssues)[number];
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <pq-page-header title="Connected Systems" subtitle="Where the numbers come from and how far you can trust them. Every connection here is simulated."
-      [crumbs]="[{ label: 'Command Centre', link: ['/dashboard'], query: f.params() }, { label: 'Connected Systems' }]">
+      [crumbs]="[{ label: 'Business Overview', link: ['/dashboard'], query: f.params() }, { label: 'Connected Systems' }]">
       <pq-status status="Not connected" label="Simulated, nothing is connected" />
     </pq-page-header>
     <pq-tabs [tabs]="tabs()" [active]="tab()" (activeChange)="setTab($event)" label="Connected Systems sections" />
@@ -45,22 +45,20 @@ type Issue = (typeof DATA.x.dataIssues)[number];
           </section>
         }
         @case ('options') {
-          <section class="card overflow-hidden" aria-labelledby="op-h" data-testid="decision-framework">
-            <header class="border-b border-line px-5 py-3"><h2 id="op-h" class="section-title">Four ways to treat each system</h2><p class="text-[12.5px] text-muted">Nothing is decided yet. The table shows which options are worth checking for each system.</p></header>
-            <dl class="grid gap-px bg-line sm:grid-cols-2 xl:grid-cols-4">@for (o of options; track o.id) { <div class="bg-white px-5 py-3"><dt class="text-[13.5px] font-semibold text-coal">{{ o.label }}</dt><dd class="mt-0.5 text-[12.5px] leading-[18px] text-muted">{{ o.when }}</dd></div> }</dl>
-            <div class="overflow-x-auto border-t border-line">
-              <table class="tbl min-w-[820px]">
-                <caption class="sr-only">Options to check for each system</caption>
-                <thead><tr><th scope="col">System</th>@for (o of options; track o.id) { <th scope="col" class="!text-center">{{ o.label }}</th> }<th scope="col">What settles it</th></tr></thead>
-                <tbody>
-                  @for (s of sources(); track s.id) {
-                    <tr><td><button type="button" class="link whitespace-nowrap font-medium" (click)="open(s.id)">{{ s.name }}</button></td>
-                      @for (o of options; track o.id) { <td class="!text-center">@if (has(s.meta.options, o.id)) { <span class="inline-grid size-5 place-items-center rounded-full bg-brand-50 text-brand-600"><pq-icon name="check" [size]="13" /><span class="sr-only">To check</span></span> } @else { <span class="text-muted" aria-label="Not considered">–</span> }</td> }
-                      <td class="min-w-[260px] !whitespace-normal text-[12.5px] leading-[18px] text-muted">{{ s.meta.decide }}</td></tr>
-                  }
-                </tbody>
-              </table>
-            </div>
+          <section class="card overflow-hidden" aria-labelledby="op-h" data-testid="system-options">
+            <header class="border-b border-line px-5 py-3"><h2 id="op-h" class="section-title">Options for each system</h2><p class="text-[12.5px] text-muted">Nothing is decided yet. This is our understanding so far, to be confirmed with the people who use each system.</p></header>
+            <div class="hidden grid-cols-[170px_repeat(3,minmax(0,1fr))_16px] gap-x-6 border-b border-line bg-canvas px-5 py-2 text-[12.5px] font-semibold text-ink lg:grid" aria-hidden="true"><span>System</span><span>What it does well today</span><span>What it cannot show alone</span><span>What to check first</span><span></span></div>
+            <ul class="divide-y divide-line">
+              @for (s of sources(); track s.id) {
+                <li><button type="button" class="grid w-full gap-x-6 gap-y-2 px-5 py-3.5 text-left text-[13px] leading-[19px] hover:bg-canvas lg:grid-cols-[170px_repeat(3,minmax(0,1fr))_16px] lg:items-center" [attr.data-option]="s.id" (click)="open(s.id)">
+                  <span class="flex items-center gap-3"><pq-source-logo [name]="s.name" [size]="32" /><span class="text-[14px] font-semibold text-coal">{{ s.name }}</span></span>
+                  <span class="text-ink"><span class="block text-[12px] text-muted lg:sr-only">What it does well today</span>{{ s.meta.works }}</span>
+                  <span class="text-ink"><span class="block text-[12px] text-muted lg:sr-only">What it cannot show alone</span>{{ s.meta.missing }}</span>
+                  <span class="font-medium text-coal"><span class="block text-[12px] font-normal text-muted lg:sr-only">What to check first</span>{{ s.meta.first }}</span>
+                  <span class="hidden text-muted lg:block"><pq-icon name="chevron-right" [size]="16" /></span>
+                </button></li>
+              }
+            </ul>
           </section>
         }
         @case ('quality') {
@@ -110,7 +108,7 @@ type Issue = (typeof DATA.x.dataIssues)[number];
           <dt class="text-muted">Who owns it</dt><dd>{{ s.meta.ownership }}</dd>
           <dt class="text-muted">Last sample sync</dt><dd class="tnum">{{ fmt(s.lastSampleSync) }}</dd>
           <dt class="text-muted">Can it be done?</dt><dd>{{ s.meta.feasibility }}</dd>
-          <dt class="text-muted">Options to check</dt><dd>{{ optionText(s.meta.options) }}</dd>
+          <dt class="text-muted">Check first</dt><dd>{{ s.meta.first }}</dd>
           <dt class="text-muted">In this demo</dt><dd>{{ s.meta.demoCollections.join(', ') }}: {{ s.records }} records</dd>
         </dl>
         <h3 class="form-section-title mb-1.5 mt-6">Data it holds</h3>
@@ -139,10 +137,9 @@ type Issue = (typeof DATA.x.dataIssues)[number];
 export class IntegrationsPage {
   readonly f = inject(FilterService);
   readonly snapshot = formatDate(DATA.meta.referenceDate);
-  readonly options = OPTIONS;
   readonly tab = computed<Tab>(() => { const t = this.f.param('tab'); return t === 'options' || t === 'quality' || t === 'checks' ? t : 'systems'; });
   readonly tabs = computed<TabDef[]>(() => [
-    { id: 'systems', label: 'Systems', count: DATA.sources.length }, { id: 'options', label: 'Keep, connect or replace' },
+    { id: 'systems', label: 'Systems', count: DATA.sources.length }, { id: 'options', label: 'Options for each system' },
     { id: 'quality', label: 'Data issues', count: DATA.x.dataIssues.length }, { id: 'checks', label: 'Do the numbers match?' },
   ]);
   readonly issues = computed(() => DATA.x.dataIssues);
@@ -169,8 +166,6 @@ export class IntegrationsPage {
   readonly issueLabel = (r: Issue) => `Open issue: ${r.type}`;
 
   setTab(t: string) { this.f.setLocal({ tab: t === 'systems' ? null : t, source: null, issue: null }, false); }
-  has(o: Option[], id: Option) { return o.includes(id); }
-  optionText(o: Option[]) { return OPTIONS.filter(x => o.includes(x.id)).map(x => x.label).join(', '); }
   issuesOf(name: string) { return DATA.x.dataIssues.filter(i => i.source === name); }
   val(c: ReconciliationRow, n: number) { return c.unit === 'inr' ? formatINR(n) : c.unit === 'hours' ? `${formatNumber(Math.round(n))} h` : formatNumber(n); }
   open(id: string) { this.f.setLocal({ source: id }, false); }

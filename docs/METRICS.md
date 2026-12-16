@@ -53,8 +53,9 @@ Three groups that are **never added together**: Collection (already billed), Ope
 |---|---|
 | Use of time (utilisation) | Attended appointment hours ÷ available hours |
 | Attendance | Attended ÷ all appointments |
-| Scorecard state | Met = target reached. Close = within 10%. Below = further away. No data = nothing to measure |
-| Week by hour | Attended hours ÷ open hours for each weekday and hour. The cells add up to the monthly figure |
+| Goal state | Met = target reached. Close = within 10%. Below = further away. No data = nothing to measure |
+| Busy and free hours | Used = attended hours. Free = open hours − attended hours, per weekday and hour. The days add up to the monthly figure |
+| Decide today | At most three: the oldest late action first, then the most important opportunities without a person, each of a different type |
 
 ## Performance Lab
 

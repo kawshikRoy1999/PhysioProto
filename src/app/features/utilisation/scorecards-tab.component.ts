@@ -12,7 +12,7 @@ export function kpiText(k: Pick<ScoreKpi, 'unit'>, v: number | null): string {
   return k.unit === 'pct' ? formatPct(v) : k.unit === 'score' ? v.toFixed(1) : k.unit === 'minutes' ? `${Math.round(v)} min` : String(v);
 }
 
-/** Staff & Resources → Scorecards. Each role is measured only on what that role can influence. */
+/** Staff & Resources → Goals by role. Each role is measured only on what that role can influence. */
 @Component({
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   selector: 'pq-scorecards-tab',
@@ -20,18 +20,18 @@ export function kpiText(k: Pick<ScoreKpi, 'unit'>, v: number | null): string {
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="card overflow-hidden" aria-labelledby="sc-h">
-      <header class="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-3">
-        <div><h2 id="sc-h" class="section-title">{{ role().label }}</h2><p class="text-[12.5px] text-muted">{{ role().note }}. Targets are illustrative and would be agreed with the team.</p></div>
+      <header class="border-b border-line px-5 py-3">
         <div class="pq-seg max-w-full overflow-x-auto" role="group" aria-label="Role">
           @for (r of roles; track r.id) {
             <fluent-button type="button" size="small" [attr.appearance]="role().id === r.id ? 'primary' : 'subtle'" [attr.aria-pressed]="role().id === r.id" (click)="f.setLocal({ role: r.id })">{{ r.label }}</fluent-button>
           }
         </div>
+        <h2 id="sc-h" class="section-title mt-3">{{ role().label }}</h2><p class="text-[12.5px] text-muted">{{ role().note }}. Targets are illustrative and would be agreed with the team.</p>
       </header>
       @if (cards().length) {
         <div class="overflow-x-auto">
           <table class="tbl min-w-full" data-testid="scorecard">
-            <caption class="sr-only">Scorecard, {{ role().label }}</caption>
+            <caption class="sr-only">Goals, {{ role().label }}</caption>
             <thead><tr><th scope="col">Name</th>@for (k of cards()[0].kpis; track k.key) { <th scope="col" class="!text-right">{{ k.label }}<span class="block text-[11.5px] font-normal text-muted">Target {{ lower(k) ? 'up to ' : '' }}{{ text(k, k.target) }}</span></th> }<th scope="col" class="!text-right">Met</th></tr></thead>
             <tbody>
               @for (c of cards(); track c.id) {

@@ -24,7 +24,7 @@ import { PerformanceLabComponent } from './performance-lab.component';
       </pq-empty>
     } @else {
       <pq-page-header [title]="dept()!.name" [subtitle]="scope().periodDef.label + ' · ' + locationLabel(scope().location) + ' · sites: ' + sitesText()"
-        [crumbs]="[{ label: 'Command Centre', link: ['/dashboard'], query: q({ department: 'all' }) }, { label: 'Departments', link: ['/departments'], query: q({ department: 'all' }) }, { label: dept()!.name }]"
+        [crumbs]="[{ label: 'Business Overview', link: ['/dashboard'], query: q({ department: 'all' }) }, { label: 'Departments', link: ['/departments'], query: q({ department: 'all' }) }, { label: dept()!.name }]"
         [backTo]="{ link: ['/departments'], query: q({ department: 'all' }) }">
         <a class="btn-secondary" [routerLink]="['/utilisation']" [queryParams]="q({ department: id() })">
           <pq-icon name="gauge" [size]="16" /> Review {{ id() === 'PER' ? 'coach' : 'staff' }} utilisation

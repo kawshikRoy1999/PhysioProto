@@ -24,7 +24,7 @@ const PRIORITIES: Priority[] = ['High', 'Medium', 'Low'];
   template: `
     <pq-page-header title="Revenue and opportunity intelligence"
       subtitle="Where money is waiting, where work did not become billing, and where patients could be offered more. The three groups mean different things, so they are never added together."
-      [crumbs]="[{ label: 'Command Centre', link: ['/dashboard'], query: f.params() }, { label: 'Opportunities' }]">
+      [crumbs]="[{ label: 'Business Overview', link: ['/dashboard'], query: f.params() }, { label: 'Opportunities' }]">
       <a class="btn-secondary" [routerLink]="['/reports', 'revenue']" [queryParams]="f.params()"><pq-icon name="report" [size]="16" /> Revenue reports</a>
       <a class="btn-primary" [routerLink]="['/planning']" [queryParams]="f.params()">Plan growth <pq-icon name="arrow-right" [size]="16" /></a>
     </pq-page-header>
@@ -55,13 +55,12 @@ const PRIORITIES: Priority[] = ['High', 'Medium', 'Low'];
     </section>
 
     <section class="card mt-4" aria-labelledby="opp-h">
-      <header class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-b border-line px-5 py-3">
-        <div class="min-w-0">
+      <header class="flex flex-wrap items-start justify-between gap-x-4 gap-y-2 border-b border-line px-5 py-3">
+        <div class="min-w-0 flex-[1_1_260px]">
           <h2 id="opp-h" class="section-title">{{ heading() }}</h2>
-          <p class="text-[12.5px] text-muted">{{ scopeText() }}</p>
+          <p class="flex gap-2 text-[12.5px] text-muted"><span class="truncate">{{ scopeText() }}</span> @if (type() || category() || priority()) { <button type="button" class="link shrink-0" (click)="clear()">Clear selection</button> }</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
-          @if (type() || category() || priority()) { <button type="button" class="pq-more" (click)="clear()"><pq-icon name="x" [size]="14" /> Clear</button> }
           <div class="pq-seg" role="group" aria-label="Filter by priority">
             @for (p of priorities; track p) {
               <fluent-button type="button" size="small" [attr.appearance]="priority() === p ? 'primary' : 'subtle'" [attr.aria-pressed]="priority() === p" (click)="f.setLocal({ priority: priority() === p ? null : p })">{{ p }}</fluent-button>

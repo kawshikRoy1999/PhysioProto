@@ -19,4 +19,4 @@ createServer(async (req, res) => {
     const body = await readFile(join(root, 'index.html'));
     res.writeHead(200, { 'Content-Type': types['.html'] }).end(body);
   }
-}).listen(port, () => console.log(`Founder Command Centre (static build) → http://localhost:${port}`));
+}).listen(port, () => console.log(`PhysioQinesis prototype (static build) → http://localhost:${port}`));

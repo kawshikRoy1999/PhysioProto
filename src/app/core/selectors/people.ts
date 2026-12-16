@@ -111,7 +111,7 @@ export function staffTrend(d: Dataset, staffId: string) {
 export type ResourceKind = 'staff' | 'room' | 'equipment';
 export const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 export const HOURS = [9, 10, 11, 12, 13];
-export interface HeatCell { day: number; hour: number; available: number; used: number; rate: number | null; }
+export interface HourCell { day: number; hour: number; available: number; used: number; rate: number | null; }
 
 /** Monday = 0. Calculated in UTC so the visitor's time zone cannot move a day. */
 export const weekday = (iso: string) => (new Date(iso + 'T00:00:00Z').getUTCDay() + 6) % 7;
@@ -134,7 +134,7 @@ function openSlots(d: Dataset, s: Scope, kind: ResourceKind): Slot[] {
 const usedVisits = (d: Dataset, s: Scope, kind: ResourceKind) => scopedAppointments(d, s).filter(a => a.status === 'Attended' && (kind !== 'equipment' || a.equipmentId));
 
 /** Attended hours ÷ open hours for each weekday and hour. The cells add up to the monthly totals on the same screen. */
-export function heatmap(d: Dataset, s: Scope, kind: ResourceKind): HeatCell[] {
+export function hoursByDay(d: Dataset, s: Scope, kind: ResourceKind): HourCell[] {
   const cells = DAYS.flatMap((_, day) => HOURS.map(hour => ({ day, hour, available: 0, used: 0, rate: null as number | null })));
   const at = (iso: string, hour: number) => cells[weekday(iso) * HOURS.length + HOURS.indexOf(hour)];
   openSlots(d, s, kind).forEach(o => at(o.date, o.hour).available++);
@@ -143,11 +143,11 @@ export function heatmap(d: Dataset, s: Scope, kind: ResourceKind): HeatCell[] {
   return cells;
 }
 
-/** What is behind one cell: attended visits and open hours per resource. */
-export function heatmapCell(d: Dataset, s: Scope, kind: ResourceKind, day: number, hour: number) {
-  const visits: Appointment[] = usedVisits(d, s, kind).filter(a => weekday(a.date) === day && a.startHour === hour).sort((a, b) => a.date.localeCompare(b.date));
+/** What is behind one weekday, or one hour of it: attended visits and open hours per resource. */
+export function hoursDetail(d: Dataset, s: Scope, kind: ResourceKind, day: number, hour: number | null) {
+  const visits: Appointment[] = usedVisits(d, s, kind).filter(a => weekday(a.date) === day && (hour === null || a.startHour === hour)).sort((a, b) => a.date.localeCompare(b.date) || a.startHour - b.startHour);
   const map = new Map<string, { resourceId: string; departmentId: DepartmentId; locationId: string; staffId: string; available: number; used: number }>();
-  for (const o of openSlots(d, s, kind)) if (weekday(o.date) === day && o.hour === hour) {
+  for (const o of openSlots(d, s, kind)) if (weekday(o.date) === day && (hour === null || o.hour === hour)) {
     const r = map.get(o.resourceId) ?? { resourceId: o.resourceId, departmentId: o.departmentId, locationId: o.locationId, staffId: o.staffId, available: 0, used: 0 };
     r.available++; map.set(o.resourceId, r);
   }
@@ -155,8 +155,15 @@ export function heatmapCell(d: Dataset, s: Scope, kind: ResourceKind, day: numbe
   return { visits, resources: [...map.values()].sort((a, b) => a.used / a.available - b.used / b.available) };
 }
 
+/** The same hours added up per weekday. */
+export interface DayHours { day: number; name: string; available: number; used: number; free: number; rate: number | null; hours: HourCell[]; }
+export const byWeekday = (cells: HourCell[]): DayHours[] => DAYS.map((name, day) => {
+  const hours = cells.filter(c => c.day === day && c.available), available = hours.reduce((a, c) => a + c.available, 0), used = hours.reduce((a, c) => a + c.used, 0);
+  return { day, name, available, used, free: available - used, rate: ratio(used, available), hours };
+}).filter(x => x.available);
+
 /** Quietest weekday-and-hour combinations with at least 10 open hours. */
-export const quietSlots = (cells: HeatCell[], n = 3) => cells.filter(c => c.available >= 10).sort((a, b) => a.rate! - b.rate! || b.available - a.available).slice(0, n);
+export const quietSlots = (cells: HourCell[], n = 3) => cells.filter(c => c.available >= 10).sort((a, b) => a.rate! - b.rate! || b.available - a.available).slice(0, n);
 
 /** Kept here so the page and the tests use one definition. */
 export const attendance = (d: Dataset, s: Scope) => appointmentSummary(d, s).attendanceRate;

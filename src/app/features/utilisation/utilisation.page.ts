@@ -7,16 +7,16 @@ import { FilterService } from '../../core/state/filter.service';
 import { formatDate, formatHours, formatINR, formatNumber, formatPct } from '../../core/utils/format';
 import { scopeLabel } from '../../core/utils/scope-label';
 import { ChartSelection, ChartSeries, Column, HOW, SHARED, TabDef, groupColor, toneFor } from '../../shared';
-import { HeatmapTabComponent } from './heatmap-tab.component';
+import { BusyHoursTabComponent } from './busy-hours-tab.component';
 import { ScorecardsTabComponent } from './scorecards-tab.component';
 import { StaffInsightComponent } from './staff-insight.component';
 
-type Tab = 'staff' | 'rooms' | 'equipment' | 'scorecards' | 'heatmap';
+type Tab = 'staff' | 'rooms' | 'equipment' | 'goals' | 'hours';
 
 @Component({
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   selector: 'pq-utilisation',
-  imports: [RouterLink, HeatmapTabComponent, ScorecardsTabComponent, StaffInsightComponent, ...SHARED],
+  imports: [RouterLink, BusyHoursTabComponent, ScorecardsTabComponent, StaffInsightComponent, ...SHARED],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <pq-page-header title="Staff & Resources" [subtitle]="'How much available staff, room and equipment time was used · ' + scopeText()"
@@ -39,8 +39,8 @@ type Tab = 'staff' | 'rooms' | 'equipment' | 'scorecards' | 'heatmap';
 
     <div class="mt-4" role="tabpanel" [attr.aria-labelledby]="'tab-' + tab()">
       @switch (tab()) {
-        @case ('scorecards') { <pq-scorecards-tab /> }
-        @case ('heatmap') { <pq-heatmap-tab /> }
+        @case ('goals') { <pq-scorecards-tab /> }
+        @case ('hours') { <pq-busy-hours-tab /> }
         @case ('staff') {
           <div class="grid grid-cols-1 gap-4">
             <pq-panel title="How busy each team member was" subtitle="Colour = department. Line = 65%. Click a bar.">
@@ -154,7 +154,7 @@ export class UtilisationPage {
   readonly scope = this.f.scope;
   readonly scopeText = computed(() => scopeLabel(this.scope()));
 
-  readonly tab = computed<Tab>(() => { const t = this.f.param('tab'); return t === 'rooms' || t === 'equipment' || t === 'scorecards' || t === 'heatmap' ? t : 'staff'; });
+  readonly tab = computed<Tab>(() => { const t = this.f.param('tab'); return t === 'rooms' || t === 'equipment' || t === 'goals' || t === 'hours' ? t : 'staff'; });
   readonly staffRows = computed(() => A.staffUtilisation(DATA, this.scope()).filter(r => r.availableMinutes > 0 || r.appointments > 0));
   readonly roomRows = computed(() => A.resourceUtilisation(DATA, this.scope(), 'room'));
   readonly equipRows = computed(() => A.resourceUtilisation(DATA, this.scope(), 'equipment'));
@@ -165,12 +165,12 @@ export class UtilisationPage {
     { id: 'staff', label: 'Staff', count: this.staffRows().length },
     { id: 'rooms', label: 'Rooms', count: this.roomRows().length },
     { id: 'equipment', label: 'Equipment', count: this.equipRows().length },
-    { id: 'scorecards', label: 'Scorecards' },
-    { id: 'heatmap', label: 'Week by hour' },
+    { id: 'goals', label: 'Goals by role' },
+    { id: 'hours', label: 'Busy and free hours' },
   ]);
   readonly crumbs = computed(() => {
     const s = this.scope();
-    const c: { label: string; link?: string[]; query?: Record<string, string> }[] = [{ label: 'Command Centre', link: ['/dashboard'], query: this.q() }];
+    const c: { label: string; link?: string[]; query?: Record<string, string> }[] = [{ label: 'Business Overview', link: ['/dashboard'], query: this.q() }];
     if (s.department !== 'all') c.push({ label: this.dn(s.department), link: ['/departments', s.department], query: this.q() });
     c.push({ label: 'Staff & Resources' });
     return c;

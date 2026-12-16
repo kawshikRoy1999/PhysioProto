@@ -44,12 +44,13 @@ test('AC24 complete demonstration journey', async ({ page }) => {
   await page.goto('/#/opportunities?department=PER&type=referral');
   await expect(page.locator('[data-category]')).toHaveCount(3);
 
-  // 7 Connected Systems, 8 Daily Brief
+  // 7 Connected Systems, 8 Today's Priorities
   await page.goto('/#/integrations');
   await expect(page.getByText('Simulated, nothing is connected')).toBeVisible();
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/#/brief');
-  await expect(page.getByTestId('brief-headline')).toContainText('13.80L');
+  await page.goto('/#/priorities');
+  await expect(page.locator('[data-decision]')).toHaveCount(3);
+  await expect(page.getByTestId('priorities-headline')).toContainText('13.80L');
 });
 
 test('AC04 filters stay through report, patient and Back', async ({ page }) => {

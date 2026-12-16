@@ -111,18 +111,20 @@ test('AC12 overdue is derived and actions group by employee', async ({ page }) =
   await expect(page.getByTestId('action-groups').locator('button')).toHaveCount(1);
 });
 
-test('AC15 scorecards change with the role', async ({ page }) => {
-  await open(page, 'utilisation?tab=scorecards');
+test('AC15 goals change with the role', async ({ page }) => {
+  await open(page, 'utilisation?tab=goals');
   const head = page.getByTestId('scorecard').locator('thead');
   const therapist = await head.innerText();
   await page.locator('fluent-button', { hasText: 'Reception' }).click();
   await expect.poll(() => head.innerText()).not.toBe(therapist);
 });
 
-test('AC16 a heatmap cell lists exactly its visits', async ({ page }) => {
-  await open(page, 'utilisation?tab=heatmap&cell=5-13');
-  await expect(page.getByText('3 of 3 hours', { exact: false })).toBeVisible();
-  await expect(page.getByText('Attended visits (3)')).toBeVisible();
+test('AC16 a weekday opens its hours and visits', async ({ page }) => {
+  await open(page, 'utilisation?tab=hours');
+  await page.locator('[data-day="5"]').click();
+  await expect(page.locator('[data-hour="13"]')).toContainText('3 of 3 hours');
+  await page.locator('[data-hour="13"]').click();
+  await expect(page.getByText('Attended visits, 13:00 to 14:00 (3)')).toBeVisible();
 });
 
 test('AC17 each device measure has one unit', async ({ page }) => {
@@ -136,16 +138,18 @@ test('AC18 systems are marked simulated, no replacement is decided and the check
   await open(page, 'integrations');
   await expect(page.locator('[data-source]')).toHaveCount(7);
   await page.goto('/#/integrations?tab=options');
-  await expect(page.getByTestId('decision-framework')).toContainText('Nothing is decided yet');
+  await expect(page.getByTestId('system-options')).toContainText('Nothing is decided yet');
   await page.goto('/#/integrations?tab=checks');
   await expect(page.getByTestId('reconciliation')).toContainText('All 8 match');
 });
 
 test('AC20 previews are marked as previews', async ({ page }) => {
-  await open(page, 'experiences');
-  await expect(page.getByText('Preview only, not built')).toBeVisible();
-  for (const p of ['Athlete in training', 'Moving to sport']) { await page.locator('fluent-button', { hasText: p }).click(); await expect(page.getByTestId('patient-preview')).toContainText('Approved by'); }
-  await page.goto('/#/experiences?tab=partner');
+  await open(page, 'later-phases');
+  await expect(page.locator('[data-phase]')).toHaveCount(3);
+  await page.getByText('See the idea').first().click();
+  await expect(page.getByText('Idea only, not built')).toBeVisible();
+  await expect(page.getByTestId('patient-preview')).toContainText('Approved by');
+  await page.goto('/#/later-phases?view=academy');
   await expect(page.getByTestId('partner-preview')).not.toContainText('PQ-');
 });
 

@@ -28,9 +28,9 @@ import { IconComponent } from './icon.component';
       </button>
 
       <div id="filter-panel" role="group" aria-label="Global filters"
-        [class]="(panelOpen() ? 'flex ' : 'hidden ') + 'items-center gap-2 max-md:absolute max-md:inset-x-0 max-md:top-full max-md:flex-col max-md:items-stretch max-md:gap-3 max-md:border-b max-md:border-line max-md:bg-white max-md:p-4 max-md:shadow-[0_8px_16px_rgb(20_20_20/0.08)] md:flex md:flex-wrap'">
+        [class]="(panelOpen() ? 'flex ' : 'hidden ') + 'items-center gap-2 max-md:absolute max-md:inset-x-0 max-md:top-full max-md:flex-col max-md:items-stretch max-md:gap-3 max-md:border-b max-md:border-line max-md:bg-white max-md:p-4 max-md:shadow-[0_8px_16px_rgb(20_20_20/0.08)] md:flex'">
         @if (periodApplies()) {
-          <div class="pq-seg max-w-full overflow-x-auto" role="group" aria-label="Period">
+          <div class="pq-seg max-w-full overflow-x-auto md:shrink-0" role="group" aria-label="Period">
             @for (p of periods; track p.key) {
               <fluent-button type="button" size="small" [attr.appearance]="(p.key === f().period) ? 'primary' : 'subtle'" [attr.aria-pressed]="p.key === f().period"
                 (click)="filters.set({ period: p.key })" [attr.aria-label]="p.short"><span class="xl:hidden">{{ noYear(p.short) }}</span><span class="hidden xl:inline">{{ p.short }}</span></fluent-button>
@@ -43,16 +43,16 @@ import { IconComponent } from './icon.component';
           </span>
         }
 
-        <pq-select class="md:w-[176px] lg:w-[184px] xl:w-[216px]" inputId="f-location" icon="building" ariaLabel="Location"
+        <pq-select class="md:w-[176px] md:min-w-0 lg:w-[184px] xl:w-[216px]" inputId="f-location" icon="building" ariaLabel="Location"
           [options]="locationOptions" [value]="f().location" (valueChange)="filters.set({ location: $any($event) })"
           title="Location — where the visit, invoice or referral happened" />
-        <pq-select class="md:w-[176px] lg:w-[184px] xl:w-[200px]" inputId="f-dept" icon="layers" ariaLabel="Department"
+        <pq-select class="md:w-[176px] md:min-w-0 lg:w-[184px] xl:w-[200px]" inputId="f-dept" icon="layers" ariaLabel="Department"
           [options]="departmentOptions" [value]="deptValue()" (valueChange)="setDepartment($any($event))" title="Department" />
 
         @if (!filters.isDefault() || hasLocalParams()) {
-          <button type="button" class="inline-flex h-8 items-center gap-1.5 rounded-md px-2.5 text-[13px] font-semibold text-brand-600 hover:bg-brand-50"
+          <button type="button" class="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-md px-2.5 text-[13px] font-semibold text-brand-600 hover:bg-brand-50"
             (click)="filters.reset(); panelOpen.set(false)" title="Reset to November 2026, all locations, all departments" aria-label="Reset filters">
-            <pq-icon name="refresh" [size]="15" /> <span class="max-md:inline md:hidden lg:inline">Reset</span>
+            <pq-icon name="refresh" [size]="15" /> <span class="max-md:inline md:hidden xl:inline">Reset</span>
           </button>
         }
       </div>
